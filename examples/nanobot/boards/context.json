@@ -27,7 +27,15 @@
    ],
    "lines": [
     1632,
-    1636
+    1669
+   ],
+   "forks": [
+    {
+     "says": "If the model service's own record of this chat still fits, your message is added to that",
+     "at": [
+      "nanobot/agent/loop.py:1644"
+     ]
+    }
    ]
   },
   {
@@ -53,6 +61,21 @@
    "kind": "step",
    "code": [
     "nanobot/agent/loop.py:AgentLoop._persist_user_message_early"
+   ],
+   "forks": [
+    {
+     "says": "Saves nothing if the message is empty, or is the agent's own note to carry on",
+     "at": [
+      "nanobot/agent/loop.py:2316",
+      "nanobot/agent/loop.py:2320"
+     ]
+    },
+    {
+     "says": "Pictures you sent are read in and saved with the text",
+     "at": [
+      "nanobot/agent/loop.py:2335"
+     ]
+    }
    ]
   },
   {
@@ -65,7 +88,22 @@
     "nanobot/agent/loop.py:AgentLoop._build_runner_transcript_builder"
    ],
    "covers": [
-    "nanobot/agent/loop.py:AgentLoop._build_transcript_input"
+    "nanobot/agent/loop.py:AgentLoop._build_transcript_input",
+    "nanobot/agent/context.py:ContextBuilder.build_system_prompt"
+   ],
+   "forks": [
+    {
+     "says": "Adds no new message when the list is only being rebuilt around a summary",
+     "at": [
+      "nanobot/agent/context.py:230"
+     ]
+    },
+    {
+     "says": "A message the program wrote for itself is marked, so the chat doesn't show it",
+     "at": [
+      "nanobot/agent/loop.py:1901"
+     ]
+    }
    ]
   },
   {
@@ -75,25 +113,42 @@
    "kind": "step",
    "code": [
     "nanobot/agent/context.py:ContextBuilder._get_identity"
-   ],
-   "covers": [
-    "nanobot/agent/context.py:ContextBuilder.build_system_prompt"
    ]
   },
   {
    "id": "files",
    "title": "Your own files",
    "text": "AGENTS.md (project rules), SOUL.md (personality) and USER.md (about you)",
-   "kind": "store",
+   "kind": "file",
    "code": [
     "nanobot/agent/context.py:ContextBuilder._load_bootstrap_files"
+   ],
+   "forks": [
+    {
+     "says": "In a temporary chat only AGENTS.md is read",
+     "at": [
+      "nanobot/agent/context.py:173"
+     ]
+    },
+    {
+     "says": "Leaves out a file that is empty",
+     "at": [
+      "nanobot/agent/context.py:185"
+     ]
+    },
+    {
+     "says": "Leaves out AGENTS.md or USER.md while it still holds only its starting text",
+     "at": [
+      "nanobot/agent/context.py:188"
+     ]
+    }
    ]
   },
   {
    "id": "longterm",
    "title": "Long-term memory",
    "text": "MEMORY.md, the notes the agent keeps between chats",
-   "kind": "store",
+   "kind": "file",
    "code": [
     "nanobot/agent/memory.py:MemoryStore.read_memory"
    ]
@@ -102,11 +157,12 @@
    "id": "skills",
    "title": "Skills (how-to guides)",
    "text": "Always-on guides in full, and one line each for the rest",
-   "kind": "store",
+   "kind": "file",
    "code": [
     "nanobot/agent/skills.py:SkillsLoader.build_skills_summary",
     "nanobot/agent/skills.py:SkillsLoader.load_skills_for_context",
-    "nanobot/agent/skills.py:SkillsLoader.get_always_skills"
+    "nanobot/agent/skills.py:SkillsLoader.get_always_skills",
+    "nanobot/agent/skills.py:SkillsLoader._discover_skills"
    ],
    "covers": [
     "nanobot/agent/skills.py"
@@ -125,6 +181,20 @@
     "nanobot/agent/context.py:ContextBuilder.build_user_content",
     "nanobot/runtime_context.py:append_runtime_context",
     "nanobot/agent/context_governance.py:ContextCompactionState.from_transcript"
+   ],
+   "forks": [
+    {
+     "says": "Extra facts go with a user's message, not with the program's own messages",
+     "at": [
+      "nanobot/agent/context.py:274"
+     ]
+    },
+    {
+     "says": "If you named a skill with $, its full guide is added too",
+     "at": [
+      "nanobot/agent/context.py:276"
+     ]
+    }
    ]
   }
  ],
@@ -183,6 +253,15 @@
    "at": "nanobot/agent/context.py:106",
    "to_at": "nanobot/agent/context.py:123",
    "main": true
+  },
+  {
+   "from": "files",
+   "to": "skills",
+   "kind": "next",
+   "at": "nanobot/agent/context.py:106",
+   "to_at": "nanobot/agent/context.py:132",
+   "when": "temporary chat: no memory",
+   "when_at": "nanobot/agent/context.py:122"
   },
   {
    "from": "longterm",

@@ -9,6 +9,7 @@ import subprocess
 from pathlib import Path
 
 from .fonts import NODE, width, wrap
+from .kinds import above, look
 
 W, PAD = 196, 12
 T, B, C, L = 14, 12, 10, 11      # title, body, code and label sizes
@@ -22,23 +23,61 @@ def short_code(block, inner):
     more = len(block.get("code") or []) - 1
     rows = wrap(name + (f" +{more}" if more > 0 else ""), C, 400, inner)[:2]
     if q and block.get("lines"):
-        rows.append(f"lines {block['lines'][0]}-{block['lines'][1]}")
+        a, b = block["lines"]
+        rows.append(f"lines {a}-{b}" if b > a else f"line {a}")
     return rows
 
 
 def box(block):
-    inner = W - 2 * PAD - (8 if block.get("kind") == "decision" else 0)
+    kind = block.get("kind", "step")
+    inner = W - 2 * PAD - (8 if look(kind) == "decision" else 0)
     title = wrap(block["title"], T, 600, inner)
     text = wrap(block.get("text", ""), B, 400, inner) if block.get("text") else []
     code = short_code(block, inner) if block.get("code") else []
-    h = 2 * PAD - 3 + len(title) * 18 + (3 + len(text) * 16 if text else 0) + (4 + len(code) * 13 if code else 0)
-    return {"title": title, "text": text, "code": code, "w": W, "h": h, "inner": inner}
+    if block.get("forks"):
+        n = sum(len(f["at"]) for f in block["forks"])
+        code.append(f"{n} more branch{'es' if n > 1 else ''} inside")
+    top, low = above(kind)
+    h = 2 * PAD - 3 + len(title) * 18 + (3 + len(text) * 16 if text else 0) + (4 + len(code) * 13 if code else 0) + top + low
+    return {"title": title, "text": text, "code": code, "w": W, "h": h, "inner": inner, "top": top}
+
+
+def stop(words):
+    t = wrap(words, L, 600, 120)
+    return {"title": t, "text": [], "code": [], "h": 11 + 15 * len(t), "w": max(64, round(max(width(x, L, 600) for x in t)) + 26), "inner": 124, "top": 0}
+
+
+def route(spec):
+    """The main path, block by block, from the first input to the last output, across the pictures. The first picture
+    is the overview, so its arrows do not count. Returns the blocks and whether the end was reached."""
+    path, boards = spec.get("path") or {}, spec["boards"]
+    first = (spec.get("plan") or [{}])[0].get("id")
+    after = {}
+    for b in boards:
+        for a in b.get("arrows", []) if b["id"] != first else ():
+            if a.get("main") and a["to"] != "end":
+                f, t = (x if "." in x else f"{b['id']}.{x}" for x in (a["from"], a["to"]))
+                after.setdefault(f, []).append(t)
+    trail, queue, last = {path.get("from"): None}, [path.get("from")], path.get("from")
+    while queue:
+        last = queue.pop(0)
+        if last == path.get("to"):
+            break
+        for t in after.get(last, ()):
+            if t not in trail:
+                trail[t] = last
+                queue.append(t)
+    done, out = last == path.get("to") and last is not None, []
+    while last:
+        out.insert(0, last)
+        last = trail[last]
+    return out, done
 
 
 def portal(name, title):
     t = wrap(title, L, 600, 150)
     return {"title": t, "text": [], "code": wrap(name, C, 400, 150), "h": 14 + 15 * len(t) + 13 * len(wrap(name, C, 400, 150)),
-            "w": 170, "inner": 150}
+            "w": 170, "inner": 150, "top": 0}
 
 
 def scene(spec, board, proofs):
@@ -46,7 +85,9 @@ def scene(spec, board, proofs):
     boards = {b["id"]: b for b in spec["boards"]}
     plan = {b["id"]: b for b in spec.get("plan", [])} | boards
     order = [b["id"] for b in spec.get("plan", [])] or list(boards)
-    nodes = {b["id"]: {"id": b["id"], "block": b, "kind": b.get("kind", "step"), **box(b)} for b in board["blocks"]}
+    order_no = {ref: n for n, ref in enumerate(route(spec)[0], 1)} if spec.get("path") else {}
+    nodes = {b["id"]: {"id": b["id"], "block": b, "kind": b.get("kind", "step"), "no": order_no.get(f"{board['id']}.{b['id']}"), **box(b)}
+             for b in board["blocks"]}
     edges = []
 
     def sign(ref, way):
@@ -64,6 +105,10 @@ def scene(spec, board, proofs):
         f = a["from"] if "." in a["from"] else f"{owner['id']}.{a['from']}"
         t = a["to"] if "." in a["to"] else f"{owner['id']}.{a['to']}"
         fb, tb = f.split(".")[0], t.split(".")[0]
+        if a["to"] == "end":
+            same = next((k for k, v in nodes.items() if v["kind"] == "end" and v["words"] == a["ends"]), f"end:{i}")
+            t = f"{owner['id']}.{same}"
+            nodes.setdefault(same, {"id": same, "kind": "end", "words": a["ends"], **stop(a["ends"])})
         s = f.split(".")[1] if fb == board["id"] else sign(f, "in")
         d = t.split(".")[1] if tb == board["id"] else sign(t, "out")
         label = a.get("when") or a.get("label") or ""
@@ -81,6 +126,8 @@ def scene(spec, board, proofs):
                 if ref.split(".")[1] in nodes:
                     st = next((p["status"] for p in o.get("_proofs", []) if p["arrow"] == i), "proven")
                     add(o, i, a, st)
+    for n in nodes.values():
+        n["shape"] = look(n["kind"]) if n["kind"] not in ("portal", "end") else n["kind"]
     # incoming signposts first, outgoing last: ELK reads list order when it has to break a loop
     rank = {k: (0 if v.get("way") == "in" else 2 if v["kind"] == "portal" else 1) for k, v in nodes.items()}
     return {"nodes": dict(sorted(nodes.items(), key=lambda kv: rank[kv[0]])), "edges": edges}
@@ -116,15 +163,18 @@ def elk(graphs):
     return json.loads(r.stdout)
 
 
-def place(scenes):
-    """Lay out many scenes at once. Returns, for each, the best placed version and its measurements."""
+def place(scenes, across=False, pin=False):
+    """Lay out many scenes at once. Returns, for each, the best placed version and its measurements.
+    `across` runs the flow from left to right. `pin` keeps signposts on the rim, where a canvas can join them up."""
     from .lint import measure  # lint reads the sizes defined above
     jobs, where = [], []
     for n, sc in enumerate(scenes):
         for opt in options():
             jobs.append({
-                "id": "root", "layoutOptions": {**BASE, **opt},
-                "children": [{"id": k, "width": v["w"], "height": v["h"]} for k, v in sc["nodes"].items()],
+                "id": "root", "layoutOptions": {**BASE, **opt, "elk.direction": "RIGHT" if across else "DOWN"},
+                "children": [{"id": k, "width": v["w"], "height": v["h"],
+                              **({"layoutOptions": {"elk.layered.layering.layerConstraint": "FIRST" if v["way"] == "in" else "LAST"}}
+                                 if pin and v.get("way") else {})} for k, v in sc["nodes"].items()],
                 "edges": [{"id": e["id"], "sources": [e["s"]], "targets": [e["t"]],
                            "labels": [{"id": "l" + e["id"], "text": " ".join(e["label"]), "width": max(width(x, L) for x in e["label"]) + 8,
                                        "height": 13 * len(e["label"]) + 4}] if e["label"] else []} for e in sc["edges"]],
@@ -135,7 +185,7 @@ def place(scenes):
         if "error" in g:
             continue
         p = _read(scenes[n], g)
-        m = measure(p)
+        m = measure(p, across)
         if best[n] is None or m["cost"] < best[n][1]["cost"]:
             best[n] = (p, m)
     if None in best:

@@ -7,7 +7,7 @@
    "id": "app",
    "title": "Your chat app",
    "text": "Telegram, Slack, email, the web page and many more",
-   "kind": "external"
+   "kind": "service"
   },
   {
    "id": "check",
@@ -28,20 +28,34 @@
   {
    "id": "pair",
    "title": "Reply with a pairing code",
-   "text": "Private chats only. The owner can use the code to approve you",
+   "text": "Private chats only. The code is sent to you in the chat, and the owner can use it to approve you",
    "kind": "step",
    "code": [
     "nanobot/channels/base.py:BaseChannel._send_pairing_reply"
    ],
    "covers": [
     "nanobot/pairing/store.py"
+   ],
+   "forks": [
+    {
+     "says": "Sends nothing if the list of pairing codes cannot be read or saved",
+     "at": [
+      "nanobot/channels/base.py:214"
+     ]
+    },
+    {
+     "says": "If the code can't be sent, that is noted with the code",
+     "at": [
+      "nanobot/channels/base.py:229"
+     ]
+    }
    ]
   },
   {
    "id": "queue",
    "title": "Incoming queue",
    "text": "One waiting list, in memory, shared by every chat app",
-   "kind": "store",
+   "kind": "queue",
    "code": [
     "nanobot/bus/queue.py:MessageBus.publish_inbound",
     "nanobot/bus/queue.py:MessageBus.consume_inbound"
@@ -50,36 +64,47 @@
   {
    "id": "sort",
    "title": "Read and sort",
-   "text": "Takes the next message and spots commands that must not wait, such as /stop",
+   "text": "Takes the next message and spots slash commands that can run at once, such as /stop",
    "kind": "step",
    "code": [
     "nanobot/agent/loop.py:AgentLoop._dispatch_inbound"
    ],
    "covers": [
     "nanobot/agent/loop.py:AgentLoop.run"
-   ]
-  },
-  {
-   "id": "command",
-   "title": "Run the slash command",
-   "text": "Built-in commands such as /stop, /help or /new. Most reply without asking the model",
-   "kind": "step",
-   "code": [
-    "nanobot/agent/loop.py:AgentLoop._dispatch_command",
-    "nanobot/agent/loop.py:AgentLoop._dispatch_command_inline"
    ],
-   "covers": [
-    "nanobot/command/router.py:CommandRouter.dispatch",
-    "nanobot/command/router.py:CommandRouter.dispatch_priority",
-    "nanobot/agent/loop.py:AgentLoop._prepare_command_expansion",
-    "nanobot/command/router.py:CommandRouter._invalid_command_response"
+   "forks": [
+    {
+     "says": "Deletes a temporary chat you have closed, instead of answering",
+     "at": [
+      "nanobot/agent/loop.py:620"
+     ]
+    },
+    {
+     "says": "Drops a message meant for an existing chat that is no longer there",
+     "at": [
+      "nanobot/agent/loop.py:623"
+     ]
+    },
+    {
+     "says": "Drops a request to resume interrupted work that is out of date by now",
+     "at": [
+      "nanobot/agent/loop.py:633"
+     ]
+    },
+    {
+     "says": "If the chat changed meanwhile or too much is waiting, you get an error notice",
+     "at": [
+      "nanobot/agent/loop.py:608",
+      "nanobot/agent/loop.py:611"
+     ]
+    }
    ]
   },
   {
    "id": "inbox",
    "title": "This chat's own line",
    "text": "Each chat has its own queue. The first message starts a worker for that chat",
-   "kind": "store",
+   "kind": "queue",
    "code": [
     "nanobot/agent/session_inbox.py:SessionInboxes.enqueue",
     "nanobot/agent/session_inbox.py:SessionInbox.next_turn"
@@ -90,6 +115,21 @@
     "nanobot/agent/loop.py:AgentLoop._start_session_worker",
     "nanobot/agent/loop.py:AgentLoop._prepare_followup",
     "nanobot/session/state.py:SessionState.queue_followup"
+   ],
+   "forks": [
+    {
+     "says": "A script's message waits until the chat's other messages are done",
+     "at": [
+      "nanobot/agent/loop.py:754",
+      "nanobot/agent/session_inbox.py:77"
+     ]
+    },
+    {
+     "says": "A message sent while the agent works can join the answer in progress",
+     "at": [
+      "nanobot/agent/loop.py:757"
+     ]
+    }
    ]
   },
   {
@@ -109,6 +149,50 @@
     "nanobot/agent/turn_delivery.py:TurnDeliveryFactory.create",
     "nanobot/agent/loop.py:AgentLoop._cancel_pending_messages",
     "nanobot/agent/loop.py:AgentLoop._resolve_workspace_scope"
+   ],
+   "forks": [
+    {
+     "says": "The worker ends when no message is waiting",
+     "at": [
+      "nanobot/agent/loop.py:812"
+     ]
+    },
+    {
+     "says": "If you send /stop, the answer ends here and waiting messages are dropped",
+     "at": [
+      "nanobot/agent/loop.py:1015",
+      "nanobot/agent/loop.py:830",
+      "nanobot/agent/loop.py:819"
+     ]
+    },
+    {
+     "says": "Skips a message meant for a chat that was reset or deleted since",
+     "at": [
+      "nanobot/agent/loop.py:993"
+     ]
+    },
+    {
+     "says": "Skips a request to resume interrupted work that is out of date by now",
+     "at": [
+      "nanobot/agent/loop.py:984",
+      "nanobot/agent/loop.py:986"
+     ]
+    },
+    {
+     "says": "If the chat can't be shortened enough, the work so far is kept and the message fails",
+     "at": [
+      "nanobot/agent/loop.py:1427",
+      "nanobot/agent/loop.py:1428",
+      "nanobot/agent/loop.py:1430",
+      "nanobot/agent/loop.py:1431"
+     ]
+    },
+    {
+     "says": "Once the reply to /dream is on its way out, the memory job starts",
+     "at": [
+      "nanobot/agent/loop.py:1010"
+     ]
+    }
    ]
   },
   {
@@ -128,6 +212,14 @@
     "nanobot/utils/document.py:reference_non_image_attachments",
     "nanobot/session/recovery.py",
     "nanobot/agent/loop.py:AgentLoop._remember_session_route"
+   ],
+   "forks": [
+    {
+     "says": "A one-off run from another program isn't saved, so it looks up no earlier summary",
+     "at": [
+      "nanobot/agent/loop.py:1565"
+     ]
+    }
    ]
   }
  ],
@@ -145,7 +237,10 @@
    "kind": "call",
    "at": "nanobot/channels/base.py:256",
    "when": "no, private chat",
-   "when_at": "nanobot/channels/base.py:255"
+   "when_at": [
+    "nanobot/channels/base.py:254",
+    "nanobot/channels/base.py:255"
+   ]
   },
   {
    "from": "check",
@@ -162,14 +257,6 @@
    "kind": "return",
    "at": "nanobot/agent/loop.py:587",
    "main": true
-  },
-  {
-   "from": "sort",
-   "to": "command",
-   "kind": "call",
-   "at": "nanobot/agent/loop.py:631",
-   "when": "urgent command",
-   "when_at": "nanobot/agent/loop.py:630"
   },
   {
    "from": "sort",
@@ -193,12 +280,23 @@
    "at": "nanobot/agent/loop.py:1413"
   },
   {
+   "from": "sort",
+   "to": "command.now",
+   "kind": "call",
+   "at": "nanobot/agent/loop.py:631",
+   "when": "a command that can't wait",
+   "when_at": [
+    "nanobot/agent/loop.py:630",
+    "nanobot/agent/loop.py:639"
+   ]
+  },
+  {
    "from": "ready",
-   "to": "command",
+   "to": "command.turn",
    "kind": "next",
    "at": "nanobot/agent/loop.py:1414",
    "to_at": "nanobot/agent/loop.py:1415",
-   "when": "other slash command",
+   "when": "slash command",
    "when_at": "nanobot/agent/loop.py:1415"
   },
   {
@@ -208,6 +306,38 @@
    "at": "nanobot/agent/loop.py:1414",
    "to_at": "nanobot/agent/loop.py:1424",
    "main": true
+  },
+  {
+   "from": "check",
+   "to": "end",
+   "kind": "end",
+   "at": "nanobot/channels/base.py:263",
+   "ends": "ignored",
+   "when": "no, group chat",
+   "when_at": "nanobot/channels/base.py:255"
+  },
+  {
+   "from": "pair",
+   "to": "app",
+   "kind": "outside",
+   "at": "nanobot/channels/base.py:221",
+   "label": "your code"
+  },
+  {
+   "from": "worker",
+   "to": "inbox",
+   "kind": "next",
+   "at": "nanobot/agent/loop.py:818",
+   "to_at": "nanobot/agent/loop.py:811",
+   "label": "next message"
+  },
+  {
+   "from": "worker",
+   "to": "reply.queue",
+   "kind": "call",
+   "at": "nanobot/agent/loop.py:1023",
+   "when": "it fails: an error note",
+   "when_at": "nanobot/agent/loop.py:1022"
   }
  ]
 }

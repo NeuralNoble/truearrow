@@ -26,12 +26,20 @@
    "title": "How a chat message gets in"
   },
   {
+   "id": "command",
+   "title": "When you type a slash command"
+  },
+  {
    "id": "context",
    "title": "How the context is built"
   },
   {
    "id": "loop",
    "title": "The agent loop"
+  },
+  {
+   "id": "trouble",
+   "title": "When the model fails"
   },
   {
    "id": "tools",
@@ -50,5 +58,9 @@
    "title": "Work that starts without a chat"
   }
  ],
+ "path": {
+  "from": "entry.app",
+  "to": "reply.app"
+ },
  "repo_url": "https://github.com/HKUDS/nanobot"
 }

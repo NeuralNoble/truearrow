@@ -5,14 +5,59 @@
  "blocks": [
   {
    "id": "jobs",
-   "kind": "store",
+   "kind": "database",
    "title": "Saved automations",
    "text": "One-time and repeating jobs. A half-hourly check is included, but it starts switched off",
    "code": [
     "src/cron/store/row-codec.ts"
    ],
    "covers": [
-    "src/cron/default-proactive-job.ts"
+    "src/cron/default-proactive-job.ts",
+    "src/cron/store/runtime-rows.kernel.ts"
+   ],
+   "forks": [
+    {
+     "says": "Refuses to save a job whose details don't make sense",
+     "at": [
+      "src/cron/store/row-codec.ts:112",
+      "src/cron/store/row-codec.ts:173",
+      "src/cron/store/row-codec.ts:184",
+      "src/cron/store/row-codec.ts:372",
+      "src/cron/store/row-codec.ts:82"
+     ]
+    },
+    {
+     "says": "Refuses to change a job if the setting for where to send results needs a repair first",
+     "at": [
+      "src/cron/store/row-codec.ts:399",
+      "src/cron/store/row-codec.ts:390"
+     ]
+    },
+    {
+     "says": "When ids are reset, fails if it isn't clear which job an approval belongs to",
+     "at": [
+      "src/cron/store/row-codec.ts:599"
+     ]
+    },
+    {
+     "says": "Sets aside a saved job that it can't read, or whose details don't make sense",
+     "at": [
+      "src/cron/store/row-codec.ts:124",
+      "src/cron/store/row-codec.ts:674"
+     ]
+    },
+    {
+     "says": "Keeps the saved jobs that are in the new list, and deletes the others",
+     "at": [
+      "src/cron/store/row-codec.ts:349"
+     ]
+    },
+    {
+     "says": "Looks for lasting approvals only if this installation has a place for them",
+     "at": [
+      "src/cron/store/row-codec.ts:532"
+     ]
+    }
    ]
   },
   {
@@ -25,6 +70,102 @@
    "covers": [
     "src/cron/store/scheduler-actor.worker.ts",
     "src/cron/service/timer-runnable.ts"
+   ],
+   "kind": "timer",
+   "forks": [
+    {
+     "says": "Sets no alarm if automations are switched off or paused, or no job is switched on",
+     "at": [
+      "src/cron/store/scheduler-actor.worker.ts:233",
+      "src/cron/store/scheduler-actor.worker.ts:238",
+      "src/cron/store/scheduler-actor.worker.ts:239",
+      "src/cron/store/scheduler-actor.worker.ts:264"
+     ]
+    },
+    {
+     "says": "Looks through the jobs for the earliest next time, and wakes up then",
+     "at": [
+      "src/cron/store/scheduler-actor.worker.ts:248"
+     ]
+    },
+    {
+     "says": "After a restart, looks for jobs whose time passed while the program was off",
+     "at": [
+      "src/cron/store/scheduler-actor.worker.ts:288",
+      "src/cron/store/scheduler-actor.worker.ts:323",
+      "src/cron/store/scheduler-actor.worker.ts:324",
+      "src/cron/store/scheduler-actor.worker.ts:348"
+     ]
+    },
+    {
+     "says": "A job that failed not long ago waits out its pause first",
+     "at": [
+      "src/cron/store/scheduler-actor.worker.ts:335",
+      "src/cron/store/scheduler-actor.worker.ts:338"
+     ]
+    },
+    {
+     "says": "If you chose to skip missed jobs, a repeating job just waits for its next time",
+     "at": [
+      "src/cron/store/scheduler-actor.worker.ts:359"
+     ]
+    },
+    {
+     "says": "If many jobs were missed, the rest are spread out and start a bit later",
+     "at": [
+      "src/cron/store/scheduler-actor.worker.ts:383",
+      "src/cron/store/scheduler-actor.worker.ts:432"
+     ]
+    },
+    {
+     "says": "Those later ones wait until the first missed jobs are done",
+     "at": [
+      "src/cron/store/scheduler-actor.worker.ts:126",
+      "src/cron/store/scheduler-actor.worker.ts:132",
+      "src/cron/store/scheduler-actor.worker.ts:143",
+      "src/cron/store/scheduler-actor.worker.ts:145",
+      "src/cron/store/scheduler-actor.worker.ts:149"
+     ]
+    },
+    {
+     "says": "Does nothing if the clock was never started, and fails without its settings",
+     "at": [
+      "src/cron/store/scheduler-actor.worker.ts:460",
+      "src/cron/store/scheduler-actor.worker.ts:484"
+     ]
+    },
+    {
+     "says": "Picks jobs only while automations are switched on",
+     "at": [
+      "src/cron/store/scheduler-actor.worker.ts:508"
+     ]
+    },
+    {
+     "says": "Skips a job that has no agent to run it, and notes that",
+     "at": [
+      "src/cron/store/scheduler-actor.worker.ts:558"
+     ]
+    },
+    {
+     "says": "Puts every due job in line, once for the time that has just come",
+     "at": [
+      "src/cron/store/scheduler-actor.worker.ts:590",
+      "src/cron/store/scheduler-actor.worker.ts:597",
+      "src/cron/store/scheduler-actor.worker.ts:598"
+     ]
+    },
+    {
+     "says": "Goes back to sleep if it woke up too early",
+     "at": [
+      "src/cron/store/scheduler-actor.worker.ts:203"
+     ]
+    },
+    {
+     "says": "When told to stop, does nothing if the clock was not running",
+     "at": [
+      "src/cron/store/scheduler-actor.worker.ts:698"
+     ]
+    }
    ]
   },
   {
@@ -40,6 +181,109 @@
     "src/cron/service/scheduler-actor.ts",
     "src/cron/service/run-queue.ts",
     "src/cron/service/run-queue-execution.ts"
+   ],
+   "forks": [
+    {
+     "says": "Stops if automations were paused or the program is shutting down",
+     "at": [
+      "src/cron/service/scheduler-actor.ts:404",
+      "src/cron/service/scheduler-actor.ts:415",
+      "src/cron/service/scheduler-actor.ts:425",
+      "src/cron/service/run-queue-execution.ts:268",
+      "src/cron/service/scheduler-actor.ts:414"
+     ]
+    },
+    {
+     "says": "Cancels a job that was removed, switched off or changed while it waited in line",
+     "at": [
+      "src/cron/service/run-queue-execution.ts:166"
+     ]
+    },
+    {
+     "says": "For a one-time job in a chat's session, marks which waiting notices it will include",
+     "at": [
+      "src/cron/service/run-queue-execution.ts:245"
+     ]
+    },
+    {
+     "says": "If the job crashes, that counts as a failed run",
+     "at": [
+      "src/cron/service/run-queue-execution.ts:332"
+     ]
+    },
+    {
+     "says": "Stops a job that waits for a free place if automations are stopped",
+     "at": [
+      "src/cron/service/run-queue-execution.ts:302"
+     ]
+    },
+    {
+     "says": "Fails a waiting job if its permission to use the source was taken away",
+     "at": [
+      "src/cron/service/run-queue-execution.ts:324"
+     ]
+    },
+    {
+     "says": "If getting ready for a job fails, does not start it",
+     "at": [
+      "src/cron/service/run-queue.ts:543",
+      "src/cron/service/run-queue.ts:577"
+     ]
+    },
+    {
+     "says": "Waits until there is a free place for the service that runs the model",
+     "at": [
+      "src/cron/service/run-queue-execution.ts:296"
+     ]
+    },
+    {
+     "says": "If it is already getting ready for this job, does not do so twice",
+     "at": [
+      "src/cron/service/run-queue.ts:503"
+     ]
+    },
+    {
+     "says": "Ignores an error from a start that was replaced or ended meanwhile",
+     "at": [
+      "src/cron/service/run-queue.ts:570"
+     ]
+    },
+    {
+     "says": "Reports skipped jobs as skipped and does not run them",
+     "at": [
+      "src/cron/service/run-queue.ts:481"
+     ]
+    },
+    {
+     "says": "If the job's chat or agent isn't ready, waits for it and then tries again",
+     "at": [
+      "src/cron/service/run-queue.ts:526"
+     ]
+    },
+    {
+     "says": "If the job's chat is busy, waits until it is free",
+     "at": [
+      "src/cron/service/run-queue.ts:535"
+     ]
+    },
+    {
+     "says": "If all is ready, starts the job",
+     "at": [
+      "src/cron/service/run-queue.ts:549"
+     ]
+    },
+    {
+     "says": "Once the end of a job is written down, looks again for jobs that wait in line",
+     "at": [
+      "src/cron/service/run-queue.ts:554"
+     ]
+    },
+    {
+     "says": "If a job failed before it really started, cancels it or keeps it for after a restart",
+     "at": [
+      "src/cron/service/run-queue.ts:586"
+     ]
+    }
    ]
   },
   {
@@ -53,6 +297,235 @@
    ],
    "covers": [
     "src/cron/service/timer-job-runner.ts"
+   ],
+   "forks": [
+    {
+     "says": "Outside its set hours, a repeating job is skipped and a one-time job is put off",
+     "at": [
+      "src/cron/service/timer-execution.ts:134",
+      "src/cron/service/timer-execution.ts:155"
+     ]
+    },
+    {
+     "says": "If the job wants the agent to be free and it is busy, the job waits or is put off",
+     "at": [
+      "src/cron/service/timer-execution.ts:151",
+      "src/cron/service/timer-execution.ts:152"
+     ]
+    },
+    {
+     "says": "A job that starts when some program ends can wait until the agent is free",
+     "at": [
+      "src/cron/service/timer-execution.ts:81"
+     ]
+    },
+    {
+     "says": "Some jobs check a condition first. If it is not met, nothing more happens",
+     "at": [
+      "src/cron/service/timer-execution.ts:305",
+      "src/cron/service/timer-execution.ts:346"
+     ]
+    },
+    {
+     "says": "Stops if that check is not available or fails",
+     "at": [
+      "src/cron/service/timer-execution.ts:307",
+      "src/cron/service/timer-execution.ts:328",
+      "src/cron/service/timer-execution.ts:331"
+     ]
+    },
+    {
+     "says": "Stops if the job was cancelled or ran out of time",
+     "at": [
+      "src/cron/service/timer-execution.ts:60",
+      "src/cron/service/timer-execution.ts:325",
+      "src/cron/service/timer-execution.ts:353",
+      "src/cron/service/timer-execution.ts:356",
+      "src/cron/service/timer-execution.ts:568",
+      "src/cron/service/timer-execution.ts:385",
+      "src/cron/service/timer-execution.ts:392",
+      "src/cron/service/timer-execution.ts:607"
+     ]
+    },
+    {
+     "says": "Stops if the job's owner is gone, or has to approve the job again",
+     "at": [
+      "src/cron/service/timer-execution.ts:64",
+      "src/cron/service/timer-execution.ts:284",
+      "src/cron/service/timer-execution.ts:283"
+     ]
+    },
+    {
+     "says": "Skips scripts and commands if this installation does not allow them",
+     "at": [
+      "src/cron/service/timer-execution.ts:71"
+     ]
+    },
+    {
+     "says": "Stops if moving old automations to the new form was not finished",
+     "at": [
+      "src/cron/service/timer-execution.ts:128"
+     ]
+    },
+    {
+     "says": "Ends at once if the job's notes are empty and it is set to skip in that case",
+     "at": [
+      "src/cron/service/timer-execution.ts:242"
+     ]
+    },
+    {
+     "says": "Stops if it is no longer clear where the job may run its commands",
+     "at": [
+      "src/cron/service/timer-execution.ts:262"
+     ]
+    },
+    {
+     "says": "Skips news from a watched source if the job no longer watches it",
+     "at": [
+      "src/cron/service/timer-execution.ts:272"
+     ]
+    },
+    {
+     "says": "Skips the job if the chat it belongs to is no longer available",
+     "at": [
+      "src/cron/service/timer-execution.ts:299"
+     ]
+    },
+    {
+     "says": "Skips a job that is not set up in a way that can run here",
+     "at": [
+      "src/cron/service/timer-execution.ts:550",
+      "src/cron/service/timer-execution.ts:596"
+     ]
+    },
+    {
+     "says": "After a condition check, looks at the set hours again, and skips the job if they are over",
+     "at": [
+      "src/cron/service/timer-execution.ts:363"
+     ]
+    },
+    {
+     "says": "Stops if the program is restarting",
+     "at": [
+      "src/cron/service/timer-execution.ts:395",
+      "src/cron/service/timer-execution.ts:77"
+     ]
+    },
+    {
+     "says": "Skips a job for a chat's session if it has no text",
+     "at": [
+      "src/cron/service/timer-execution.ts:486"
+     ]
+    },
+    {
+     "says": "Fails if nothing here can run a job in a chat's session",
+     "at": [
+      "src/cron/service/timer-execution.ts:492"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "script",
+   "title": "Run a script or command",
+   "text": "Some jobs are just a program, and work without asking the agent. They can still send you a result",
+   "code": [
+    "src/cron/service/timer-execution-script.ts:executeScriptCronJob",
+    "src/cron/command-runner.ts:runCronCommandJob",
+    "src/gateway/server-cron-completion.ts:finalizeCronCompletionAnnouncement"
+   ],
+   "forks": [
+    {
+     "says": "Stops if scripts are switched off, or nothing here can run them",
+     "at": [
+      "src/cron/service/timer-execution-script.ts:20",
+      "src/cron/service/timer-execution-script.ts:27"
+     ]
+    },
+    {
+     "says": "Stops if it was cancelled, or if the program is restarting",
+     "at": [
+      "src/cron/service/timer-execution-script.ts:47",
+      "src/cron/service/timer-execution-script.ts:54",
+      "src/cron/service/timer-execution-script.ts:61",
+      "src/cron/service/timer-execution-script.ts:63",
+      "src/cron/service/timer-execution-script.ts:70",
+      "src/cron/service/timer-execution-script.ts:77"
+     ]
+    },
+    {
+     "says": "If the script failed, passes its error on",
+     "at": [
+      "src/cron/service/timer-execution-script.ts:85"
+     ]
+    },
+    {
+     "says": "Fails if the script picks its own next time but the job does not allow that",
+     "at": [
+      "src/cron/service/timer-execution-script.ts:88"
+     ]
+    },
+    {
+     "says": "If the script asks for it, posts a note in the chat or wakes the agent",
+     "at": [
+      "src/cron/service/timer-execution-script.ts:97"
+     ]
+    },
+    {
+     "says": "Sends nothing if the job is not set to announce its result, or there is no text",
+     "at": [
+      "src/gateway/server-cron-completion.ts:87",
+      "src/gateway/server-cron-completion.ts:108"
+     ]
+    },
+    {
+     "says": "Fails if it is not clear where the result should go, or when the job began",
+     "at": [
+      "src/gateway/server-cron-completion.ts:140",
+      "src/gateway/server-cron-completion.ts:145",
+      "src/gateway/server-cron-completion.ts:148"
+     ]
+    },
+    {
+     "says": "Sends the result to the set place, or else adds it to the chat the job came from",
+     "at": [
+      "src/gateway/server-cron-completion.ts:151",
+      "src/gateway/server-cron-completion.ts:209"
+     ]
+    },
+    {
+     "says": "If the result did not go out, notes why, or that you may have got it anyway",
+     "at": [
+      "src/gateway/server-cron-completion.ts:183",
+      "src/gateway/server-cron-completion.ts:228",
+      "src/gateway/server-cron-completion.ts:220"
+     ]
+    },
+    {
+     "says": "If the command could not be run at all, passes the error on",
+     "at": [
+      "src/cron/command-runner.ts:152"
+     ]
+    },
+    {
+     "says": "Skips a job that has no command to run",
+     "at": [
+      "src/cron/command-runner.ts:103",
+      "src/cron/command-runner.ts:109"
+     ]
+    },
+    {
+     "says": "Fails if the script wants a follow-up but no chat is known for it",
+     "at": [
+      "src/cron/service/timer-execution-script.ts:101"
+     ]
+    },
+    {
+     "says": "Fails if there is no way here to post the script's note",
+     "at": [
+      "src/cron/service/timer-execution-script.ts:109"
+     ]
+    }
    ]
   },
   {
@@ -69,6 +542,124 @@
     "src/auto-reply/reply/session-event-delivery.ts",
     "src/auto-reply/reply/session-event-automation.ts",
     "src/auto-reply/reply/session-event-terminal.ts"
+   ],
+   "forks": [
+    {
+     "says": "Fails if the chat's session is gone, or it or its permissions changed meanwhile",
+     "at": [
+      "src/cron/session-run.ts:73",
+      "src/auto-reply/reply/session-event-handoff.ts:326",
+      "src/auto-reply/reply/session-event-handoff.ts:610",
+      "src/auto-reply/reply/session-event-handoff.ts:663",
+      "src/auto-reply/reply/session-event-handoff.ts:295",
+      "src/auto-reply/reply/session-event-handoff.ts:329"
+     ]
+    },
+    {
+     "says": "Ends at once if the job's notes are empty and it is set to skip in that case",
+     "at": [
+      "src/cron/session-run.ts:226"
+     ]
+    },
+    {
+     "says": "If the job has to wait for a free agent, it checks that again right before it starts",
+     "at": [
+      "src/cron/session-run.ts:327"
+     ]
+    },
+    {
+     "says": "If the job could not get its owner's permissions, notes that as the reason it failed",
+     "at": [
+      "src/cron/session-run.ts:460",
+      "src/cron/session-run.ts:114",
+      "src/cron/session-run.ts:461"
+     ]
+    },
+    {
+     "says": "If the session is still the same one, there is nothing to look up again",
+     "at": [
+      "src/auto-reply/reply/session-event-handoff.ts:337"
+     ]
+    },
+    {
+     "says": "Does not write in the same event from a plugin twice",
+     "at": [
+      "src/auto-reply/reply/session-event-handoff.ts:680",
+      "src/auto-reply/reply/session-event-handoff.ts:683"
+     ]
+    },
+    {
+     "says": "Fails if the job is already over, or its agent is being deleted",
+     "at": [
+      "src/auto-reply/reply/session-event-handoff.ts:236",
+      "src/auto-reply/reply/session-event-handoff.ts:247"
+     ]
+    },
+    {
+     "says": "Fails if it has lost its place in the session",
+     "at": [
+      "src/auto-reply/reply/session-event-handoff.ts:251",
+      "src/auto-reply/reply/session-event-handoff.ts:886",
+      "src/auto-reply/reply/session-event-handoff.ts:1011"
+     ]
+    },
+    {
+     "says": "If the job's text can't be saved in the session, passes the error on",
+     "at": [
+      "src/auto-reply/reply/session-event-handoff.ts:860"
+     ]
+    },
+    {
+     "says": "If the answer can't be sent, notes why and passes the error on",
+     "at": [
+      "src/auto-reply/reply/session-event-handoff.ts:994"
+     ]
+    },
+    {
+     "says": "Fails if the place to send the result to changed while the job waited",
+     "at": [
+      "src/cron/session-run.ts:178",
+      "src/cron/session-run.ts:200"
+     ]
+    },
+    {
+     "says": "Accepts the job's text only once, and not after the job is over",
+     "at": [
+      "src/auto-reply/reply/session-event-handoff.ts:306"
+     ]
+    },
+    {
+     "says": "Does not start the same job twice",
+     "at": [
+      "src/auto-reply/reply/session-event-handoff.ts:348",
+      "src/auto-reply/reply/session-event-handoff.ts:396"
+     ]
+    },
+    {
+     "says": "Says that it goes on only after a restart, and only if it knows the chat for that",
+     "at": [
+      "src/auto-reply/reply/session-event-handoff.ts:363",
+      "src/auto-reply/reply/session-event-handoff.ts:367"
+     ]
+    },
+    {
+     "says": "Shows no more progress once the job is ending",
+     "at": [
+      "src/auto-reply/reply/session-event-handoff.ts:372"
+     ]
+    },
+    {
+     "says": "Finishes a job only once",
+     "at": [
+      "src/auto-reply/reply/session-event-handoff.ts:431"
+     ]
+    },
+    {
+     "says": "If the text was put in line again, the new try gives the result",
+     "at": [
+      "src/auto-reply/reply/session-event-handoff.ts:516"
+     ]
+    }
    ]
   },
   {
@@ -91,6 +682,33 @@
     "src/cron/run-prompt.ts",
     "src/cron/isolated-agent/run-automation-context.ts",
     "src/cron/isolated-agent/run-current-context.ts"
+   ],
+   "forks": [
+    {
+     "says": "If the model was switched meanwhile, starts over with the new one, twice at most",
+     "at": [
+      "src/cron/isolated-agent/run-executor.ts:78",
+      "src/cron/isolated-agent/run-executor.ts:85"
+     ]
+    },
+    {
+     "says": "Can run the agent more than once, after a wait or a switch of models",
+     "at": [
+      "src/cron/isolated-agent/run-executor.ts:64"
+     ]
+    },
+    {
+     "says": "If the agent paused for a program, goes on with what that gave once it ends",
+     "at": [
+      "src/cron/isolated-agent/run-executor.ts:71"
+     ]
+    },
+    {
+     "says": "A job for a plugin's own command runs that command instead",
+     "at": [
+      "src/gateway/server-cron-agent-run.ts:43"
+     ]
+    }
    ]
   },
   {
@@ -105,6 +723,169 @@
    "covers": [
     "src/cron/isolated-agent/delivery-dispatch-policy.ts",
     "src/cron/isolated-agent/delivery-payload-normalization.ts"
+   ],
+   "forks": [
+    {
+     "says": "If nobody is to be told, only waits for helper agents that finish the work",
+     "at": [
+      "src/cron/isolated-agent/delivery-dispatch.ts:158",
+      "src/cron/isolated-agent/delivery-dispatch.ts:159"
+     ]
+    },
+    {
+     "says": "Fails if a helper agent was to finish the work but gave no answer",
+     "at": [
+      "src/cron/isolated-agent/delivery-dispatch.ts:168",
+      "src/cron/isolated-agent/delivery-dispatch.ts:171",
+      "src/cron/isolated-agent/delivery-dispatch.ts:266",
+      "src/cron/isolated-agent/delivery-dispatch.ts:270"
+     ]
+    },
+    {
+     "says": "Fails if the result cannot be added to the session the job uses",
+     "at": [
+      "src/cron/isolated-agent/delivery-dispatch.ts:201"
+     ]
+    },
+    {
+     "says": "Stops if the job was cancelled, cut off or ran out of time",
+     "at": [
+      "src/cron/isolated-agent/delivery-dispatch.ts:214",
+      "src/cron/isolated-agent/delivery-dispatch.ts:244",
+      "src/cron/isolated-agent/delivery-dispatch.ts:249",
+      "src/cron/isolated-agent/run-finalize.ts:228",
+      "src/cron/isolated-agent/run-finalize.ts:255",
+      "src/cron/isolated-agent/delivery-dispatch.ts:243"
+     ]
+    },
+    {
+     "says": "If there is no place to send to, that is a failure, unless sending was optional",
+     "at": [
+      "src/cron/isolated-agent/delivery-dispatch.ts:217",
+      "src/cron/isolated-agent/delivery-dispatch.ts:223",
+      "src/cron/isolated-agent/delivery-dispatch.ts:320",
+      "src/cron/isolated-agent/delivery-dispatch.ts:324"
+     ]
+    },
+    {
+     "says": "If the agent handed work to helper agents, waits for their answer first",
+     "at": [
+      "src/cron/isolated-agent/delivery-dispatch.ts:230"
+     ]
+    },
+    {
+     "says": "Stays silent if the helper agents had nothing to report",
+     "at": [
+      "src/cron/isolated-agent/delivery-dispatch.ts:257"
+     ]
+    },
+    {
+     "says": "Adds a note if there was a conflict in the workspace files",
+     "at": [
+      "src/cron/isolated-agent/run-finalize.ts:103"
+     ]
+    },
+    {
+     "says": "Keeps notes on the run, such as the model used, unless it was cut off",
+     "at": [
+      "src/cron/isolated-agent/run-finalize.ts:117",
+      "src/cron/isolated-agent/run-finalize.ts:121",
+      "src/cron/isolated-agent/run-finalize.ts:173"
+     ]
+    },
+    {
+     "says": "If the agent ended with an error, passes that on instead of sending a result",
+     "at": [
+      "src/cron/isolated-agent/run-finalize.ts:430"
+     ]
+    },
+    {
+     "says": "Sends nothing if no text is left after tidying up",
+     "at": [
+      "src/cron/delivery.ts:107",
+      "src/cron/delivery.ts:195",
+      "src/cron/isolated-agent/delivery-dispatch.ts:303"
+     ]
+    },
+    {
+     "says": "Does not send a result again if it has already gone out",
+     "at": [
+      "src/cron/delivery.ts:165"
+     ]
+    },
+    {
+     "says": "Stops if it cannot check that, unless sending was optional",
+     "at": [
+      "src/cron/delivery.ts:169"
+     ]
+    },
+    {
+     "says": "Fails if the result did not go out, or if that cannot be confirmed",
+     "at": [
+      "src/cron/delivery.ts:328",
+      "src/cron/delivery.ts:332"
+     ]
+    },
+    {
+     "says": "If noting the sending goes wrong, adds a warning to the run's notes",
+     "at": [
+      "src/cron/delivery.ts:286"
+     ]
+    },
+    {
+     "says": "If the result went out but an error came after that, counts it as sent",
+     "at": [
+      "src/cron/delivery.ts:306"
+     ]
+    },
+    {
+     "says": "If sending seems to fail but a record shows that it went out, counts it as sent",
+     "at": [
+      "src/cron/delivery.ts:324"
+     ]
+    },
+    {
+     "says": "Counts the result as sent only once that is confirmed",
+     "at": [
+      "src/cron/delivery.ts:331"
+     ]
+    },
+    {
+     "says": "If helper agents are still at work, sends nothing yet, unless sending was optional",
+     "at": [
+      "src/cron/isolated-agent/delivery-dispatch.ts:278"
+     ]
+    },
+    {
+     "says": "Fails if the job should answer in the chat it came from but that is not known",
+     "at": [
+      "src/cron/isolated-agent/delivery-dispatch.ts:321"
+     ]
+    },
+    {
+     "says": "Sends nothing if a repeating job started more than three hours late",
+     "at": [
+      "src/cron/isolated-agent/delivery-dispatch.ts:334"
+     ]
+    },
+    {
+     "says": "If the result did not go out, or that is not certain, notes it and ends",
+     "at": [
+      "src/cron/isolated-agent/delivery-dispatch.ts:413"
+     ]
+    },
+    {
+     "says": "Done once the result went out, or the agent's own message did the job",
+     "at": [
+      "src/cron/isolated-agent/delivery-dispatch.ts:427"
+     ]
+    },
+    {
+     "says": "Fails if the result can't be added to the chat the job came from",
+     "at": [
+      "src/cron/isolated-agent/delivery-dispatch.ts:492"
+     ]
+    }
    ]
   },
   {
@@ -121,6 +902,81 @@
     "src/cron/service/jobs-scheduling.ts",
     "src/cron/store/run-result.ts",
     "src/cron/schedule.ts"
+   ],
+   "forks": [
+    {
+     "says": "Does nothing if there is no result to record yet",
+     "at": [
+      "src/cron/service/timer-outcome-finalization.ts:93",
+      "src/cron/service/timer-outcome-finalization.ts:177"
+     ]
+    },
+    {
+     "says": "If a job is still winding down, closes its record once that is done",
+     "at": [
+      "src/cron/service/timer-outcome-finalization.ts:243",
+      "src/cron/service/timer-outcome-finalization.ts:244",
+      "src/cron/service/timer-outcome-finalization.ts:254"
+     ]
+    },
+    {
+     "says": "Goes through the results one by one, and leaves out those already recorded",
+     "at": [
+      "src/cron/store/run-finalization.worker.ts:70",
+      "src/cron/store/run-finalization.worker.ts:72",
+      "src/cron/store/run-finalization.worker.ts:103",
+      "src/cron/store/run-finalization.worker.ts:161"
+     ]
+    },
+    {
+     "says": "A job cut off by a restart goes on after the restart, if that is safe",
+     "at": [
+      "src/cron/store/run-finalization.worker.ts:111"
+     ]
+    },
+    {
+     "says": "A job that was put off is tried again after 30 seconds, later after up to 5 minutes",
+     "at": [
+      "src/cron/store/run-finalization.worker.ts:223"
+     ]
+    },
+    {
+     "says": "If the result was recorded before, only adds the last details",
+     "at": [
+      "src/cron/store/run-finalization.worker.ts:181",
+      "src/cron/store/run-finalization.worker.ts:369"
+     ]
+    },
+    {
+     "says": "Takes a one-time job off the list when it is done, if it is set to",
+     "at": [
+      "src/cron/store/run-finalization.worker.ts:323"
+     ]
+    },
+    {
+     "says": "If a one-time job failed for a passing reason, tries it again after a pause",
+     "at": [
+      "src/cron/service/timer-outcomes.ts:425"
+     ]
+    },
+    {
+     "says": "Then checks if you should get an alert that the job failed",
+     "at": [
+      "src/cron/service/timer-outcomes.ts:307"
+     ]
+    },
+    {
+     "says": "Records most results at once. A failed job that is still winding down can wait",
+     "at": [
+      "src/cron/service/timer-outcome-finalization.ts:110"
+     ]
+    },
+    {
+     "says": "Passes on no result if automations were stopped or this run was replaced meanwhile",
+     "at": [
+      "src/cron/service/timer-outcome-finalization.ts:355"
+     ]
+    }
    ]
   }
  ],
@@ -154,8 +1010,9 @@
    "to": "inside",
    "kind": "call",
    "at": "src/cron/service/timer-execution.ts:502",
-   "label": "set to use a chat's session",
-   "main": true
+   "main": true,
+   "when": "for a chat's session",
+   "when_at": "src/cron/service/timer-execution.ts:420"
   },
   {
    "from": "gate",
@@ -164,15 +1021,14 @@
    "via": "runIsolatedAgentJob",
    "at": "src/cron/service/timer-execution.ts:611",
    "to_at": "src/gateway/server-cron-agent-run.ts:23",
-   "label": "set to run on its own"
+   "label": "on its own"
   },
   {
    "from": "inside",
    "to": "entry.stop",
    "kind": "call",
    "hops": 5,
-   "label": "on like any message",
-   "main": true
+   "label": "like any message"
   },
   {
    "from": "own",
@@ -201,7 +1057,40 @@
    "kind": "next",
    "at": "src/cron/service/run-queue-execution.ts:283",
    "to_at": "src/cron/service/run-queue-execution.ts:363",
-   "label": "when the job is over"
+   "label": "done, skipped or put off"
+  },
+  {
+   "from": "gate",
+   "to": "script",
+   "kind": "call",
+   "at": "src/cron/service/timer-execution.ts:404",
+   "when": "no agent needed",
+   "when_at": [
+    "src/cron/service/timer-execution.ts:403",
+    "src/cron/service/timer-execution.ts:549"
+   ]
+  },
+  {
+   "from": "after",
+   "to": "jobs",
+   "kind": "call",
+   "at": "src/cron/store/run-finalization.worker.ts:48",
+   "label": "when to run next"
+  },
+  {
+   "from": "tell",
+   "to": "end",
+   "kind": "end",
+   "at": "src/cron/isolated-agent/delivery-dispatch.ts:211",
+   "ends": "stays silent",
+   "when": "nothing to report",
+   "when_at": "src/cron/isolated-agent/delivery-dispatch.ts:208"
+  },
+  {
+   "from": "script",
+   "to": "tell",
+   "kind": "call",
+   "at": "src/gateway/server-cron-completion.ts:152"
   }
  ]
 }

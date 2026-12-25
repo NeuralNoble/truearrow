@@ -7,7 +7,7 @@
    "id": "log",
    "title": "Chat history",
    "text": "Every message, reply and tool result of each chat, in a small database file",
-   "kind": "store",
+   "kind": "database",
    "code": [
     "nanobot/session/state.py:SessionState.finish_turn",
     "nanobot/session/state.py:SessionState.prepare_input",
@@ -23,13 +23,30 @@
     "nanobot/session/manager.py:Session.commit_summary_checkpoint",
     "nanobot/session/sqlite_store.py:SqliteSessionStore.list_session_activity",
     "nanobot/session/turn_persistence.py"
+   ],
+   "forks": [
+    {
+     "says": "Refuses to save if the chat was deleted, reset or changed in the meantime",
+     "at": [
+      "nanobot/session/sqlite_store.py:509",
+      "nanobot/session/sqlite_store.py:519"
+     ]
+    },
+    {
+     "says": "Refuses to save new messages that don't line up with the ones already stored",
+     "at": [
+      "nanobot/session/sqlite_store.py:496",
+      "nanobot/session/sqlite_store.py:498",
+      "nanobot/session/sqlite_store.py:511"
+     ]
+    }
    ]
   },
   {
    "id": "idle",
    "title": "The chat goes quiet",
    "text": "After 15 minutes without a message, unless you change it, older chat is summarised",
-   "kind": "step",
+   "kind": "timer",
    "code": [
     "nanobot/agent/autocompact.py:AutoCompact.check_expired",
     "nanobot/agent/autocompact.py:AutoCompact._archive"
@@ -37,6 +54,62 @@
    "covers": [
     "nanobot/agent/loop.py:AgentLoop._check_expired_sessions_if_due",
     "nanobot/agent/autocompact.py:AutoCompact._is_expired"
+   ],
+   "forks": [
+    {
+     "says": "Checks once more before it starts, and stops if you wrote something meanwhile",
+     "at": [
+      "nanobot/agent/autocompact.py:101"
+     ]
+    },
+    {
+     "says": "The chat app is told that a summary is being written, if it can show that",
+     "at": [
+      "nanobot/agent/autocompact.py:111"
+     ]
+    },
+    {
+     "says": "If the summary fails, it is tried again at a later check",
+     "at": [
+      "nanobot/agent/autocompact.py:114"
+     ]
+    },
+    {
+     "says": "Does nothing if you switched this off in the settings",
+     "at": [
+      "nanobot/agent/autocompact.py:71"
+     ]
+    },
+    {
+     "says": "Passes over the memory job's own chats, and a chat that is being summarised already",
+     "at": [
+      "nanobot/agent/autocompact.py:76"
+     ]
+    },
+    {
+     "says": "Passes over a chat that is in use, or hasn't been quiet for long enough",
+     "at": [
+      "nanobot/agent/autocompact.py:82"
+     ]
+    },
+    {
+     "says": "Passes over a chat with nothing new to summarise",
+     "at": [
+      "nanobot/agent/autocompact.py:84"
+     ]
+    },
+    {
+     "says": "Passes over the chats of helper agents",
+     "at": [
+      "nanobot/agent/autocompact.py:88"
+     ]
+    },
+    {
+     "says": "Passes over a chat if the model chosen for it can't be set up",
+     "at": [
+      "nanobot/agent/autocompact.py:92"
+     ]
+    }
    ]
   },
   {
@@ -55,6 +128,40 @@
     "nanobot/agent/memory.py:MemoryArchiver.archive",
     "nanobot/agent/memory.py:_fitting_prefix",
     "nanobot/agent/memory.py:_join_archive_segments"
+   ],
+   "forks": [
+    {
+     "says": "Does nothing if nothing new was said, or if a cut-off tool call is still open",
+     "at": [
+      "nanobot/agent/memory.py:1285",
+      "nanobot/agent/memory.py:1292"
+     ]
+    },
+    {
+     "says": "If the chat is too long to read at once, the newest part is left out and kept as it is",
+     "at": [
+      "nanobot/agent/memory.py:1175"
+     ]
+    },
+    {
+     "says": "Gives up if even a shorter part of the chat is too long",
+     "at": [
+      "nanobot/agent/memory.py:1177",
+      "nanobot/agent/memory.py:1180"
+     ]
+    },
+    {
+     "says": "If the model's summary is cut off, it is asked once to finish it",
+     "at": [
+      "nanobot/agent/memory.py:882"
+     ]
+    },
+    {
+     "says": "If no summary comes back, the chat stays as it was",
+     "at": [
+      "nanobot/agent/memory.py:1324"
+     ]
+    }
    ]
   },
   {
@@ -68,13 +175,21 @@
    "lines": [
     1311,
     1312
+   ],
+   "forks": [
+    {
+     "says": "Nothing is saved if there was nothing to summarise",
+     "at": [
+      "nanobot/agent/memory.py:1311"
+     ]
+    }
    ]
   },
   {
    "id": "diary",
    "title": "The diary",
    "text": "history.jsonl, one file that collects the summaries from all chats",
-   "kind": "store",
+   "kind": "file",
    "code": [
     "nanobot/agent/memory.py:MemoryStore.append_history"
    ],
@@ -84,6 +199,14 @@
     "nanobot/agent/memory.py:MemoryStore._normalize_history_entry",
     "nanobot/agent/memory.py:MemoryStore._next_cursor",
     "nanobot/agent/memory.py:MemoryStore._read_last_entry"
+   ],
+   "forks": [
+    {
+     "says": "Summaries of temporary chats are never written here",
+     "at": [
+      "nanobot/agent/memory.py:1053"
+     ]
+    }
    ]
   },
   {
@@ -101,6 +224,27 @@
     "nanobot/agent/memory.py:MemoryStore._iter_valid_entries",
     "nanobot/agent/memory.py:MemoryStore._dream_template",
     "nanobot/agent/memory.py:MemoryStore._iter_entries"
+   ],
+   "forks": [
+    {
+     "says": "If the diary has nothing new, the model is not asked",
+     "at": [
+      "nanobot/agent/dream.py:40"
+     ]
+    },
+    {
+     "says": "If it fails, the same diary entries are read again next time",
+     "at": [
+      "nanobot/agent/dream.py:52",
+      "nanobot/agent/dream.py:56"
+     ]
+    },
+    {
+     "says": "If a version cannot be saved, the run is reported as failed",
+     "at": [
+      "nanobot/agent/dream.py:68"
+     ]
+    }
    ]
   },
   {
@@ -122,6 +266,21 @@
    ],
    "covers": [
     "nanobot/utils/gitstore.py:GitStore._stage"
+   ],
+   "forks": [
+    {
+     "says": "If a version can't be saved, the run is reported as failed",
+     "at": [
+      "nanobot/utils/gitstore.py:164"
+     ]
+    },
+    {
+     "says": "Saves no version if nothing changed, or if keeping versions isn't set up",
+     "at": [
+      "nanobot/utils/gitstore.py:134",
+      "nanobot/utils/gitstore.py:144"
+     ]
+    }
    ]
   }
  ],
@@ -131,8 +290,7 @@
    "to": "log",
    "kind": "next",
    "at": "nanobot/agent/loop.py:1426",
-   "to_at": "nanobot/agent/loop.py:1434",
-   "main": true
+   "to_at": "nanobot/agent/loop.py:1434"
   },
   {
    "from": "loop.fit",
@@ -199,7 +357,9 @@
    "to": "git",
    "kind": "next",
    "at": "nanobot/agent/dream.py:47",
-   "to_at": "nanobot/agent/dream.py:64"
+   "to_at": "nanobot/agent/dream.py:64",
+   "when": "something changed",
+   "when_at": "nanobot/agent/dream.py:63"
   },
   {
    "from": "edit",
@@ -209,6 +369,15 @@
    "at": "nanobot/agent/memory.py:515",
    "to_at": "nanobot/agent/memory.py:232",
    "main": true
+  },
+  {
+   "from": "sum",
+   "to": "end",
+   "kind": "end",
+   "at": "nanobot/agent/memory.py:1323",
+   "ends": "the chat stays as it was",
+   "when": "it fails",
+   "when_at": "nanobot/agent/memory.py:1314"
   }
  ]
 }

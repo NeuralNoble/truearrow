@@ -13,6 +13,20 @@
    "covers": [
     "src/agents/installed-skill-runtime.ts",
     "src/agents/embedded-agent-runner/skills-prompt.ts"
+   ],
+   "forks": [
+    {
+     "says": "Lists none if the run may not open skills, or is a plain run without tools",
+     "at": [
+      "src/agents/embedded-agent-runner/skill-runtime.ts:43"
+     ]
+    },
+    {
+     "says": "Loads skills picked from the skill library here, unless a sandbox is on",
+     "at": [
+      "src/agents/embedded-agent-runner/skill-runtime.ts:107"
+     ]
+    }
    ]
   },
   {
@@ -27,6 +41,39 @@
     "src/agents/agent-tools.assembly.ts",
     "src/agents/agent-tools.policy.ts",
     "src/agents/embedded-agent-runner/effective-tool-policy.ts"
+   ],
+   "forks": [
+    {
+     "says": "Builds no tools if this run does not need any",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-tool-prepare.ts:425"
+     ]
+    },
+    {
+     "says": "Stops if the run is no longer active",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-tool-prepare.ts:550",
+      "src/agents/embedded-agent-runner/run/attempt-tool-prepare.ts:133"
+     ]
+    },
+    {
+     "says": "Stops the run if it can't note how the files looked before it started",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-tool-prepare.ts:139"
+     ]
+    },
+    {
+     "says": "If collecting the tools fails, cleans up and stops the attempt",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-tool-prepare.ts:682"
+     ]
+    },
+    {
+     "says": "A plugin's tool counts as safe to repeat only if the plugin says so",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-tool-prepare.ts:391"
+     ]
+    }
    ]
   },
   {
@@ -47,6 +94,12 @@
    ]
   },
   {
+   "id": "servers",
+   "kind": "service",
+   "title": "MCP servers",
+   "text": "Extra tool programs, on your computer or on the web. Only used if you have set some up"
+  },
+  {
    "id": "outside",
    "title": "Add tools from other servers",
    "text": "Adds tools from MCP servers and code helpers. The model sees the main tools and can search for the rest",
@@ -60,7 +113,47 @@
     "src/agents/tool-search-catalog.ts",
     "src/agents/tool-search.ts",
     "src/agents/tool-search-config.ts",
-    "src/agents/tool-surface-plan.ts"
+    "src/agents/tool-surface-plan.ts",
+    "src/agents/agent-bundle-mcp-runtime.ts:createServerMcpRuntime.loadCatalog.connect"
+   ],
+   "forks": [
+    {
+     "says": "Asks MCP servers for tools only if some are set up and allowed",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-bundle-tools.ts:224"
+     ]
+    },
+    {
+     "says": "In a chat app, a server's questions to you can be asked in the chat",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-bundle-tools.ts:241"
+     ]
+    },
+    {
+     "says": "Passes the final list of allowed tools on to helper agents",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-bundle-tools.ts:342",
+      "src/agents/embedded-agent-runner/run/attempt-bundle-tools.ts:346"
+     ]
+    },
+    {
+     "says": "If this fails, closes what it opened and stops the attempt",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-bundle-tools.ts:398"
+     ]
+    },
+    {
+     "says": "If a run names its exact tools, also checks servers that plugins bring along",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-bundle-tools.ts:159"
+     ]
+    },
+    {
+     "says": "Keeps the tool list as it is if the chat's saved list changes nothing",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-tool-catalog.ts:523"
+     ]
+    }
    ]
   },
   {
@@ -94,6 +187,99 @@
     "src/agents/system-prompt-tool-list.ts",
     "src/agents/runtime-prompt.ts",
     "src/agents/embedded-agent-runner/run/attempt-system-prompt-additions.ts"
+   ],
+   "forks": [
+    {
+     "says": "Writes nothing for a plain run without tools, or when only finishing a turn",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-system-prompt-prepare.ts:128"
+     ]
+    },
+    {
+     "says": "Full length for chats, shorter for helper agents and automations, none for plain runs",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-system-prompt-prepare.ts:286"
+     ]
+    },
+    {
+     "says": "Adds notes about the project you are working on, if there is one",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-system-prompt-prepare.ts:390"
+     ]
+    },
+    {
+     "says": "Reuses what it wrote about the tools if nothing about them has changed",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-system-prompt-prepare.ts:655"
+     ]
+    },
+    {
+     "says": "Keeps the tool list the same through the chat, except in a plain run",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-session-runtime-prepare.ts:347",
+      "src/agents/embedded-agent-runner/run/attempt-session-runtime-prepare.ts:430"
+     ]
+    },
+    {
+     "says": "A side run that branches off a chat uses the tool list of that chat",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-session-runtime-prepare.ts:432"
+     ]
+    },
+    {
+     "says": "Leaves the tool list alone if tools are switched off",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-session-runtime-prepare.ts:435"
+     ]
+    },
+    {
+     "says": "Stops if it can't rewrite the text for the kept tool list",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-session-runtime-prepare.ts:356"
+     ]
+    },
+    {
+     "says": "Brings back earlier cuts of long tool results, so that they stay the same",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-session-runtime-prepare.ts:559"
+     ]
+    },
+    {
+     "says": "Checks that this run may still write to the chat's saved history",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-session-runtime-prepare.ts:617"
+     ]
+    },
+    {
+     "says": "Stops if the run is no longer active",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-session-runtime-prepare.ts:649"
+     ]
+    },
+    {
+     "says": "Does not sort the tools by how often they are used if that is off or not needed",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-session-runtime-prepare.ts:207"
+     ]
+    },
+    {
+     "says": "A side run that branches off a chat uses that chat's instructions unchanged",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-session-runtime-prepare.ts:372"
+     ]
+    },
+    {
+     "says": "Says nothing about a sandbox if none is in use",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-system-prompt-prepare.ts:156"
+     ]
+    },
+    {
+     "says": "If the tools change, a plain run keeps the text it already has",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-system-prompt-prepare.ts:697"
+     ]
+    }
    ]
   },
   {
@@ -110,6 +296,20 @@
     "src/agents/embedded-agent-runner/run/attempt-session-prepare.ts",
     "src/agents/harness/context-handoff.ts",
     "src/config/sessions/session-transcript-hydration.ts"
+   ],
+   "forks": [
+    {
+     "says": "A plain run starts with no history and no instructions",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-history-prepare.ts:146"
+     ]
+    },
+    {
+     "says": "If a plugin manages the context, tells it about this run",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-history-prepare.ts:560"
+     ]
+    }
    ]
   },
   {
@@ -131,6 +331,104 @@
     "src/agents/runtime-facts-prompt.ts",
     "src/agents/date-time.ts",
     "src/auto-reply/reply/session-system-events.ts"
+   ],
+   "forks": [
+    {
+     "says": "Adds nothing if the message has already reached the agent",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-prompt-phase.ts:140"
+     ]
+    },
+    {
+     "says": "If switched on, first checks if this message needs tools, and may leave them out",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-prompt-build.ts:223"
+     ]
+    },
+    {
+     "says": "Adds the model's name and the permission setting to the instructions",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-prompt-build.ts:328",
+      "src/agents/embedded-agent-runner/run/attempt-prompt-build.ts:345"
+     ]
+    },
+    {
+     "says": "When the agent goes on by itself, does not count your message again",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-prompt-build.ts:378",
+      "src/agents/embedded-agent-runner/run/attempt-prompt-build.ts:567",
+      "src/agents/embedded-agent-runner/run/attempt-prompt-phase.ts:414"
+     ]
+    },
+    {
+     "says": "Keeps long tool results cut the same way as before",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-prompt-build.ts:470"
+     ]
+    },
+    {
+     "says": "Leaves out facts such as the date in plain runs and when only finishing a turn",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-prompt-build.ts:556"
+     ]
+    },
+    {
+     "says": "A job that sorts memories does its own steps here, and then ends",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-prompt-phase.ts:286"
+     ]
+    },
+    {
+     "says": "Works out how much room is left for the chat",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-prompt-phase.ts:411",
+      "src/agents/embedded-agent-runner/run/attempt-prompt-phase.ts:589"
+     ]
+    },
+    {
+     "says": "If a plugin changed the instructions, keeps a copy in case the chat gets too long",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-prompt-phase.ts:443",
+      "src/agents/embedded-agent-runner/run/attempt-prompt-phase.ts:596"
+     ]
+    },
+    {
+     "says": "Gets ready to shorten the chat between questions, if that is switched on",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-prompt-phase.ts:515",
+      "src/agents/embedded-agent-runner/run/attempt-prompt-phase.ts:539"
+     ]
+    },
+    {
+     "says": "Shows what plugins say while the chat is being shortened",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-prompt-phase.ts:550"
+     ]
+    },
+    {
+     "says": "If something fails here, notes the error for the step that checks how it went",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-prompt-phase.ts:663"
+     ]
+    },
+    {
+     "says": "Asks nothing if the settings name tools for this run and none of them exist",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-prompt-phase.ts:178"
+     ]
+    },
+    {
+     "says": "If a plugin blocked the question to the model later on, notes that as the reason",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-prompt-phase.ts:708"
+     ]
+    },
+    {
+     "says": "Asks nothing if there turns out to be no text, no picture and no history to send",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-prompt-support.ts:301"
+     ]
+    }
    ]
   },
   {
@@ -143,6 +441,76 @@
    ],
    "covers": [
     "src/agents/sessions/agent-session-prompting.ts:AgentSessionPrompting.prompt"
+   ],
+   "forks": [
+    {
+     "says": "Stops if the run is no longer active, or you stopped it",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-execution-phase.ts:51",
+      "src/agents/embedded-agent-runner/run/attempt-execution-phase.ts:145"
+     ]
+    },
+    {
+     "says": "If loading the history fails, cleans up and ends the attempt",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-execution-phase.ts:107"
+     ]
+    },
+    {
+     "says": "Sends nothing if the message has already reached the agent",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-prompt-submit.ts:141"
+     ]
+    },
+    {
+     "says": "After a failed tool or a model that repeats itself, may add a short reminder",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-prompt-submit.ts:173",
+      "src/agents/embedded-agent-runner/run/attempt-prompt-submit.ts:177"
+     ]
+    },
+    {
+     "says": "Measures each question first, and shortens the chat if it is too long",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-prompt-submit.ts:218",
+      "src/agents/embedded-agent-runner/run/attempt-prompt-submit.ts:229"
+     ]
+    },
+    {
+     "says": "Keeps the exact text the model saw for your message",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-prompt-submit.ts:261"
+     ]
+    },
+    {
+     "says": "Marks your message as sent to the model",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-prompt-submit.ts:279",
+      "src/agents/embedded-agent-runner/run/attempt-prompt-submit.ts:290",
+      "src/agents/embedded-agent-runner/run/attempt-prompt-submit.ts:306",
+      "src/agents/embedded-agent-runner/run/attempt-prompt-submit.ts:308"
+     ]
+    },
+    {
+     "says": "After a switch to another model, notes what the new one was shown",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-prompt-submit.ts:280",
+      "src/agents/embedded-agent-runner/run/attempt-prompt-submit.ts:328"
+     ]
+    },
+    {
+     "says": "When the agent goes on by itself, sends a text of its own, not a new message",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-prompt-submit.ts:383",
+      "src/agents/embedded-agent-runner/run/attempt-prompt-submit.ts:387"
+     ]
+    },
+    {
+     "says": "Sends nothing if the run was stopped or lost the session while it saved your text",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-prompt-submit.ts:265"
+     ]
+    }
    ]
   }
  ],
@@ -215,6 +583,41 @@
    "at": "src/agents/embedded-agent-runner/run/attempt-execution-phase.ts:148",
    "hops": 6,
    "main": true
+  },
+  {
+   "from": "servers",
+   "to": "outside",
+   "kind": "outside",
+   "at": "src/agents/agent-bundle-mcp-runtime.ts:527",
+   "label": "their tools"
+  },
+  {
+   "from": "write",
+   "to": "memory",
+   "kind": "call",
+   "at": "src/agents/embedded-agent-runner/run/attempt-system-prompt-prepare.ts:357",
+   "label": "asks for the memory part"
+  },
+  {
+   "from": "message",
+   "to": "end",
+   "kind": "end",
+   "at": "src/agents/embedded-agent-runner/run/attempt-prompt-phase.ts:712",
+   "ends": "the model is not asked",
+   "when": "refused by a plugin, or empty",
+   "when_at": [
+    "src/agents/embedded-agent-runner/run/attempt-prompt-phase.ts:252",
+    "src/agents/embedded-agent-runner/run/attempt-prompt-phase.ts:500"
+   ]
+  },
+  {
+   "from": "message",
+   "to": "end",
+   "kind": "end",
+   "at": "src/agents/embedded-agent-runner/run/attempt-prompt-phase.ts:217",
+   "ends": "stops the run",
+   "when": "you stopped it",
+   "when_at": "src/agents/embedded-agent-runner/run/attempt-prompt-phase.ts:216"
   }
  ]
 }

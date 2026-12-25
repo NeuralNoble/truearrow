@@ -14,6 +14,42 @@
     "src/auto-reply/reply/agent-runner-result-payloads.ts:prepareReplyAgentPayloads",
     "src/auto-reply/reply/agent-runner-payloads.ts",
     "src/auto-reply/reply/normalize-reply.ts"
+   ],
+   "forks": [
+    {
+     "says": "If there is no answer to send, it stops early. Debug details still go out if you want them",
+     "at": [
+      "src/auto-reply/reply/agent-runner-result.ts:66",
+      "src/auto-reply/reply/agent-runner-result.ts:79"
+     ]
+    },
+    {
+     "says": "If the chat was just summarized, points the queued messages at the updated session",
+     "at": [
+      "src/auto-reply/reply/agent-runner-result.ts:123",
+      "src/auto-reply/reply/agent-runner-result.ts:127",
+      "src/auto-reply/reply/agent-runner-result.ts:129"
+     ]
+    },
+    {
+     "says": "Checks if an answer still has to go out, and writes it down first if so",
+     "at": [
+      "src/auto-reply/reply/agent-runner-result.ts:192"
+     ]
+    },
+    {
+     "says": "If the agent was asked again and still did not send it, adds a note that it is missing",
+     "at": [
+      "src/auto-reply/reply/agent-runner-result.ts:231"
+     ]
+    },
+    {
+     "says": "Fails if the answer cannot be written down, or if the session changed meanwhile",
+     "at": [
+      "src/auto-reply/reply/agent-runner-result.ts:312",
+      "src/auto-reply/reply/agent-runner-result.ts:324"
+     ]
+    }
    ]
   },
   {
@@ -35,6 +71,150 @@
     "src/auto-reply/reply/dispatch-from-config.turn-ledger.ts",
     "src/channels/turn/lifecycle.ts",
     "extensions/telegram/src/bot-message-dispatch-turn.ts"
+   ],
+   "forks": [
+    {
+     "says": "If nothing reached you, sends a short note that no answer came back",
+     "at": [
+      "src/auto-reply/reply/dispatch-from-config.finalize.ts:455",
+      "src/auto-reply/reply/dispatch-from-config.finalize.ts:475"
+     ]
+    },
+    {
+     "says": "If the reply is cancelled while this runs, it stops at once",
+     "at": [
+      "src/auto-reply/reply/dispatch-from-config.finalize.ts:363",
+      "src/auto-reply/reply/dispatch-from-config.finalize.ts:501"
+     ]
+    },
+    {
+     "says": "If even that note cannot be sent, it only writes this in the log",
+     "at": [
+      "src/auto-reply/reply/dispatch-from-config.finalize.ts:500"
+     ]
+    },
+    {
+     "says": "If results of helper agents can't be passed on later, tries once more or fails",
+     "at": [
+      "src/auto-reply/reply/dispatch-from-config.finalize.ts:131"
+     ]
+    },
+    {
+     "says": "If a last check before sending fails, passes the error on",
+     "at": [
+      "src/auto-reply/reply/reply-dispatcher.ts:387"
+     ]
+    },
+    {
+     "says": "Skips a message that is empty or was called off before it went out",
+     "at": [
+      "src/auto-reply/reply/reply-dispatcher.ts:408",
+      "src/auto-reply/reply/reply-dispatcher.ts:500",
+      "src/channels/turn/lifecycle.ts:470"
+     ]
+    },
+    {
+     "says": "Fails if the chat app has no way to send a message",
+     "at": [
+      "src/channels/turn/lifecycle.ts:544"
+     ]
+    },
+    {
+     "says": "After an error, first settles what was sent, and then passes the error on",
+     "at": [
+      "src/channels/turn/lifecycle.ts:676",
+      "src/channels/turn/lifecycle.ts:689",
+      "src/channels/turn/lifecycle.ts:692",
+      "src/channels/turn/lifecycle.ts:695"
+     ]
+    },
+    {
+     "says": "Skips the notice that your message waits if it was dropped and that is handled elsewhere",
+     "at": [
+      "src/auto-reply/reply/dispatch-from-config.finalize.ts:152"
+     ]
+    },
+    {
+     "says": "Skips the notice that your message waits, unless you asked for that or work is stuck",
+     "at": [
+      "src/auto-reply/reply/dispatch-from-config.finalize.ts:159"
+     ]
+    },
+    {
+     "says": "Skips an answer that is held back, or the same as one it already sent",
+     "at": [
+      "src/auto-reply/reply/dispatch-from-config.finalize.ts:170"
+     ]
+    },
+    {
+     "says": "Goes on with the next answer if one was held back just before sending",
+     "at": [
+      "src/auto-reply/reply/dispatch-from-config.finalize.ts:198"
+     ]
+    },
+    {
+     "says": "Does not send a text again if it already went out, or still waits, as a partial text",
+     "at": [
+      "src/auto-reply/reply/dispatch-from-config.finalize.ts:208",
+      "src/auto-reply/reply/dispatch-from-config.finalize.ts:223"
+     ]
+    },
+    {
+     "says": "If your message was dropped from a full line, no answer counts as missing",
+     "at": [
+      "src/auto-reply/reply/dispatch-from-config.finalize.ts:379"
+     ]
+    },
+    {
+     "says": "Does not say twice in a row that nothing is left to send",
+     "at": [
+      "src/auto-reply/reply/reply-dispatcher.ts:226"
+     ]
+    },
+    {
+     "says": "If a message is called off, reports that only if something wants to know",
+     "at": [
+      "src/auto-reply/reply/reply-dispatcher.ts:299"
+     ]
+    },
+    {
+     "says": "Once told that no more messages are coming, hearing it again changes nothing",
+     "at": [
+      "src/auto-reply/reply/reply-dispatcher.ts:583"
+     ]
+    },
+    {
+     "says": "Tells plugins about sent messages only if the chat app's code asks for that",
+     "at": [
+      "src/channels/turn/lifecycle.ts:403"
+     ]
+    },
+    {
+     "says": "If the way that saves a message first dealt with it, nothing more is sent",
+     "at": [
+      "src/channels/turn/lifecycle.ts:494"
+     ]
+    },
+    {
+     "says": "Sends nothing if something else took over or finished the answer meanwhile",
+     "at": [
+      "src/channels/turn/lifecycle.ts:558"
+     ]
+    },
+    {
+     "says": "If a voice answer doesn't go out, sends its text instead, unless it may still arrive",
+     "at": [
+      "src/auto-reply/reply/reply-dispatcher.ts:530",
+      "src/auto-reply/reply/reply-dispatcher.ts:548"
+     ]
+    },
+    {
+     "says": "If sending fails, notes that as a failure and carries on with the next message",
+     "at": [
+      "src/auto-reply/reply/reply-dispatcher.ts:457",
+      "src/auto-reply/reply/reply-dispatcher.ts:464"
+     ]
+    }
    ]
   },
   {
@@ -54,6 +234,154 @@
     "src/auto-reply/reply/typing.ts",
     "src/auto-reply/reply/typing-policy.ts",
     "src/channels/typing.ts"
+   ],
+   "forks": [
+    {
+     "says": "Skips an update that is empty, or that comes after the message was closed",
+     "at": [
+      "extensions/telegram/src/draft-stream.ts:424",
+      "extensions/telegram/src/draft-stream.ts:431",
+      "extensions/telegram/src/draft-stream.ts:435",
+      "extensions/telegram/src/draft-stream.ts:460",
+      "extensions/telegram/src/draft-stream.ts:744"
+     ]
+    },
+    {
+     "says": "If the last update is tried again, it goes on from the part that was not sent yet",
+     "at": [
+      "extensions/telegram/src/draft-stream.ts:444"
+     ]
+    },
+    {
+     "says": "Changes the message in the chat, with rich text or other settings where needed",
+     "at": [
+      "extensions/telegram/src/draft-stream-message.ts:96",
+      "extensions/telegram/src/draft-stream-message.ts:108"
+     ]
+    },
+    {
+     "says": "Sends no progress message once it was told to stop",
+     "at": [
+      "extensions/telegram/src/draft-stream.ts:258"
+     ]
+    },
+    {
+     "says": "If Telegram turns the message down, notes that nothing was sent",
+     "at": [
+      "extensions/telegram/src/draft-stream.ts:265"
+     ]
+    },
+    {
+     "says": "Reports an error that ended the progress message for good",
+     "at": [
+      "extensions/telegram/src/draft-stream.ts:511"
+     ]
+    },
+    {
+     "says": "If an old progress message can't be removed, tries again later or leaves it",
+     "at": [
+      "extensions/telegram/src/draft-stream.ts:638"
+     ]
+    },
+    {
+     "says": "Plans only one new try at a time",
+     "at": [
+      "extensions/telegram/src/draft-stream.ts:156"
+     ]
+    },
+    {
+     "says": "Drops the new try if the message was closed meanwhile",
+     "at": [
+      "extensions/telegram/src/draft-stream.ts:162"
+     ]
+    },
+    {
+     "says": "Passes on Telegram's copy of the message only if there is one",
+     "at": [
+      "extensions/telegram/src/draft-stream.ts:192"
+     ]
+    },
+    {
+     "says": "Changes the message if it is already in the chat. If not, sends a new one",
+     "at": [
+      "extensions/telegram/src/draft-stream.ts:229"
+     ]
+    },
+    {
+     "says": "Stops if Telegram gives no id for the message, or a check of the sent message fails",
+     "at": [
+      "extensions/telegram/src/draft-stream.ts:278",
+      "extensions/telegram/src/draft-stream.ts:294"
+     ]
+    },
+    {
+     "says": "Counts an update as done if the message already shows the same thing",
+     "at": [
+      "extensions/telegram/src/draft-stream.ts:316",
+      "extensions/telegram/src/draft-stream.ts:349"
+     ]
+    },
+    {
+     "says": "Waits for a bit more text before it sends the first progress message",
+     "at": [
+      "extensions/telegram/src/draft-stream.ts:319"
+     ]
+    },
+    {
+     "says": "If Telegram says to slow down, does not show this update for now",
+     "at": [
+      "extensions/telegram/src/draft-stream.ts:356"
+     ]
+    },
+    {
+     "says": "After an error that may pass, can try again, a few times in a row at most",
+     "at": [
+      "extensions/telegram/src/draft-stream.ts:372"
+     ]
+    },
+    {
+     "says": "When it starts a new page, notes the old one only if that is in the chat",
+     "at": [
+      "extensions/telegram/src/draft-stream.ts:385"
+     ]
+    },
+    {
+     "says": "Until the answer is final, shows only its first page",
+     "at": [
+      "extensions/telegram/src/draft-stream.ts:463"
+     ]
+    },
+    {
+     "says": "If a new progress message was started meanwhile, drops the update for the old one",
+     "at": [
+      "extensions/telegram/src/draft-stream.ts:467"
+     ]
+    },
+    {
+     "says": "When it closes the message, sends no more text if it was already stopped",
+     "at": [
+      "extensions/telegram/src/draft-stream.ts:553",
+      "extensions/telegram/src/draft-stream.ts:557"
+     ]
+    },
+    {
+     "says": "Hands over the rest of the text only if some pages went out and some did not",
+     "at": [
+      "extensions/telegram/src/draft-stream.ts:583"
+     ]
+    },
+    {
+     "says": "If a page of the final answer can't be sent, stops and remembers where to go on",
+     "at": [
+      "extensions/telegram/src/draft-stream.ts:484"
+     ]
+    },
+    {
+     "says": "Stops if a new message was started while a page was going out",
+     "at": [
+      "extensions/telegram/src/draft-stream.ts:487"
+     ]
+    }
    ]
   },
   {
@@ -71,11 +399,152 @@
     "extensions/telegram/src/bot-message-dispatch-reply.ts",
     "extensions/telegram/src/lane-delivery-text-deliverer.ts",
     "extensions/telegram/src/bot-message-dispatch-payload.ts"
+   ],
+   "forks": [
+    {
+     "says": "Sends nothing if this reply was cancelled or replaced meanwhile",
+     "at": [
+      "extensions/telegram/src/bot-message-dispatch-delivery.ts:186",
+      "extensions/telegram/src/bot-message-dispatch-reply.ts:298",
+      "extensions/telegram/src/bot-message-dispatch-reply.ts:451"
+     ]
+    },
+    {
+     "says": "Sends nothing if no text, file or button is left after tidying up",
+     "at": [
+      "extensions/telegram/src/bot-message-dispatch-delivery.ts:247",
+      "extensions/telegram/src/bot-message-dispatch-delivery.ts:528",
+      "extensions/telegram/src/bot-message-dispatch-reply.ts:333",
+      "extensions/telegram/src/bot-message-dispatch-reply.ts:343",
+      "extensions/telegram/src/bot-message-dispatch-reply.ts:634"
+     ]
+    },
+    {
+     "says": "Done once the saved answer was handled. If saving is not possible, it sends directly",
+     "at": [
+      "extensions/telegram/src/bot-message-dispatch-delivery.ts:328",
+      "extensions/telegram/src/bot-message-dispatch-delivery.ts:332"
+     ]
+    },
+    {
+     "says": "If sending fails, it reports the error so that the next steps can deal with it",
+     "at": [
+      "extensions/telegram/src/bot-message-dispatch-delivery.ts:288",
+      "extensions/telegram/src/bot-message-dispatch-delivery.ts:317",
+      "extensions/telegram/src/bot-message-dispatch-delivery.ts:380"
+     ]
+    },
+    {
+     "says": "If Telegram refuses a file, sends a note about that file instead",
+     "at": [
+      "extensions/telegram/src/bot-message-dispatch-delivery.ts:310"
+     ]
+    },
+    {
+     "says": "If only buttons are left, puts them under the text that is already there",
+     "at": [
+      "extensions/telegram/src/bot-message-dispatch-reply.ts:308"
+     ]
+    },
+    {
+     "says": "Skips a permission question that Telegram already shows you in another way",
+     "at": [
+      "extensions/telegram/src/bot-message-dispatch-reply.ts:352"
+     ]
+    },
+    {
+     "says": "If the agent is still waiting for its helpers, the progress message stays",
+     "at": [
+      "extensions/telegram/src/bot-message-dispatch-reply.ts:375"
+     ]
+    },
+    {
+     "says": "Sends short status notes as messages of their own",
+     "at": [
+      "extensions/telegram/src/bot-message-dispatch-reply.ts:399",
+      "extensions/telegram/src/bot-message-dispatch-reply.ts:484"
+     ]
+    },
+    {
+     "says": "Leaves out news about tools once the final answer is on its way",
+     "at": [
+      "extensions/telegram/src/bot-message-dispatch-reply.ts:413"
+     ]
+    },
+    {
+     "says": "Sorts the text into answer, thinking and news about tools, and treats each differently",
+     "at": [
+      "extensions/telegram/src/bot-message-dispatch-reply.ts:424",
+      "extensions/telegram/src/bot-message-dispatch-reply.ts:427",
+      "extensions/telegram/src/bot-message-dispatch-reply.ts:449"
+     ]
+    },
+    {
+     "says": "Holds the answer back until the thinking text before it is out",
+     "at": [
+      "extensions/telegram/src/bot-message-dispatch-reply.ts:428"
+     ]
+    },
+    {
+     "says": "If you asked for details, each piece of tool news is a message of its own",
+     "at": [
+      "extensions/telegram/src/bot-message-dispatch-reply.ts:454"
+     ]
+    },
+    {
+     "says": "Otherwise, news about tools only shows up in the progress message",
+     "at": [
+      "extensions/telegram/src/bot-message-dispatch-reply.ts:464",
+      "extensions/telegram/src/bot-message-dispatch-reply.ts:465",
+      "extensions/telegram/src/bot-message-dispatch-reply.ts:472"
+     ]
+    },
+    {
+     "says": "Skips partial texts that you can already see, or that wait for the final answer",
+     "at": [
+      "extensions/telegram/src/bot-message-dispatch-reply.ts:513",
+      "extensions/telegram/src/bot-message-dispatch-reply.ts:526"
+     ]
+    },
+    {
+     "says": "Starts a new message when an earlier part of the answer is already out",
+     "at": [
+      "extensions/telegram/src/bot-message-dispatch-delivery.ts:559",
+      "extensions/telegram/src/bot-message-dispatch-delivery.ts:562",
+      "extensions/telegram/src/bot-message-dispatch-reply.ts:532",
+      "extensions/telegram/src/bot-message-dispatch-reply.ts:539"
+     ]
+    },
+    {
+     "says": "Closes the live message before it sends a last message that has no text of its own",
+     "at": [
+      "extensions/telegram/src/bot-message-dispatch-reply.ts:626"
+     ]
+    },
+    {
+     "says": "If the message went out but that can't be noted, the error says that it went out",
+     "at": [
+      "extensions/telegram/src/bot-message-dispatch-delivery.ts:365",
+      "extensions/telegram/src/bot-message-dispatch-delivery.ts:366"
+     ]
+    },
+    {
+     "says": "If Telegram shows nothing in the end, notes that",
+     "at": [
+      "extensions/telegram/src/bot-message-dispatch-delivery.ts:359"
+     ]
+    },
+    {
+     "says": "If there is only thinking text and you chose not to see it, sends nothing",
+     "at": [
+      "extensions/telegram/src/bot-message-dispatch-reply.ts:631"
+     ]
+    }
    ]
   },
   {
    "id": "saved",
-   "kind": "store",
+   "kind": "queue",
    "title": "Messages to send",
    "text": "The answer is normally written down before it is sent, so a crash does not lose it",
    "code": [
@@ -84,6 +553,103 @@
    "covers": [
     "src/infra/outbound/deliver-queue-admission.ts",
     "src/infra/outbound/deliver-queue-state.ts"
+   ],
+   "forks": [
+    {
+     "says": "If it can't tell whether the answer was written down, says so instead of guessing",
+     "at": [
+      "src/infra/outbound/delivery-queue-storage.ts:158",
+      "src/infra/outbound/delivery-queue-storage.ts:159"
+     ]
+    },
+    {
+     "says": "If the answer can't be written down, reports that nothing was sent",
+     "at": [
+      "src/infra/outbound/delivery-queue-storage.ts:168"
+     ]
+    },
+    {
+     "says": "Fails if the files that go with the answer are no longer there",
+     "at": [
+      "src/infra/outbound/delivery-queue-storage.ts:183"
+     ]
+    },
+    {
+     "says": "Refuses an entry without content or a proper id, or with an id that is taken",
+     "at": [
+      "src/infra/outbound/delivery-queue-storage.ts:92",
+      "src/infra/outbound/delivery-queue-storage.ts:206",
+      "src/infra/outbound/delivery-queue-storage.ts:220",
+      "src/infra/outbound/delivery-queue-storage.ts:241"
+     ]
+    },
+    {
+     "says": "Fails if something else has taken over the answer meanwhile",
+     "at": [
+      "src/infra/outbound/delivery-queue-storage.ts:255"
+     ]
+    },
+    {
+     "says": "Can't give up on an entry that is gone, or that something else is sending",
+     "at": [
+      "src/infra/outbound/delivery-queue-storage.ts:509",
+      "src/infra/outbound/delivery-queue-storage.ts:522"
+     ]
+    },
+    {
+     "says": "When a chat is deleted and nothing at all is saved, there is nothing to call off",
+     "at": [
+      "src/infra/outbound/delivery-queue-storage.ts:471"
+     ]
+    },
+    {
+     "says": "When a chat is deleted, calls off its waiting answers that nothing is working on yet",
+     "at": [
+      "src/infra/outbound/delivery-queue-storage.ts:490"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sorry",
+   "title": "Say that it went wrong",
+   "text": "Sends a short note that the answer is missing or could not be sent, and asks you to try again",
+   "code": [
+    "extensions/telegram/src/bot-message-dispatch.ts:dispatchTelegramMessage"
+   ],
+   "lines": [
+    396,
+    455
+   ],
+   "covers": [
+    "extensions/telegram/src/bot-message-dispatch-progress.ts:settleTelegramReplyNotice",
+    "extensions/telegram/src/bot-message-dispatch-delivery.ts:deliverFallback"
+   ],
+   "forks": [
+    {
+     "says": "If the program is restarting, says that it will finish the reply when it is back",
+     "at": [
+      "extensions/telegram/src/bot-message-dispatch.ts:397"
+     ]
+    },
+    {
+     "says": "If the answer could not be delivered, says so and asks you to ask again",
+     "at": [
+      "extensions/telegram/src/bot-message-dispatch.ts:411"
+     ]
+    },
+    {
+     "says": "If the agent finished but nothing was shown, says that no response came",
+     "at": [
+      "extensions/telegram/src/bot-message-dispatch.ts:441"
+     ]
+    },
+    {
+     "says": "If no answer got out, a saved message can be handed back to be tried again",
+     "at": [
+      "extensions/telegram/src/bot-message-dispatch.ts:495"
+     ]
+    }
    ]
   },
   {
@@ -106,6 +672,186 @@
     "src/infra/outbound/deliver-channel.ts",
     "src/infra/outbound/deliver-payload.ts",
     "src/infra/outbound/deliver-prepare.ts"
+   ],
+   "forks": [
+    {
+     "says": "Refuses to send anything that was not prepared first",
+     "at": [
+      "src/infra/outbound/deliver-core.ts:67"
+     ]
+    },
+    {
+     "says": "If a follow-up task fails after a message went out, it only writes a warning",
+     "at": [
+      "src/infra/outbound/deliver-core.ts:318"
+     ]
+    },
+    {
+     "says": "If you don't accept voice messages, sends the text. Other errors are passed on",
+     "at": [
+      "extensions/telegram/src/send-message.ts:361",
+      "extensions/telegram/src/send-message.ts:362"
+     ]
+    },
+    {
+     "says": "If the buttons can't be added to a file that went out, reports that",
+     "at": [
+      "extensions/telegram/src/send-message.ts:469"
+     ]
+    },
+    {
+     "says": "Fails if a round video message comes with more than one file",
+     "at": [
+      "extensions/telegram/src/send-message.ts:526"
+     ]
+    },
+    {
+     "says": "If Telegram refuses some of the files, reports which ones did not go out",
+     "at": [
+      "extensions/telegram/src/send-message.ts:565"
+     ]
+    },
+    {
+     "says": "Fails if there is no text and no file to send",
+     "at": [
+      "extensions/telegram/src/send-message.ts:591"
+     ]
+    },
+    {
+     "says": "Sends a long text page by page",
+     "at": [
+      "extensions/telegram/src/send-prepared.ts:201",
+      "extensions/telegram/src/send-prepared.ts:227"
+     ]
+    },
+    {
+     "says": "If Telegram refuses a piece of text, stops, or goes on with the next piece",
+     "at": [
+      "extensions/telegram/src/send-prepared.ts:235",
+      "extensions/telegram/src/send-prepared.ts:236"
+     ]
+    },
+    {
+     "says": "Fails if Telegram takes an album but reports no messages",
+     "at": [
+      "extensions/telegram/src/send-prepared.ts:386"
+     ]
+    },
+    {
+     "says": "If only some of it went out, the error says which messages did",
+     "at": [
+      "extensions/telegram/src/send-prepared.ts:99"
+     ]
+    },
+    {
+     "says": "Goes through the parts one by one, and notes what was held back",
+     "at": [
+      "src/infra/outbound/deliver-core.ts:303",
+      "src/infra/outbound/deliver-core.ts:334"
+     ]
+    },
+    {
+     "says": "Skips an empty part, and notes it if nothing was sent",
+     "at": [
+      "src/infra/outbound/deliver-core.ts:421",
+      "src/infra/outbound/deliver-core.ts:470",
+      "src/infra/outbound/deliver-core.ts:550"
+     ]
+    },
+    {
+     "says": "Fails if the app can't send files and there is no text to send instead",
+     "at": [
+      "src/infra/outbound/deliver-core.ts:499"
+     ]
+    },
+    {
+     "says": "If one part fails, stops there, unless it may go on with the rest",
+     "at": [
+      "src/infra/outbound/deliver-core.ts:620"
+     ]
+    },
+    {
+     "says": "If Telegram refuses a photo or a voice message, can send it as a normal file",
+     "at": [
+      "extensions/telegram/src/send-prepared.ts:344"
+     ]
+    },
+    {
+     "says": "Keeps track of a question it sent only if there is a message with text",
+     "at": [
+      "extensions/telegram/src/outbound-adapter.ts:413"
+     ]
+    },
+    {
+     "says": "Sends a picture as a file if its size can't be read",
+     "at": [
+      "extensions/telegram/src/send-message.ts:244"
+     ]
+    },
+    {
+     "says": "Notes each sent file only once",
+     "at": [
+      "extensions/telegram/src/send-message.ts:385"
+     ]
+    },
+    {
+     "says": "If the text that follows a file is empty, the file counts as the whole message",
+     "at": [
+      "extensions/telegram/src/send-message.ts:455",
+      "extensions/telegram/src/send-message.ts:480"
+     ]
+    },
+    {
+     "says": "Once all files are out, the message is done",
+     "at": [
+      "extensions/telegram/src/send-message.ts:575"
+     ]
+    },
+    {
+     "says": "If sending files fails, passes on the error and what already went out",
+     "at": [
+      "extensions/telegram/src/send-message.ts:583"
+     ]
+    },
+    {
+     "says": "If Telegram calls a piece empty, leaves it out and goes on with the rest",
+     "at": [
+      "extensions/telegram/src/send-prepared.ts:188"
+     ]
+    },
+    {
+     "says": "If a page can't be sent or made ready, stops, or goes on with the next one",
+     "at": [
+      "extensions/telegram/src/send-prepared.ts:206",
+      "extensions/telegram/src/send-prepared.ts:278"
+     ]
+    },
+    {
+     "says": "Sends a page in parts, one after another, until none is left",
+     "at": [
+      "extensions/telegram/src/send-prepared.ts:274",
+      "extensions/telegram/src/send-prepared.ts:282"
+     ]
+    },
+    {
+     "says": "Notes a message as sent only if the chat app gave back an id for it",
+     "at": [
+      "src/infra/outbound/deliver-core.ts:138",
+      "src/infra/outbound/deliver-core.ts:196"
+     ]
+    },
+    {
+     "says": "A message without files uses the normal way to send",
+     "at": [
+      "src/infra/outbound/deliver-core.ts:248"
+     ]
+    },
+    {
+     "says": "Reports only once how sending each message went",
+     "at": [
+      "src/infra/outbound/deliver-core.ts:363"
+     ]
+    }
    ]
   },
   {
@@ -119,11 +865,49 @@
    ],
    "covers": [
     "src/infra/outbound/delivery-queue-recovery.ts"
+   ],
+   "forks": [
+    {
+     "says": "Uses the normal way to send, unless the caller brought its own",
+     "at": [
+      "src/plugin-sdk/delivery-queue-runtime.ts:39"
+     ]
+    },
+    {
+     "says": "Gives up at once on an error that will not go away, such as a chat that blocked the bot",
+     "at": [
+      "src/infra/outbound/delivery-queue-recovery.ts:996"
+     ]
+    },
+    {
+     "says": "Leaves a message for later if its pause before the next try is not over yet",
+     "at": [
+      "src/infra/outbound/delivery-queue-recovery.ts:1165"
+     ]
+    },
+    {
+     "says": "While the Gateway is closing down, leaves the unsent messages for later",
+     "at": [
+      "src/plugin-sdk/delivery-queue-runtime.ts:43"
+     ]
+    },
+    {
+     "says": "If part of a message already went out, does not simply send it all again",
+     "at": [
+      "src/infra/outbound/delivery-queue-recovery.ts:957"
+     ]
+    },
+    {
+     "says": "Does nothing if no unsent messages are left",
+     "at": [
+      "src/infra/outbound/delivery-queue-recovery.ts:1366"
+     ]
+    }
    ]
   },
   {
    "id": "you",
-   "kind": "external",
+   "kind": "person",
    "title": "You, in Telegram",
    "text": "You see the progress, if there is any, and then the answer"
   }
@@ -135,8 +919,7 @@
    "kind": "next",
    "at": "src/auto-reply/reply/agent-runner-execute.ts:283",
    "to_at": "src/auto-reply/reply/agent-runner-execute.ts:356",
-   "label": "the agent is done",
-   "main": true
+   "label": "the agent is done"
   },
   {
    "from": "prepare",
@@ -158,7 +941,7 @@
    "to": "progress",
    "kind": "inferred",
    "at": "extensions/telegram/src/bot-message-dispatch-progress.ts:335",
-   "label": "which tool is running",
+   "label": "tool in use",
    "why": "The loop only announces that a tool started. Telegram handed in the function that hears it when the message arrived, so the link is made while running."
   },
   {
@@ -179,7 +962,8 @@
    "to": "progress",
    "kind": "call",
    "at": "extensions/telegram/src/bot-message-dispatch-delivery.ts:547",
-   "label": "takes it away"
+   "label": "removes it",
+   "when_at": "extensions/telegram/src/bot-message-dispatch-delivery.ts:546"
   },
   {
    "from": "shape",
@@ -228,6 +1012,47 @@
     "src/infra/outbound/deliver-queue.ts:runOutboundDeliveryWithIntent",
     "src/infra/outbound/deliver-queue-execute.ts:deliverOutboundPayloadsWithQueueCleanup"
    ]
+  },
+  {
+   "from": "prepare",
+   "to": "busy.wait",
+   "kind": "call",
+   "at": "src/auto-reply/reply/agent-runner-result.ts:234",
+   "when": "the agent forgot to send it",
+   "when_at": "src/auto-reply/reply/agent-runner-result.ts:233"
+  },
+  {
+   "from": "order",
+   "to": "sorry",
+   "kind": "next",
+   "at": "extensions/telegram/src/bot-message-dispatch.ts:354",
+   "to_at": "extensions/telegram/src/bot-message-dispatch.ts:432",
+   "when": "nothing got out",
+   "when_at": "extensions/telegram/src/bot-message-dispatch.ts:428"
+  },
+  {
+   "from": "sorry",
+   "to": "you",
+   "kind": "outside",
+   "at": "extensions/telegram/src/bot-message-dispatch.ts:432"
+  },
+  {
+   "from": "again",
+   "to": "end",
+   "kind": "end",
+   "at": "src/infra/outbound/delivery-queue-recovery.ts:1155",
+   "ends": "gives up",
+   "when": "tried 5 times",
+   "when_at": "src/infra/outbound/delivery-queue-recovery.ts:1140"
+  },
+  {
+   "from": "prepare",
+   "to": "end",
+   "kind": "end",
+   "at": "src/auto-reply/reply/agent-runner-result-payloads.ts:552",
+   "ends": "stays silent",
+   "when": "nothing to say",
+   "when_at": "src/auto-reply/reply/agent-runner-result-payloads.ts:544"
   }
  ]
 }

@@ -15,14 +15,115 @@
     "src/auto-reply/reply/get-reply-run.ts",
     "src/auto-reply/reply/get-reply-run-context.ts",
     "src/auto-reply/reply/get-reply-run-execute.ts"
+   ],
+   "forks": [
+    {
+     "says": "Also checks if other messages are already waiting",
+     "at": [
+      "src/auto-reply/reply/get-reply-run-admission.ts:527",
+      "src/auto-reply/reply/get-reply-run-admission.ts:529"
+     ]
+    },
+    {
+     "says": "A message that already has a place in line keeps it",
+     "at": [
+      "src/auto-reply/reply/get-reply-run-admission.ts:151",
+      "src/auto-reply/reply/get-reply-run-admission.ts:643"
+     ]
+    },
+    {
+     "says": "In a thread, adds its earlier messages, or the one that started it",
+     "at": [
+      "src/auto-reply/reply/get-reply-run-admission.ts:204",
+      "src/auto-reply/reply/get-reply-run-admission.ts:206"
+     ]
+    },
+    {
+     "says": "Adds notices that were waiting for this session",
+     "at": [
+      "src/auto-reply/reply/get-reply-run-admission.ts:226",
+      "src/auto-reply/reply/get-reply-run-admission.ts:227"
+     ]
+    },
+    {
+     "says": "If you ask for a thinking level the model lacks, lists those it has and stops",
+     "at": [
+      "src/auto-reply/reply/get-reply-run-admission.ts:329",
+      "src/auto-reply/reply/get-reply-run-admission.ts:333",
+      "src/auto-reply/reply/get-reply-run-admission.ts:348"
+     ]
+    },
+    {
+     "says": "If the running reply will not end, tells you so and gives up on the new message",
+     "at": [
+      "src/auto-reply/reply/get-reply-run-admission.ts:612",
+      "src/auto-reply/reply/get-reply-run-admission.ts:613"
+     ]
+    },
+    {
+     "says": "Fails if the reply was ended while the message was being prepared",
+     "at": [
+      "src/auto-reply/reply/get-reply-run-admission.ts:113"
+     ]
+    },
+    {
+     "says": "An automation stops here if its model provider is too busy, and waits for its turn",
+     "at": [
+      "src/auto-reply/reply/get-reply-run.ts:26"
+     ]
+    },
+    {
+     "says": "For a message already in line, looks for a running reply in that same line",
+     "at": [
+      "src/auto-reply/reply/get-reply-run-admission.ts:130"
+     ]
+    },
+    {
+     "says": "If an automation's saved account is gone, picks one as a normal chat would",
+     "at": [
+      "src/auto-reply/reply/get-reply-run-admission.ts:475"
+     ]
+    },
+    {
+     "says": "Stops the reply that was already running when the message came in",
+     "at": [
+      "src/auto-reply/reply/get-reply-run-admission.ts:565"
+     ]
+    },
+    {
+     "says": "If that reply can't be stopped, waits until it ends by itself",
+     "at": [
+      "src/auto-reply/reply/get-reply-run-admission.ts:571"
+     ]
+    },
+    {
+     "says": "If it noted no running reply at first, reports that it stopped none",
+     "at": [
+      "src/auto-reply/reply/get-reply-run-admission.ts:577"
+     ]
+    }
    ]
   },
   {
    "id": "stop",
    "title": "Stop the running reply",
-   "text": "Ends the reply in progress, so that the new message can take its place",
+   "text": "Ends the reply in progress and waits for it to finish, so that the new message can take its place",
    "code": [
     "src/auto-reply/reply/get-reply-run-queue.ts:waitForPreparedReplyQueue"
+   ],
+   "forks": [
+    {
+     "says": "In any other mode it would only wait for the reply to end, without stopping it",
+     "at": [
+      "src/auto-reply/reply/get-reply-run-queue.ts:33"
+     ]
+    },
+    {
+     "says": "If the session is still taken after that, also asks you to try again",
+     "at": [
+      "src/auto-reply/reply/get-reply-run-queue.ts:42"
+     ]
+    }
    ]
   },
   {
@@ -34,11 +135,119 @@
     "src/auto-reply/reply/agent-runner-run.ts:runReplyAgent"
    ],
    "lines": [
-    279,
+    205,
     615
    ],
    "covers": [
     "src/auto-reply/reply/queue-policy.ts:resolveActiveRunQueueAction"
+   ],
+   "forks": [
+    {
+     "says": "Refuses the message if the settings forbid joining someone else's reply",
+     "at": [
+      "src/auto-reply/reply/agent-runner-run.ts:207"
+     ]
+    },
+    {
+     "says": "Does nothing more if the message has already joined the reply",
+     "at": [
+      "src/auto-reply/reply/agent-runner-run.ts:271"
+     ]
+    },
+    {
+     "says": "If joining was refused or the reply has just ended, the message waits in line",
+     "at": [
+      "src/auto-reply/reply/agent-runner-run.ts:345",
+      "src/auto-reply/reply/agent-runner-run.ts:346"
+     ]
+    },
+    {
+     "says": "Stops if the message was not added to the line",
+     "at": [
+      "src/auto-reply/reply/agent-runner-run.ts:383"
+     ]
+    },
+    {
+     "says": "Notes when the reply ahead is stuck",
+     "at": [
+      "src/auto-reply/reply/agent-runner-run.ts:397"
+     ]
+    },
+    {
+     "says": "The line moves on when the running reply ends, or at once if none is left",
+     "at": [
+      "src/auto-reply/reply/agent-runner-run.ts:405"
+     ]
+    },
+    {
+     "says": "Shows \"typing\" while your message waits",
+     "at": [
+      "src/auto-reply/reply/agent-runner-run.ts:417"
+     ]
+    },
+    {
+     "says": "Takes hold of the session first, unless this message already has it",
+     "at": [
+      "src/auto-reply/reply/agent-runner-run.ts:459"
+     ]
+    },
+    {
+     "says": "Stops if the message was cancelled just before it started",
+     "at": [
+      "src/auto-reply/reply/agent-runner-run.ts:466",
+      "src/auto-reply/reply/agent-runner-run.ts:467"
+     ]
+    },
+    {
+     "says": "If a reply is still closing down, stops and usually asks you to try again",
+     "at": [
+      "src/auto-reply/reply/agent-runner-run.ts:492",
+      "src/auto-reply/reply/agent-runner-run.ts:505"
+     ]
+    },
+    {
+     "says": "Notes when the agent has sent its answer itself, with a tool",
+     "at": [
+      "src/auto-reply/reply/agent-runner-run.ts:541",
+      "src/auto-reply/reply/agent-runner-run.ts:546"
+     ]
+    },
+    {
+     "says": "Keeps a way to go on if the reply gets stuck",
+     "at": [
+      "src/auto-reply/reply/agent-runner-run.ts:556"
+     ]
+    },
+    {
+     "says": "In a group, the agent may decide that no reply is needed",
+     "at": [
+      "src/auto-reply/reply/agent-runner-run.ts:583"
+     ]
+    },
+    {
+     "says": "If getting ready failed, the reply ends with that error",
+     "at": [
+      "src/auto-reply/reply/agent-runner-run.ts:592"
+     ]
+    },
+    {
+     "says": "If the reply breaks down, tells you so where it can, and the line moves on",
+     "at": [
+      "src/auto-reply/reply/agent-runner-run.ts:643"
+     ]
+    },
+    {
+     "says": "If an error is left over, stops showing \"typing\" and passes it on",
+     "at": [
+      "src/auto-reply/reply/agent-runner-run.ts:693"
+     ]
+    },
+    {
+     "says": "If getting ready failed, normally ends with a message that says so",
+     "at": [
+      "src/auto-reply/reply/agent-runner-run.ts:648"
+     ]
+    }
    ]
   },
   {
@@ -54,11 +263,141 @@
     "src/auto-reply/reply/steering-delivery-preparation.ts",
     "src/agents/embedded-agent-runner/run/attempt-queue-message.ts",
     "src/sessions/session-controller.message-injection.ts"
+   ],
+   "forks": [
+    {
+     "says": "Stops if the message could not get a place in line",
+     "at": [
+      "src/auto-reply/reply/agent-runner-steer-adoption.ts:167"
+     ]
+    },
+    {
+     "says": "The line moves on when the running reply ends, or at once if it just did",
+     "at": [
+      "src/auto-reply/reply/agent-runner-steer-adoption.ts:173"
+     ]
+    },
+    {
+     "says": "Notes that the message waits, and if the reply ahead is stuck",
+     "at": [
+      "src/auto-reply/reply/agent-runner-steer-adoption.ts:187",
+      "src/auto-reply/reply/agent-runner-steer-adoption.ts:200",
+      "src/auto-reply/reply/agent-runner-steer-adoption.ts:202"
+     ]
+    },
+    {
+     "says": "Stops if the message was cancelled before it could join",
+     "at": [
+      "src/auto-reply/reply/agent-runner-steer-adoption.ts:248"
+     ]
+    },
+    {
+     "says": "Waits in line if the running reply has ended, changed or refuses it",
+     "at": [
+      "src/auto-reply/reply/agent-runner-steer-adoption.ts:253",
+      "src/auto-reply/reply/agent-runner-steer-adoption.ts:259",
+      "src/auto-reply/reply/agent-runner-steer-adoption.ts:274",
+      "src/auto-reply/reply/agent-runner-steer-adoption.ts:352",
+      "src/auto-reply/reply/agent-runner-steer-adoption.ts:372",
+      "src/auto-reply/reply/agent-runner-steer-adoption.ts:387",
+      "src/auto-reply/reply/agent-runner-steer-adoption.ts:490",
+      "src/auto-reply/reply/agent-runner-steer-adoption.ts:392",
+      "src/auto-reply/reply/agent-runner-steer-adoption.ts:395"
+     ]
+    },
+    {
+     "says": "Waits in line if the message asks for another model or other settings",
+     "at": [
+      "src/auto-reply/reply/agent-runner-steer-adoption.ts:256"
+     ]
+    },
+    {
+     "says": "In a Discord channel, a message from someone else waits for a reply of its own",
+     "at": [
+      "src/auto-reply/reply/agent-runner-steer-adoption.ts:278"
+     ]
+    },
+    {
+     "says": "If the sender's rights differ, settings decide: wait in line or be refused",
+     "at": [
+      "src/auto-reply/reply/agent-runner-steer-adoption.ts:346",
+      "src/auto-reply/reply/agent-runner-steer-adoption.ts:347",
+      "src/auto-reply/reply/agent-runner-steer-adoption.ts:355"
+     ]
+    },
+    {
+     "says": "Waits in line if the running work is an automation that stays out of the chat",
+     "at": [
+      "src/auto-reply/reply/agent-runner-steer-adoption.ts:379"
+     ]
+    },
+    {
+     "says": "Tells you when it can't confirm that the message arrived, and does not resend it",
+     "at": [
+      "src/auto-reply/reply/agent-runner-steer-adoption.ts:500",
+      "src/agents/sessions/agent-session-prompting.ts:525"
+     ]
+    },
+    {
+     "says": "Stops the running reply if it lost its hold on the new message",
+     "at": [
+      "src/auto-reply/reply/agent-runner-steer-adoption.ts:509"
+     ]
+    },
+    {
+     "says": "After an error, waits in line only if the message has surely not arrived",
+     "at": [
+      "src/auto-reply/reply/agent-runner-steer-adoption.ts:531",
+      "src/auto-reply/reply/agent-runner-steer-adoption.ts:540"
+     ]
+    },
+    {
+     "says": "Refuses if the reply has just closed to new messages",
+     "at": [
+      "src/agents/sessions/agent-session-prompting.ts:480"
+     ]
+    },
+    {
+     "says": "Uses the new text if the message was edited while it waited",
+     "at": [
+      "src/agents/sessions/agent-session-prompting.ts:484",
+      "src/agents/sessions/agent-session-prompting.ts:487",
+      "src/agents/sessions/agent-session-prompting.ts:508"
+     ]
+    },
+    {
+     "says": "Reports it when adding the message fails, so that it can wait in line",
+     "at": [
+      "src/agents/sessions/agent-session-prompting.ts:520",
+      "src/agents/embedded-agent-runner/run/attempt-queue-message.ts:444",
+      "src/agents/embedded-agent-runner/run/attempt-queue-message.ts:463",
+      "src/agents/sessions/agent-session-prompting.ts:535"
+     ]
+    },
+    {
+     "says": "Fails if an open question from the agent can't be called off before your file joins",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-queue-message.ts:409",
+      "src/agents/embedded-agent-runner/run/attempt-queue-message.ts:412"
+     ]
+    },
+    {
+     "says": "If the agent had asked you something, your text counts as the answer",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-queue-message.ts:418"
+     ]
+    },
+    {
+     "says": "If nobody asked to be told when it arrives, hands the message over and is done",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt-queue-message.ts:429"
+     ]
+    }
    ]
   },
   {
    "id": "wait",
-   "kind": "store",
+   "kind": "queue",
    "title": "Queued messages",
    "text": "A waiting line per session, 20 long by default. The oldest extras are joined into one, in full",
    "code": [
@@ -70,6 +409,71 @@
     "src/sessions/session-controller.mailbox.ts",
     "src/auto-reply/reply/queue/state.ts",
     "src/sessions/session-controller.mailbox-source.ts"
+   ],
+   "forks": [
+    {
+     "says": "Remembers each message for five minutes, to spot repeats",
+     "at": [
+      "src/auto-reply/reply/queue/enqueue.ts:182",
+      "src/auto-reply/reply/queue/enqueue.ts:185"
+     ]
+    },
+    {
+     "says": "Forgets it again if the message was dropped",
+     "at": [
+      "src/auto-reply/reply/queue/enqueue.ts:203",
+      "src/auto-reply/reply/queue/enqueue.ts:212"
+     ]
+    },
+    {
+     "says": "Keeps with the message how to answer it when its turn comes",
+     "at": [
+      "src/auto-reply/reply/queue/enqueue.ts:222"
+     ]
+    },
+    {
+     "says": "Takes the message out of the line if it is cancelled while it waits",
+     "at": [
+      "src/auto-reply/reply/queue/enqueue.ts:232"
+     ]
+    },
+    {
+     "says": "If adding it fails, takes the message out and passes the error on",
+     "at": [
+      "src/auto-reply/reply/queue/enqueue.ts:258"
+     ]
+    },
+    {
+     "says": "If joining a running reply fails, keeps the message in line, unless it was cancelled",
+     "at": [
+      "src/auto-reply/reply/queue/enqueue.ts:541"
+     ]
+    },
+    {
+     "says": "Stops if the message was not added to the line",
+     "at": [
+      "src/auto-reply/reply/queue/enqueue.ts:476"
+     ]
+    },
+    {
+     "says": "If joining can't even be tried, leaves the message in line",
+     "at": [
+      "src/auto-reply/reply/queue/enqueue.ts:487"
+     ]
+    },
+    {
+     "says": "Does nothing more if that try to join is already over",
+     "at": [
+      "src/auto-reply/reply/queue/enqueue.ts:495"
+     ]
+    },
+    {
+     "says": "Stops if the message was cancelled before it could join",
+     "at": [
+      "src/auto-reply/reply/queue/enqueue.ts:533",
+      "src/auto-reply/reply/queue/enqueue.ts:536"
+     ]
+    }
    ]
   },
   {
@@ -83,6 +487,34 @@
    "covers": [
     "src/sessions/session-controller.mailbox-dispatch.ts",
     "src/sessions/session-controller.mailbox-claim.ts"
+   ],
+   "forks": [
+    {
+     "says": "Does nothing if the session has no waiting line",
+     "at": [
+      "src/auto-reply/reply/queue/drain.ts:369",
+      "src/auto-reply/reply/queue/drain.ts:370"
+     ]
+    },
+    {
+     "says": "Does nothing if one is being prepared already, or none can run now",
+     "at": [
+      "src/sessions/session-controller.mailbox-dispatch.ts:263",
+      "src/sessions/session-controller.mailbox-dispatch.ts:267"
+     ]
+    },
+    {
+     "says": "Waits a short moment first, in case more messages arrive",
+     "at": [
+      "src/sessions/session-controller.mailbox-dispatch.ts:276"
+     ]
+    },
+    {
+     "says": "Drops a message that was cancelled while it waited",
+     "at": [
+      "src/sessions/session-controller.mailbox-dispatch.ts:284"
+     ]
+    }
    ]
   },
   {
@@ -100,6 +532,118 @@
     "src/auto-reply/reply/followup-delivery.ts",
     "src/auto-reply/reply/queue/drain.ts",
     "src/auto-reply/reply/queue/envelope.ts"
+   ],
+   "forks": [
+    {
+     "says": "Stops if the message was cancelled or is no longer needed",
+     "at": [
+      "src/auto-reply/reply/followup-runner.ts:249",
+      "src/auto-reply/reply/followup-runner.ts:263"
+     ]
+    },
+    {
+     "says": "In a group, the agent may decide that no reply is needed",
+     "at": [
+      "src/auto-reply/reply/followup-runner.ts:274"
+     ]
+    },
+    {
+     "says": "Keeps the session's activity summary up to date",
+     "at": [
+      "src/auto-reply/reply/followup-runner.ts:278"
+     ]
+    },
+    {
+     "says": "If a goal or plan is unfinished, puts more work for the agent in line",
+     "at": [
+      "src/auto-reply/reply/followup-runner.ts:386"
+     ]
+    },
+    {
+     "says": "After an error, tries again only if the agent had not started yet",
+     "at": [
+      "src/auto-reply/reply/followup-runner.ts:415",
+      "src/auto-reply/reply/followup-runner.ts:429",
+      "src/auto-reply/reply/followup-runner.ts:669"
+     ]
+    },
+    {
+     "says": "Tells the chat app when the queued message is answered or done",
+     "at": [
+      "src/auto-reply/reply/followup-runner.ts:224",
+      "src/auto-reply/reply/followup-runner.ts:621"
+     ]
+    },
+    {
+     "says": "Does nothing if no message or waiting line is left",
+     "at": [
+      "src/auto-reply/reply/queue/drain.ts:152",
+      "src/auto-reply/reply/queue/drain.ts:318"
+     ]
+    },
+    {
+     "says": "If a plugin is being replaced, waits for the new one, unless cancelled",
+     "at": [
+      "src/auto-reply/reply/queue/drain.ts:238",
+      "src/auto-reply/reply/queue/drain.ts:228"
+     ]
+    },
+    {
+     "says": "Puts the message back if it could not be marked as taken",
+     "at": [
+      "src/auto-reply/reply/queue/drain.ts:251",
+      "src/auto-reply/reply/queue/drain.ts:163"
+     ]
+    },
+    {
+     "says": "While the Gateway restarts, puts the message back for later",
+     "at": [
+      "src/auto-reply/reply/queue/drain.ts:322",
+      "src/auto-reply/reply/queue/drain.ts:342"
+     ]
+    },
+    {
+     "says": "If the agent forgot to send its answer, asks it again before anyone else in line",
+     "at": [
+      "src/auto-reply/reply/followup-delivery.ts:431"
+     ]
+    },
+    {
+     "says": "Doesn't cross off a message that will be tried again",
+     "at": [
+      "src/auto-reply/reply/queue/drain.ts:290"
+     ]
+    },
+    {
+     "says": "If answering fails, works out whether the message can be tried again",
+     "at": [
+      "src/auto-reply/reply/queue/drain.ts:224"
+     ]
+    },
+    {
+     "says": "If a plugin it needs is gone and not being replaced, takes the message out of the line",
+     "at": [
+      "src/auto-reply/reply/queue/drain.ts:226"
+     ]
+    },
+    {
+     "says": "If the message couldn't even start, normally pauses a moment before going on",
+     "at": [
+      "src/auto-reply/reply/queue/drain.ts:262"
+     ]
+    },
+    {
+     "says": "Doesn't try again if the agent had already started, or the message was cancelled",
+     "at": [
+      "src/auto-reply/reply/queue/drain.ts:277"
+     ]
+    },
+    {
+     "says": "Lets the line go on, unless it was cleared or must wait until something starts it again",
+     "at": [
+      "src/auto-reply/reply/queue/drain.ts:305"
+     ]
+    }
    ]
   },
   {
@@ -117,6 +661,26 @@
     "src/auto-reply/reply/reply-input-admission.ts",
     "src/sessions/user-turn-transcript.ts",
     "src/auto-reply/reply/reply-turn-admission.ts"
+   ],
+   "forks": [
+    {
+     "says": "Keeps the session's activity summary up to date",
+     "at": [
+      "src/auto-reply/reply/agent-runner-execute.ts:155"
+     ]
+    },
+    {
+     "says": "If the run breaks down, notes it as failed and passes the error on",
+     "at": [
+      "src/auto-reply/reply/agent-runner-execute.ts:172"
+     ]
+    },
+    {
+     "says": "A failed run still goes on to the reply, with a message about the failure",
+     "at": [
+      "src/auto-reply/reply/agent-runner-execution.ts:641"
+     ]
+    }
    ]
   }
  ],
@@ -134,7 +698,17 @@
    "to": "choose",
    "kind": "next",
    "at": "src/auto-reply/reply/get-reply-run-admission.ts:560",
-   "to_at": "src/auto-reply/reply/get-reply-run-admission.ts:646"
+   "to_at": "src/auto-reply/reply/get-reply-run-admission.ts:646",
+   "label": "it stopped"
+  },
+  {
+   "from": "stop",
+   "to": "end",
+   "kind": "end",
+   "at": "src/auto-reply/reply/get-reply-run-queue.ts:35",
+   "ends": "asks you to try again soon",
+   "when": "it won't stop in time",
+   "when_at": "src/auto-reply/reply/get-reply-run-queue.ts:34"
   },
   {
    "from": "decide",
@@ -168,6 +742,15 @@
    "main": true
   },
   {
+   "from": "choose",
+   "to": "end",
+   "kind": "end",
+   "at": "src/auto-reply/reply/agent-runner-run.ts:233",
+   "ends": "taken as your answer",
+   "when": "the agent had asked you",
+   "when_at": "src/auto-reply/reply/agent-runner-run.ts:231"
+  },
+  {
    "from": "join",
    "to": "wait",
    "kind": "call",
@@ -190,6 +773,23 @@
    "label": "when the reply ends"
   },
   {
+   "from": "wait",
+   "to": "end",
+   "kind": "end",
+   "at": "src/auto-reply/reply/queue/enqueue.ts:152",
+   "ends": "not added to the line",
+   "when": "a repeat, cancelled or no room",
+   "when_at": [
+    "src/auto-reply/reply/queue/enqueue.ts:88",
+    "src/auto-reply/reply/queue/enqueue.ts:110",
+    "src/auto-reply/reply/queue/enqueue.ts:117",
+    "src/auto-reply/reply/queue/enqueue.ts:128",
+    "src/auto-reply/reply/queue/enqueue.ts:139",
+    "src/auto-reply/reply/queue/enqueue.ts:155",
+    "src/auto-reply/reply/queue/enqueue.ts:168"
+   ]
+  },
+  {
    "from": "next",
    "to": "later",
    "kind": "call",
@@ -200,6 +800,30 @@
    "to": "start",
    "kind": "call",
    "hops": 5
+  },
+  {
+   "from": "later",
+   "to": "next",
+   "kind": "call",
+   "at": "src/auto-reply/reply/queue/drain.ts:308",
+   "when": "it must be tried again",
+   "when_at": [
+    "src/auto-reply/reply/queue/drain.ts:286",
+    "src/auto-reply/reply/followup-delivery.ts:431"
+   ]
+  },
+  {
+   "from": "later",
+   "to": "reply.send",
+   "kind": "call",
+   "at": "src/auto-reply/reply/followup-runner.ts:375",
+   "hops": 5,
+   "through": [
+    "src/auto-reply/reply/followup-delivery.ts:deliverFollowupDecision",
+    "src/auto-reply/reply/route-reply.ts:routeReply",
+    "src/channels/message/send.ts:sendStructuredDurableMessageBatchCore"
+   ],
+   "label": "the finished answer"
   },
   {
    "from": "start",

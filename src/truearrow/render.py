@@ -3,13 +3,15 @@ from __future__ import annotations
 
 import html
 import json
+import re
 import subprocess
 import tempfile
 from collections import Counter
 from pathlib import Path
 
-from .fonts import NODE, css_faces, ttf_paths
-from .layout import B, C, L, T, place, scene
+from .fonts import NODE, css_faces, ttf_paths, width
+from .kinds import ICONS, KINDS, look, outline
+from .layout import B, C, L, T, place, route, scene
 
 LIGHT = dict(paper="#fbfaf7", card="#ffffff", ink="#1c2430", soft="#566070", faint="#7b8494", line="#aab1bc", edge="#d9dce1",
              dec="#fdf3dc", decline="#d8ae55", store="#e6f0f7", storeline="#7fa9c6", ext="#1c2430", exttext="#ffffff",
@@ -25,16 +27,45 @@ def css(value):
 .bg{{fill:{v('paper')}}} text{{font-family:Inter,sans-serif}}
 .t{{font-size:{T}px;font-weight:600;fill:{v('ink')}}} .b{{font-size:{B}px;fill:{v('soft')}}} .c{{font-size:{C}px;fill:{v('faint')}}}
 .box{{fill:{v('card')};stroke:{v('edge')};stroke-width:1.2}} .decision .box{{fill:{v('dec')};stroke:{v('decline')}}}
-.store .box{{fill:{v('store')};stroke:{v('storeline')}}} .lid{{fill:none;stroke:{v('storeline')};stroke-width:1.2}}
+.store .box,.database .box,.file .box{{fill:{v('store')};stroke:{v('storeline')}}} .lid{{fill:none;stroke:{v('storeline')};stroke-width:1.2}}
 .external .box{{fill:{v('ext')};stroke:{v('ext')}}} .external .t,.external .b{{fill:{v('exttext')}}}
 .group .box{{fill:{v('group')};stroke:{v('groupline')}}} .portal .box{{fill:none;stroke:{v('line')};stroke-dasharray:3 3}}
-.portal .t{{font-size:{L}px;fill:{v('soft')}}}
+.portal .t,.end .t{{font-size:{L}px;fill:{v('soft')}}} .end .box{{fill:{v('edge')};stroke:{v('line')}}} .end .t{{fill:{v('ink')}}}
+.i{{fill:none;stroke:{v('soft')};stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}} .external .i{{stroke:{v('exttext')}}} .store .i{{stroke:{v('storeline')}}}
+.no{{fill:{v('accent')}}} .nt{{font-size:10px;font-weight:600;fill:{v('card')}}} .k{{font-size:10px;fill:{v('soft')}}}
 .e{{fill:none;stroke:{v('faint')};stroke-width:1.3}} .main .e{{stroke:{v('ink')};stroke-width:2.4}}
 .inferred .e{{stroke:{v('guess')};stroke-dasharray:2 4;stroke-linecap:round;stroke-width:1.8}}
 .pending .e{{stroke:{v('line')};stroke-dasharray:6 4}}
 .h{{fill:{v('faint')}}} .main .h{{fill:{v('ink')}}} .inferred .h{{fill:{v('guess')}}} .pending .h{{fill:{v('line')}}}
 .l{{font-size:{L}px;fill:{v('soft')}}} .inferred .l{{fill:{v('guess')}}} .lb{{fill:{v('paper')}}}
 .hit{{fill:none;stroke:transparent;stroke-width:16}}"""
+
+
+# Light unless the reader asks for dark. Neither the system setting nor the viewer around the page decides.
+LOOK = r"""<script>(()=>{const r=document.documentElement,k='truearrow-look';let v='light';try{v=localStorage.getItem(k)||v}catch{}
+const set=v=>{r.dataset.look=v;const b=document.getElementById('look');if(b){const o=v==='dark'?'Light':'Dark';b.textContent=o;b.setAttribute('aria-label','Switch to '+o.toLowerCase()+' colours')}};
+set(v);addEventListener('DOMContentLoaded',()=>{set(v);document.getElementById('look').onclick=()=>{v=v==='dark'?'light':'dark';set(v);try{localStorage.setItem(k,v)}catch{}}})})()</script>"""
+
+
+def looks():
+    each = lambda t: "".join(f"--{k}:{v};" for k, v in t.items())
+    return f":root{{{each(LIGHT)}color-scheme:light!important}}\n:root[data-look=dark]{{{each(DARK)}color-scheme:dark!important}}"
+
+
+# what a tap shows, the same on the page and on the canvas
+SHEET = r"""const S=document.getElementById('sheet'),h=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const src=(f,l)=>D.url?`<a href="${h(D.url+f+(l?'#L'+l:''))}" target="_blank" rel="noopener"><code>${h(f)}${l?':'+l:''}</code></a>`:`<code>${h(f)}${l?':'+l:''}</code>`;
+const where=a=>{const i=a.lastIndexOf(':');return src(a.slice(0,i),a.slice(i+1))};
+const branches=f=>{if(!f)return'';const g=new Map();f.forEach(r=>{const k=r.state==='told'?h(r.words):r.state==='left out'?'Left out: '+h(r.words):r.state==='drawn'?'Drawn as an arrow':'In helpers, as written in the code';g.set(k,[...(g.get(k)||[]),r])});
+ return'<h4>Where the path splits in here</h4>'+[...g].map(([k,v])=>`<details><summary>${k}${v.length>1?' ('+v.length+')':''}</summary><ul>`+v.map(r=>`<li>${where(r.at)} <code>${h(r.code)}</code><br>${h(r.what)}${r.to.length?': '+h(r.to.join(', ')):''}</li>`).join('')+'</ul></details>').join('')};
+let on;function pick(el){if(on)on.classList.remove('on');on=el;if(el)el.classList.add('on')}
+function show(x){S.innerHTML='<div><button aria-label="Close">×</button>'+x+'</div>';S.hidden=false;S.scrollTop=0;S.querySelector('button').onclick=()=>{S.hidden=true;pick()}}
+const about=n=>`<h3>${h(n.title)}</h3><p>${h(n.text)}</p>`+(n.code.length?'<ul>'+n.code.map((c,i)=>{const[f,q]=c.split(':');return`<li>${src(f)} ${q?'<code>'+h(q)+'</code>':''}${n.lines&&i<n.own?' lines '+n.lines.join(' to '):''}</li>`}).join('')+'</ul>':'<p>This stands outside the code.</p>')+branches(n.forks);
+const proof=e=>`<h3>${h(e.title)}</h3><p><span class="tag ${e.status}">${e.status==='inferred'?'Inferred':'Found in the code'}</span>${e.label?' · '+h(e.label):''}</p>`+(e.why?`<p>${h(e.why)}</p>`:'')+(e.through.length&&e.kind!=='shares'?`<p>Passes through ${e.through.map(t=>'<code>'+h(t)+'</code>').join(', ')}.</p>`:'')+e.ev.map(v=>`${src(v.file,v.line)} ${h(v.note)}<pre>${h(v.code)}</pre>`).join('');
+"""
+SHEET_CSS = """#sheet{position:fixed;left:0;right:0;bottom:0;max-height:46vh;overflow:auto;background:var(--card);border-top:1px solid var(--line);padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px));z-index:3}
+#sheet{overflow-wrap:anywhere} #sheet[hidden]{display:none} #sheet>div{max-width:760px;margin:0 auto} #sheet h3{margin:0 44px 4px 0} #sheet button{position:absolute;right:8px;top:8px;width:44px;height:44px;border:0;background:none;color:var(--soft);font-size:22px;cursor:pointer}
+#sheet pre{margin:2px 0 10px;padding:8px 10px;background:var(--paper);border-radius:6px;overflow-x:auto;font:12px/1.45 ui-monospace,Menlo,monospace} .tag{font-size:.85rem;color:var(--accent);font-weight:600} .tag.inferred{color:var(--guess)} #sheet a{color:var(--accent)}"""
 
 
 def esc(s):
@@ -60,35 +91,81 @@ def _head(p, q, s=8):
     return f"M{q[0]:.1f} {q[1]:.1f}L{bx - uy * s * .5:.1f} {by + ux * s * .5:.1f}L{bx + uy * s * .5:.1f} {by - ux * s * .5:.1f}Z"
 
 
-def svg(p, board, style=None, faces=""):
-    o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {p["w"]:.0f} {p["h"]:.0f}" width="{p["w"]:.0f}" height="{p["h"]:.0f}" '
+def _node(n, name):
+    x, y, w, h, k = n["x"], n["y"], n["w"], n["h"], n["kind"]
+    small = k in ("portal", "end")
+    o = [f'<g class="node {n["shape"]}" data-n="{esc(name)}" transform="translate({x:.1f} {y:.1f})">', outline(k, w, h)]
+    icon = KINDS[k][2] if k in KINDS else None
+    ty, cx = (4 if k == "end" else 6) if small else 11 + n["top"], w / 2
+    if icon:
+        o.append(f'<g class="i" transform="translate({cx - 8:.1f} {n["top"] - 9:.1f})">{ICONS[icon]}</g>')
+    for lines, cls, step in ((n["title"], "t", 15 if small else 18), (n["text"], "b", 16), (n["code"], "c", 13)):
+        if not lines:
+            continue
+        ty += {"b": 3, "c": 0 if small else 4}.get(cls, 0)
+        for l in lines:
+            ty += step
+            o.append(f'<text class="{cls}" x="{cx:.1f}" y="{ty - 4:.1f}" text-anchor="middle">{esc(l)}</text>')
+    if n.get("no"):
+        o.append(f'<circle class="no" cx="2" cy="2" r="9"/><text class="nt" x="2" y="5.5" text-anchor="middle">{n["no"]}</text>')
+    return "".join(o) + "</g>"
+
+
+def key(p, wide, whole=False):
+    """What the lines, colours and shapes on this one picture mean. Returns (SVG, height)."""
+    items = []
+    line = lambda c: f'<g class="{c}"><path class="e" d="M0 7H24"/></g>'
+    es, ns = p["edges"], list(p["nodes"].values())
+    if any(e["main"] and e["status"] == "proven" for e in es):
+        items.append((line("main"), "main path"))
+    if any(not e["main"] and e["status"] == "proven" for e in es):
+        items.append((line(""), "other path"))
+    if any(e["status"] == "inferred" for e in es):
+        items.append((line("inferred"), "inferred, the code can't show it"))
+    for k, (words, shape, icon, _) in KINDS.items():
+        if any(n["kind"] == k for n in ns):
+            pic = f'<g class="node {shape}"><g transform="scale(.5)">{outline(k, 48, 28)}</g>'
+            pic += f'<g class="i" transform="translate(6.5 1.5) scale(.69)">{ICONS[icon]}</g>' if icon else ""
+            items.append((pic + "</g>", "one picture" if whole else words))
+    if any(n["kind"] == "portal" for n in ns):
+        items.append(('<g class="node portal"><rect class="box" x=".5" y=".5" width="23" height="13" rx="3"/></g>', "goes on in another picture"))
+    if any(n["kind"] == "end" for n in ns):
+        items.append(('<g class="node end"><rect class="box" x=".5" y="1" width="23" height="12" rx="6"/></g>', "the path stops here"))
+    if any(n.get("no") for n in ns):
+        items.append(('<circle class="no" cx="12" cy="7" r="7"/><text class="nt" x="12" y="10.5" text-anchor="middle">1</text>', "order along the main path"))
+    o, x, y = [], 18, 12
+    for pic, words in items:
+        w = 32 + width(words, 10) + 16
+        if x > 18 and x + w - 16 > wide - 12:
+            x, y = 18, y + 21
+        o.append(f'<g transform="translate({x:.1f} {y})">{pic}<text class="k" x="31" y="11">{esc(words)}</text></g>')
+        x += w
+    return "".join(o), y + 26
+
+
+def svg(p, board, style=None, faces="", legend=False):
+    wide, tall = max(p["w"], 260) if legend else p["w"], p["h"]
+    extra, more = key(p, wide, board["id"] == "overview") if legend else ("", 0)
+    left = (wide - p["w"]) / 2
+    o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{-left:.0f} 0 {wide:.0f} {tall + more:.0f}" width="{wide:.0f}" height="{tall + more:.0f}" '
          f'role="img" aria-label="{esc(board["title"])}">']
     if style:
         o.append(f"<style>{faces}{style}</style>")
-    o.append(f'<rect class="bg" width="{p["w"]:.0f}" height="{p["h"]:.0f}"/>')
+    o.append(f'<rect class="bg" x="{-left:.0f}" width="{wide:.0f}" height="{tall + more:.0f}"/>')
+    if legend:
+        o.append(f'<g transform="translate({-left:.1f} {tall:.1f})"><path d="M18 2H{wide - 18:.0f}" class="e" style="stroke-width:.6"/>{extra}</g>')
+    return "".join(o) + draw(p, lambda n: n.get("target") or board["id"] + "." + n["id"]) + "</svg>"
+
+
+def draw(p, name):
+    o = []
     for e in sorted(p["edges"], key=lambda e: e["main"]):
         c = f"{e['status']}{' main' if e['main'] and e['status'] == 'proven' else ''}"
         d = _path(e["pts"])
         o.append(f'<g class="arrow {c}" data-e="{esc(e["id"])}"><path class="e" d="{d}"/><path class="h" d="{_head(e["pts"][-2], e["pts"][-1])}"/>'
                  + (f'<path class="h" d="{_head(e["pts"][1], e["pts"][0])}"/>' if e.get("both") else "") + f'<path class="hit" d="{d}"/></g>')
     for n in p["nodes"].values():
-        x, y, w, h, k = n["x"], n["y"], n["w"], n["h"], n["kind"]
-        o.append(f'<g class="node {k}" data-n="{esc(n.get("target") or board["id"] + "." + n["id"])}" transform="translate({x:.1f} {y:.1f})">')
-        if k == "decision":
-            o.append(f'<path class="box" d="M10 0H{w - 10}L{w} 10V{h - 10}L{w - 10} {h}H10L0 {h - 10}V10Z"/>')
-        else:
-            o.append(f'<rect class="box" width="{w}" height="{h}" rx="{h / 2 if k == "external" and h < 50 else 7}"/>')
-        if k == "store":
-            o.append(f'<path class="lid" d="M0 6H{w}"/>')
-        ty, cx = 11 if k != "portal" else 6, w / 2
-        for lines, cls, step in ((n["title"], "t", 15 if k == "portal" else 18), (n["text"], "b", 16), (n["code"], "c", 13)):
-            if not lines:
-                continue
-            ty += {"b": 3, "c": 4 if k != "portal" else 0}.get(cls, 0)
-            for l in lines:
-                ty += step
-                o.append(f'<text class="{cls}" x="{cx:.1f}" y="{ty - 4:.1f}" text-anchor="middle">{esc(l)}</text>')
-        o.append("</g>")
+        o.append(_node(n, name(n)))
     for e in p["edges"]:
         if e["box"]:
             x, y, w, h = e["box"]
@@ -96,7 +173,7 @@ def svg(p, board, style=None, faces=""):
             for i, l in enumerate(e["label"]):
                 o.append(f'<text class="l" x="{x + w / 2:.1f}" y="{y + 12 + 13 * i:.1f}" text-anchor="middle">{esc(l)}</text>')
             o.append("</g>")
-    return "".join(o) + "</svg>"
+    return "".join(o)
 
 
 def overview(spec):
@@ -139,30 +216,46 @@ def png(svg_text, out, scale=2):
     Path(f.name).unlink()
 
 
-def everything(spec, out, cov, repo_url=None, commit=None, only=None):
-    out = Path(out)
-    out.mkdir(parents=True, exist_ok=True)
-    ov, ovs = overview(spec)
-    boards = [ov] + spec["boards"]
-    placed = place([ovs] + [scene(spec, b, b.get("_proofs", [])) for b in spec["boards"]])
-    plain = css(lambda k: LIGHT[k])
-    report = []
-    for n, (b, (p, m)) in enumerate(zip(boards, placed)):
-        s = svg(p, b, plain, css_faces())
-        (out / f"{n}-{b['id']}.svg").write_text(s)
-        if only is None or b["id"] in only:
-            png(svg(p, b, plain), out / f"{n}-{b['id']}.png")
-        report.append((b, p, m))
-    (out / "diagram.html").write_text(page(spec, report, cov, repo_url, commit))
+def everything(spec, out, cov, repo_url=None, commit=None, only=None, forks=None, landscape=False, canvas=False):
+    out, forks = Path(out), forks or (Counter(), [])
+    report = pictures(spec, out, only)
+    (out / "diagram.html").write_text(page(spec, report, cov, repo_url, commit, forks))
+    if landscape:
+        report += pictures(spec, out / "landscape", only, True)
+    if canvas:
+        from .canvas import canvas_page
+        text, m = canvas_page(spec, repo_url, commit, forks, landscape)
+        (out / "canvas.html").write_text(text)
+        report.append(({"id": "canvas"}, None, m))
     return report
 
 
-def _detail(spec):
+def pictures(spec, out, only=None, across=False):
+    out.mkdir(parents=True, exist_ok=True)
+    ov, ovs = overview(spec)
+    boards = [ov] + spec["boards"]
+    placed = place([ovs] + [scene(spec, b, b.get("_proofs", [])) for b in spec["boards"]], across)
+    plain = css(lambda k: LIGHT[k])
+    report = []
+    names = {f"{n}-{b['id']}" for n, b in enumerate(boards)}
+    for f in [*out.glob("*.svg"), *out.glob("*.png")]:  # pictures from before a board was added or renamed
+        if re.fullmatch(r"\d+-[\w-]+", f.stem) and f.stem not in names:
+            f.unlink()
+    for n, (b, (p, m)) in enumerate(zip(boards, placed)):
+        s = svg(p, b, plain, css_faces(), True)
+        (out / f"{n}-{b['id']}.svg").write_text(s)
+        if only is None or b["id"] in only:
+            png(svg(p, b, plain, legend=True), out / f"{n}-{b['id']}.png")
+        report.append((b, p, m))
+    return report
+
+
+def _detail(spec, rows=()):
     d = {}
     for b in spec["boards"]:
         for k in b["blocks"]:
             d[f"{b['id']}.{k['id']}"] = {"title": k["title"], "text": k.get("text", ""), "code": k.get("code", []) + k.get("covers", []),
-                                         "lines": k.get("lines"), "kind": k.get("kind", "step"), "board": b["id"]}
+                                         "lines": k.get("lines"), "own": len(k.get("code", [])), "kind": k.get("kind", "step"), "board": b["id"]}
     e = {}
     names = {k: v["title"] for k, v in d.items()}
     for b in spec["boards"]:
@@ -172,24 +265,46 @@ def _detail(spec):
             e[f"{b['id']}/{p['arrow']}"] = {"title": f"{names.get(f, f)} → {names.get(t, t)}", "label": a.get("when") or a.get("label") or "",
                                             "status": p["status"], "kind": a["kind"], "ev": p.get("evidence", []), "through": p.get("through", []),
                                             "why": p.get("why", ""), "helper": p.get("helper", False)}
+    for r in rows:
+        d[r["block"]].setdefault("forks", []).append(
+            {"at": r["at"], "state": r["state"], "words": r["words"], "code": r["code"], "what": r["what"],
+             "to": [d[b]["title"] for b in r["to"][:3] if b in d]})
     return {"n": d, "e": e}
 
 
-def page(spec, report, cov, repo_url, commit):
-    det = _detail(spec)
+def inside(board, rows):
+    """Under each picture: the branches that are told in words, block by block."""
+    out, n = [], 0
+    gone = {}
+    for r in rows:
+        if r["state"] == "left out" and r["block"].split(".")[0] == board["id"]:
+            gone.setdefault(r["block"].split(".")[1], {}).setdefault(r["words"], []).append(r["at"])
+    for k in board["blocks"]:
+        told = [f"<li>{esc(f['says'])}</li>" for f in k.get("forks", [])] + [f"<li>Left out: {esc(w)}</li>" for w in gone.get(k["id"], {})]
+        n += sum(len(f["at"]) for f in k.get("forks", [])) + sum(map(len, gone.get(k["id"], {}).values()))
+        if told:
+            out.append(f"<h4>{esc(k['title'])}</h4><ul>{''.join(told)}</ul>")
+    return f"<details class='more'><summary>{n} more branches in these blocks, in words</summary>{''.join(out)}</details>" if out else ""
+
+
+def page(spec, report, cov, repo_url, commit, forks):
+    det = _detail(spec, forks[1])
+    many, rows = forks
     c = Counter(e["status"] for e in det["e"].values())
     var = css(lambda k: f"var(--{k})")
-    vs = lambda t: "".join(f"--{k}:{v};" for k, v in t.items())
     secs, nav = [], []
     for n, (b, p, m) in enumerate(report):
         nav.append(f'<a href="#{b["id"]}">{n or "All"}</a>')
         secs.append(f'<section id="{b["id"]}"><h2>{f"{n}. " if n else ""}{esc(b["title"])}</h2><p>{esc(b["says"])}</p>'
-                    f'<div class="fig" style="max-width:{p["w"]:.0f}px">{svg(p, b)}</div></section>')
+                    f'<div class="fig" style="max-width:{p["w"]:.0f}px">{svg(p, b)}</div>{inside(b, rows)}</section>')
     guesses = [e for e in det["e"].values() if e["status"] == "inferred"]
     li = lambda xs: "<ul>" + "".join(f"<li>{x}</li>" for x in xs) + "</ul>" if xs else "<p>None.</p>"
     code = lambda s: f"<code>{esc(s)}</code>"
     why = {}
+    spots = {r["at"] for r in rows}
     for s in cov["skips"]:
+        if s["code"] in spots:
+            continue
         why.setdefault(s["why"], []).append(code(s["code"]))
     left = [f"{esc(w)}: {', '.join(x)}" if len(x) < 4 else f"<details><summary>{esc(w)} ({len(x)} pieces of code)</summary>{', '.join(x)}</details>"
             for w, x in sorted(why.items(), key=lambda i: -len(i[1]))]
@@ -199,41 +314,45 @@ def page(spec, report, cov, repo_url, commit):
            f"<h3>Inferred links</h3>{li([f'{esc(e['title'])}: {esc(e['why'])}' for e in guesses])}"
            f"<h3>How much of the flow is here</h3><p>Of the code this flow uses, weighed by length: {cov['drawn']}% has its own block, "
            f"{cov['grouped']}% sits inside a wider block, {cov['skipped']}% was left out on purpose and {cov['missing']}% was missed. The reasons for leaving code out are the model's own.</p>"
+           + (f"<h3>Where the path splits</h3><p>The code behind these pictures splits in {many['path'] + many['inside'] + many['small']} places. "
+              f"{many['path']} change where the path goes: {many['drawn']} are drawn, {many['told']} are told inside a block, {many['left out']} are left out with a reason, "
+              f"{many['listed']} sit in helpers and are listed as code when you tap the block, and {many['open']} are not shown. "
+              f"The other {many['inside'] + many['small']} only choose a helper or a value. A branch that just sets a flag for later code can be missing from these counts.</p>"
+              + li([f"{code(r['at'])} {esc(r['words'])}" for r in rows if r["state"] == "left out"]) if many["path"] else "") +
            f"<h3>Left out on purpose</h3>{li(left)}"
            f"<h3>Missed</h3>{li([code(g['code']) + f' {g['lines']} lines' for g in cov['gaps'][:30]])}</section>")
+    ref = lambda r: f"<a href='#' data-go='{esc(r)}'>{esc(det['n'][r]['title'])}</a>"
+    trail, done = route(spec) if spec.get("path") else ([], False)
+    walk = "" if not done else ("<section id='walk'><h2>Follow the main path</h2><p>From the first input to the final output. The numbers match the ones on the blocks.</p><ol>"
+                                + "".join(f"<li>{ref(r)} <span>{esc(next(b['title'] for b in spec['boards'] if b['id'] == r.split('.')[0]))}</span></li>" for r in trail) + "</ol></section>")
+    every = {"edges": [e for _, p, _ in report for e in p["edges"]], "nodes": {(i, k): v for i, (_, p, _) in enumerate(report) for k, v in p["nodes"].items()}}
+    legend, tall = key(every, 350)
     data = json.dumps({**det, "url": f"{repo_url}/blob/{commit}/" if repo_url and commit else ""}).replace("</", "<\\/")
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(spec['title'])}</title><meta name="claude:search" content="Diagrams of how a codebase works, split into small linked pictures. Tap a block or arrow to see the file and line behind it. Lists what is proven, inferred and left out."><style>{css_faces()}
-:root{{{vs(LIGHT)}color-scheme:light}}
-@media(prefers-color-scheme:dark){{:root:not([data-theme=light]){{{vs(DARK)}color-scheme:dark}}}}
-:root[data-theme=dark]{{{vs(DARK)}color-scheme:dark}}
+{looks()}
 {var}
 *{{box-sizing:border-box}} body{{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;padding-bottom:40vh}}
 header,section{{max-width:760px;margin:0 auto;padding:20px 16px 8px}} h1{{font-size:1.6rem;line-height:1.2;margin:8px 0;text-wrap:balance}}
 h2{{font-size:1.2rem;margin:18px 0 2px}} h3{{font-size:1rem;margin:18px 0 4px}} p{{margin:4px 0 12px;color:var(--soft);max-width:62ch}}
 nav{{position:sticky;top:env(safe-area-inset-top,0);z-index:2;background:var(--paper);border-bottom:1px solid var(--edge);display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:4px 12px}}
 nav a{{flex:none;min-width:44px;height:44px;display:grid;place-items:center;color:var(--ink);text-decoration:none;font-weight:600;border-radius:8px}}
-nav a:focus-visible,.node:focus-visible{{outline:2px solid var(--accent)}}
+#look{{position:sticky;right:-12px;flex:none;margin:0 -12px 0 auto;padding:0 16px;min-width:64px;height:44px;border:0;border-left:1px solid var(--edge);background:var(--paper);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}}
+nav a:focus-visible,#look:focus-visible,.node:focus-visible{{outline:2px solid var(--accent)}}
 section{{scroll-margin-top:56px}} .fig{{margin:0 auto}} svg{{display:block;width:100%;height:auto}} .node,.arrow{{cursor:pointer}} .on .box{{stroke:var(--accent);stroke-width:2.6}} .arrow.on .e{{stroke:var(--accent);stroke-width:3}}
-.key{{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--soft);font-size:.85rem;padding:0;margin:8px 0;list-style:none}} .key b{{display:inline-block;width:26px;border-top:2.4px solid var(--ink);vertical-align:middle;margin-right:6px}}
-.key .g{{border-top:2.4px dotted var(--guess)}} .key .s{{border-top:1.4px solid var(--faint)}} .key .p{{height:12px;border:1px dashed var(--line)}}
-code{{font-family:ui-monospace,Menlo,monospace;font-size:.82em;overflow-wrap:anywhere;color:var(--ink)}} li{{margin:6px 0;color:var(--soft)}} ul{{padding-left:18px}} summary{{cursor:pointer;padding:6px 0}}
-#sheet{{position:fixed;left:0;right:0;bottom:0;max-height:46vh;overflow:auto;background:var(--card);border-top:1px solid var(--line);padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px));z-index:3}}
-#sheet{{overflow-wrap:anywhere}} #sheet[hidden]{{display:none}} #sheet>div{{max-width:760px;margin:0 auto}} #sheet h3{{margin:0 44px 4px 0}} #sheet button{{position:absolute;right:8px;top:8px;width:44px;height:44px;border:0;background:none;color:var(--soft);font-size:22px;cursor:pointer}}
-#sheet pre{{margin:2px 0 10px;padding:8px 10px;background:var(--paper);border-radius:6px;overflow-x:auto;font:12px/1.45 ui-monospace,Menlo,monospace}} .tag{{font-size:.85rem;color:var(--accent);font-weight:600}} .tag.inferred{{color:var(--guess)}} #sheet a{{color:var(--accent)}}
-</style></head><body><header><h1>{esc(spec['title'])}</h1><p>{esc(spec.get('says', ''))}</p>
-<ul class="key"><li><b></b>main path</li><li><b class="s"></b>other path</li><li><b class="g"></b>inferred</li><li><b class="p"></b>continues in another picture</li></ul>
-<p>Tap a block or an arrow to see the code behind it.</p></header><nav aria-label="Pictures">{''.join(nav)}<a href="#checked">Checks</a></nav>
-{''.join(secs)}{chk}<aside id="sheet" hidden aria-live="polite"></aside>
+.legend{{max-width:350px;margin:4px 0 8px -18px}} #walk li{{margin:4px 0}} #walk a{{color:var(--accent)}} #walk span{{font-size:.85rem;color:var(--faint)}}
+code{{font-family:ui-monospace,Menlo,monospace;font-size:.82em;overflow-wrap:anywhere;color:var(--ink)}} li{{margin:6px 0;color:var(--soft)}} ul{{padding-left:18px}} summary{{cursor:pointer;padding:6px 0}} h4{{margin:12px 0 2px;font-size:.95rem}} .more{{margin:8px 0 0;color:var(--soft)}} .more ul{{margin:2px 0}} .more li{{margin:2px 0}}
+{SHEET_CSS}
+</style>{LOOK}</head><body><header><h1>{esc(spec['title'])}</h1><p>{esc(spec.get('says', ''))}</p>
+<svg class="legend" viewBox="0 0 350 {tall}" width="350" height="{tall}" role="img" aria-label="What the lines, colours and shapes mean">{legend}</svg>
+<p>Tap a block or an arrow to see the code behind it.</p></header><nav aria-label="Pictures">{''.join(nav)}<a href="#checked">Checks</a><button id="look">Dark</button></nav>
+{''.join(secs[:1])}{walk}{''.join(secs[1:])}{chk}<aside id="sheet" hidden aria-live="polite"></aside>
 <script>const D={data};
-const S=document.getElementById('sheet'),h=s=>String(s).replace(/[&<>"]/g,c=>({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}})[c]);
-const src=(f,l)=>D.url?`<a href="${{h(D.url+f+(l?'#L'+l:''))}}" target="_blank" rel="noopener"><code>${{h(f)}}${{l?':'+l:''}}</code></a>`:`<code>${{h(f)}}${{l?':'+l:''}}</code>`;
-let on;function pick(el){{if(on)on.classList.remove('on');on=el;if(el)el.classList.add('on')}}
-function show(x){{S.innerHTML='<div><button aria-label="Close">×</button>'+x+'</div>';S.hidden=false;S.scrollTop=0;S.querySelector('button').onclick=()=>{{S.hidden=true;pick()}}}}
-document.querySelectorAll('.node').forEach(g=>{{g.setAttribute('tabindex',0);g.onkeydown=e=>{{if(e.key==='Enter')g.onclick()}};g.onclick=()=>{{const k=g.dataset.n;
+{SHEET}document.querySelectorAll('.node').forEach(g=>{{g.setAttribute('tabindex',0);g.onkeydown=e=>{{if(e.key==='Enter')g.onclick()}};g.onclick=()=>{{const k=g.dataset.n;
  if(k.startsWith('overview.')){{document.getElementById(k.slice(9)).scrollIntoView({{behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}});return}}
  const n=D.n[k];if(!n)return;if(g.classList.contains('portal')){{const t=[...document.querySelectorAll('.node:not(.portal)')].find(x=>x.dataset.n===k);if(t){{t.scrollIntoView({{block:'center'}});pick(t)}}}}else pick(g);
- show(`<h3>${{h(n.title)}}</h3><p>${{h(n.text)}}</p>`+(n.code.length?'<ul>'+n.code.map(c=>{{const[f,q]=c.split(':');return`<li>${{src(f)}} ${{q?'<code>'+h(q)+'</code>':''}}${{n.lines?' lines '+n.lines.join(' to '):''}}</li>`}}).join('')+'</ul>':'<p>This stands outside the code.</p>'))}}}});
+ show(about(n))}}}});
+document.querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{{e.preventDefault();const t=[...document.querySelectorAll('.node:not(.portal)')].find(x=>x.dataset.n===a.dataset.go);if(t){{t.scrollIntoView({{block:'center'}});t.onclick()}}}});
 document.querySelectorAll('[data-e]').forEach(g=>g.onclick=()=>{{const e=D.e[g.dataset.e];if(!e)return;pick(document.querySelector('.arrow[data-e="'+CSS.escape(g.dataset.e)+'"]'));
- show(`<h3>${{h(e.title)}}</h3><p><span class="tag ${{e.status}}">${{e.status==='inferred'?'Inferred':'Found in the code'}}</span>${{e.label?' · '+h(e.label):''}}</p>`+(e.why?`<p>${{h(e.why)}}</p>`:'')+(e.through.length&&e.kind!=='shares'?`<p>Passes through ${{e.through.map(t=>'<code>'+h(t)+'</code>').join(', ')}}.</p>`:'')+e.ev.map(v=>`${{src(v.file,v.line)}} ${{h(v.note)}}<pre>${{h(v.code)}}</pre>`).join(''))}});
+ show(proof(e))}});
 </script></body></html>"""

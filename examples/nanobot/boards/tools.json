@@ -41,19 +41,42 @@
    "lines": [
     148,
     189
+   ],
+   "forks": [
+    {
+     "says": "An unsafe web address or a forbidden folder is marked as a safety block",
+     "at": [
+      "nanobot/agent/tools/execution.py:187"
+     ]
+    }
    ]
   },
   {
    "id": "run",
    "title": "Run the tool",
    "text": "Calls the chosen tool and waits for what it returns",
-   "kind": "step",
+   "kind": "tool",
    "code": [
     "nanobot/agent/tools/execution.py:_execute_tool_call_inner"
    ],
    "lines": [
     191,
-    202
+    243
+   ],
+   "forks": [
+    {
+     "says": "If you send /stop, the tool is cut off and gives no result",
+     "at": [
+      "nanobot/agent/tools/execution.py:203"
+     ]
+    },
+    {
+     "says": "An unsafe web address or a forbidden folder is marked as a safety block",
+     "at": [
+      "nanobot/agent/tools/execution.py:220",
+      "nanobot/agent/tools/execution.py:241"
+     ]
+    }
    ]
   },
   {
@@ -100,6 +123,14 @@
     "nanobot/agent/tools/registry.py:with_tool_error_hint",
     "nanobot/utils/runtime.py:repeated_workspace_violation_error",
     "nanobot/utils/runtime.py:workspace_violation_signature"
+   ],
+   "forks": [
+    {
+     "says": "If a private web address was blocked, the model is told not to try another way in",
+     "at": [
+      "nanobot/agent/tools/execution.py:278"
+     ]
+    }
    ]
   },
   {
@@ -113,6 +144,20 @@
    "covers": [
     "nanobot/agent/context_governance.py:ContextGovernor.normalize_tool_result",
     "nanobot/utils/helpers.py:maybe_persist_tool_result"
+   ],
+   "forks": [
+    {
+     "says": "If you stop it after some tools finished, the others are marked as outcome unknown",
+     "at": [
+      "nanobot/agent/runner.py:1410"
+     ]
+    },
+    {
+     "says": "If the model's service can resume a chat by itself, what it needs for that is saved",
+     "at": [
+      "nanobot/agent/runner.py:1426"
+     ]
+    }
    ]
   }
  ],
@@ -155,7 +200,10 @@
    "kind": "call",
    "at": "nanobot/agent/tools/execution.py:180",
    "when": "no",
-   "when_at": "nanobot/agent/tools/execution.py:173"
+   "when_at": [
+    "nanobot/agent/tools/execution.py:154",
+    "nanobot/agent/tools/execution.py:173"
+   ]
   },
   {
    "from": "run",
@@ -171,7 +219,10 @@
    "at": "nanobot/agent/tools/execution.py:200",
    "to_at": "nanobot/agent/tools/execution.py:234",
    "when": "it failed",
-   "when_at": "nanobot/agent/tools/execution.py:224"
+   "when_at": [
+    "nanobot/agent/tools/execution.py:205",
+    "nanobot/agent/tools/execution.py:224"
+   ]
   },
   {
    "from": "run",

@@ -5,7 +5,7 @@
  "blocks": [
   {
    "id": "you",
-   "kind": "external",
+   "kind": "person",
    "title": "You, in Telegram",
    "text": "You write to the agent in a direct chat or a group"
   },
@@ -26,6 +26,34 @@
    "code": [
     "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:createTelegramInboundPipeline.handleMessage",
     "extensions/telegram/src/bot-handlers.message-pipeline.ts:createTelegramMessagePipeline"
+   ],
+   "forks": [
+    {
+     "says": "Fails if one of the messages was already dealt with or given up on",
+     "at": [
+      "extensions/telegram/src/bot-handlers.message-pipeline.ts:307"
+     ]
+    },
+    {
+     "says": "Keeps a waiting message as it is if no edit of it can be found",
+     "at": [
+      "extensions/telegram/src/bot-handlers.message-pipeline.ts:189",
+      "extensions/telegram/src/bot-handlers.message-pipeline.ts:223"
+     ]
+    },
+    {
+     "says": "Uses edits of forwarded messages without checking them for commands",
+     "at": [
+      "extensions/telegram/src/bot-handlers.message-pipeline.ts:226"
+     ]
+    },
+    {
+     "says": "Ignores an edit if either text is a command, or if it can't check for that",
+     "at": [
+      "extensions/telegram/src/bot-handlers.message-pipeline.ts:230",
+      "extensions/telegram/src/bot-handlers.message-pipeline.ts:239"
+     ]
+    }
    ]
   },
   {
@@ -67,6 +95,34 @@
    "code": [
     "src/agents/embedded-agent-runner/run/attempt.ts:runEmbeddedAttemptOwned",
     "src/agents/embedded-agent-runner/run/attempt-execution-phase.ts:runEmbeddedAttemptExecutionPhase"
+   ],
+   "forks": [
+    {
+     "says": "Fails if a tool is called through the tool search before that is ready",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt.ts:281"
+     ]
+    },
+    {
+     "says": "If you change the permissions meanwhile, writes the part about tools again",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt.ts:565"
+     ]
+    },
+    {
+     "says": "If this fails, passes the reason on, such as a timeout or a changed model setup",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt.ts:636",
+      "src/agents/embedded-agent-runner/run/attempt.ts:650",
+      "src/agents/embedded-agent-runner/run/attempt.ts:656"
+     ]
+    },
+    {
+     "says": "If the agent asked to pause, normally ends the run once that step is over",
+     "at": [
+      "src/agents/embedded-agent-runner/run/attempt.ts:459"
+     ]
+    }
    ]
   },
   {
@@ -76,11 +132,38 @@
    "code": [
     "packages/agent-core/src/agent-loop.ts:runLoop",
     "packages/agent-core/src/agent-stream-response.ts:streamAgentResponse"
+   ],
+   "forks": [
+    {
+     "says": "Stops as soon as the run is cancelled, also between two steps",
+     "at": [
+      "packages/agent-core/src/agent-loop.ts:207",
+      "packages/agent-core/src/agent-loop.ts:219",
+      "packages/agent-core/src/agent-loop.ts:234",
+      "packages/agent-core/src/agent-loop.ts:245",
+      "packages/agent-core/src/agent-loop.ts:254",
+      "packages/agent-core/src/agent-loop.ts:265",
+      "packages/agent-core/src/agent-loop.ts:158"
+     ]
+    },
+    {
+     "says": "Passes on an error from OpenClaw's own storage",
+     "at": [
+      "packages/agent-core/src/agent-loop.ts:161"
+     ]
+    },
+    {
+     "says": "Adds new messages from you first, and skips a round that has nothing new",
+     "at": [
+      "packages/agent-core/src/agent-loop.ts:222",
+      "packages/agent-core/src/agent-loop.ts:250"
+     ]
+    }
    ]
   },
   {
    "id": "model",
-   "kind": "external",
+   "kind": "model",
    "title": "AI model",
    "text": "Writes the answer, or asks for tools to be run"
   },
@@ -101,7 +184,9 @@
    "code": [
     "src/cron/service/scheduler-actor.ts:runCronSchedulerTick",
     "src/auto-reply/reply/session-event-handoff.ts:enqueueSessionEventForHost"
-   ]
+   ],
+   "start": true,
+   "kind": "timer"
   }
  ],
  "arrows": [

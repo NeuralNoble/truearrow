@@ -18,6 +18,35 @@
     "nanobot/agent/turn_delivery.py:_bind_events",
     "nanobot/utils/progress_events.py",
     "nanobot/bus/notification_delivery.py"
+   ],
+   "forks": [
+    {
+     "says": "Live text is only sent to apps that can show it growing",
+     "at": [
+      "nanobot/agent/turn_delivery.py:465",
+      "nanobot/agent/turn_delivery.py:466",
+      "nanobot/agent/turn_delivery.py:479"
+     ]
+    },
+    {
+     "says": "Some updates are only remembered here, such as which model is answering",
+     "at": [
+      "nanobot/agent/turn_delivery.py:457",
+      "nanobot/agent/turn_delivery.py:460"
+     ]
+    },
+    {
+     "says": "An incomplete note about a tool that the model service runs itself is skipped",
+     "at": [
+      "nanobot/agent/progress_hook.py:97"
+     ]
+    },
+    {
+     "says": "Drops an update that isn't meant for this chat app, such as how a request is going",
+     "at": [
+      "nanobot/agent/turn_delivery.py:70"
+     ]
+    }
    ]
   },
   {
@@ -37,16 +66,86 @@
     "nanobot/agent/turn_delivery.py:TurnDelivery._publish_completion",
     "nanobot/agent/loop.py:AgentLoop._handle_failed_turn",
     "nanobot/agent/loop.py:AgentLoop._handle_cancelled_turn"
+   ],
+   "forks": [
+    {
+     "says": "Sends nothing if a tool already sent this answer, or in a helper agent's own chat",
+     "at": [
+      "nanobot/agent/loop.py:1780"
+     ]
+    },
+    {
+     "says": "On the web page, a failure shows up as a status, not as a message",
+     "at": [
+      "nanobot/agent/turn_delivery.py:377"
+     ]
+    },
+    {
+     "says": "With no reply to send, only the terminal still gets an (empty) message",
+     "at": [
+      "nanobot/agent/turn_delivery.py:360",
+      "nanobot/agent/turn_delivery.py:385"
+     ]
+    },
+    {
+     "says": "The result of a scheduled job is marked, so that a copy is kept until it is sent",
+     "at": [
+      "nanobot/agent/turn_delivery.py:382"
+     ]
+    },
+    {
+     "says": "Reports that the turn finished or failed, but not for a helper agent's own chat",
+     "at": [
+      "nanobot/agent/turn_delivery.py:394"
+     ]
+    }
    ]
   },
   {
    "id": "queue",
    "title": "Outgoing queue",
    "text": "One waiting list, in memory, for everything on its way out",
-   "kind": "store",
+   "kind": "queue",
    "code": [
     "nanobot/bus/queue.py:MessageBus.publish_outbound",
-    "nanobot/bus/queue.py:MessageBus.consume_outbound"
+    "nanobot/bus/queue.py:MessageBus.consume_outbound",
+    "nanobot/bus/queue.py:MessageBus.__init__"
+   ]
+  },
+  {
+   "id": "kept",
+   "title": "Scheduled results",
+   "text": "Kept in a small database until sent, for an hour at most, so they survive a restart",
+   "kind": "database",
+   "code": [
+    "nanobot/channels/outbox.py:DeliveryOutbox"
+   ],
+   "forks": [
+    {
+     "says": "Refuses a result over 1 MB, and any new one while 256 are waiting",
+     "at": [
+      "nanobot/channels/outbox.py:72",
+      "nanobot/channels/outbox.py:80"
+     ]
+    },
+    {
+     "says": "If nothing was ever kept here, there is nothing left to send",
+     "at": [
+      "nanobot/channels/outbox.py:101"
+     ]
+    },
+    {
+     "says": "Keeps only scheduled results with text or a file in them, not status updates",
+     "at": [
+      "nanobot/channels/outbox.py:61"
+     ]
+    },
+    {
+     "says": "A result that is already kept here is not stored a second time",
+     "at": [
+      "nanobot/channels/outbox.py:63"
+     ]
+    }
    ]
   },
   {
@@ -62,6 +161,49 @@
     "nanobot/channels/manager.py:ChannelManager._coalesce_stream_deltas",
     "nanobot/channels/manager.py:ChannelManager._should_suppress_outbound",
     "nanobot/channels/manager.py:ChannelManager._should_send_progress"
+   ],
+   "forks": [
+    {
+     "says": "Runs all the time, and takes left-over messages before it looks at the queue",
+     "at": [
+      "nanobot/channels/manager.py:918",
+      "nanobot/channels/manager.py:927",
+      "nanobot/channels/manager.py:991"
+     ]
+    },
+    {
+     "says": "The model's thinking is only sent to apps set to show it",
+     "at": [
+      "nanobot/channels/manager.py:939",
+      "nanobot/channels/manager.py:945"
+     ]
+    },
+    {
+     "says": "Leaves out notes about waiting for the model, and web page news when that page is off",
+     "at": [
+      "nanobot/channels/manager.py:959",
+      "nanobot/channels/manager.py:962"
+     ]
+    },
+    {
+     "says": "If the chat app isn't switched on, drops the message and notes that",
+     "at": [
+      "nanobot/channels/manager.py:975",
+      "nanobot/channels/manager.py:988"
+     ]
+    },
+    {
+     "says": "If checking the scheduled results goes wrong, it notes the error and carries on",
+     "at": [
+      "nanobot/channels/manager.py:925"
+     ]
+    },
+    {
+     "says": "Stops when the program shuts down",
+     "at": [
+      "nanobot/channels/manager.py:993"
+     ]
+    }
    ]
   },
   {
@@ -75,12 +217,39 @@
    "covers": [
     "nanobot/channels/base.py:BaseChannel.prepare_reply",
     "nanobot/channels/reply_images.py"
+   ],
+   "forks": [
+    {
+     "says": "Messages waiting for the same chat can go out together, if the app allows it",
+     "at": [
+      "nanobot/channels/manager.py:799",
+      "nanobot/channels/manager.py:823"
+     ]
+    },
+    {
+     "says": "Getting pictures ready can split a message in two, or hold it back for now",
+     "at": [
+      "nanobot/channels/manager.py:831"
+     ]
+    },
+    {
+     "says": "Skips a scheduled result that is already on its way",
+     "at": [
+      "nanobot/channels/manager.py:789"
+     ]
+    },
+    {
+     "says": "Drops the message if its chat app is being switched off",
+     "at": [
+      "nanobot/channels/manager.py:794"
+     ]
+    }
    ]
   },
   {
    "id": "try",
    "title": "Send, and try again if needed",
-   "text": "Up to three tries, with a short wait in between",
+   "text": "Up to three tries unless you change that, with a short wait in between",
    "kind": "step",
    "code": [
     "nanobot/channels/manager.py:ChannelManager._send_with_retry"
@@ -90,26 +259,83 @@
     "nanobot/channels/manager.py:ChannelManager._send_stream_event",
     "nanobot/channels/base.py:BaseChannel.send_delta",
     "nanobot/channels/base.py:BaseChannel.send_reasoning"
+   ],
+   "forks": [
+    {
+     "says": "If sending fails, waits a moment and tries again",
+     "at": [
+      "nanobot/channels/manager.py:1110",
+      "nanobot/channels/manager.py:1129"
+     ]
+    },
+    {
+     "says": "The note that a restart is done has a time limit. After that it isn't sent",
+     "at": [
+      "nanobot/channels/manager.py:1114",
+      "nanobot/channels/manager.py:1119"
+     ]
+    },
+    {
+     "says": "Stops if the chat app or the whole program is being switched off",
+     "at": [
+      "nanobot/channels/manager.py:1127"
+     ]
+    }
    ]
   },
   {
    "id": "safe",
-   "title": "Send, then tick it off",
-   "text": "Scheduled results wait in a file until they are sent, so they survive a restart",
-   "kind": "store",
+   "title": "Send a scheduled result",
+   "text": "Sends it and notes how it went. If the app isn't connected yet, the result stays in the database",
+   "kind": "step",
    "code": [
     "nanobot/channels/manager.py:ChannelManager._send_scheduled"
    ],
    "covers": [
-    "nanobot/channels/outbox.py:DeliveryOutbox",
     "nanobot/channels/manager.py:ChannelManager._recover_scheduled"
+   ],
+   "forks": [
+    {
+     "says": "If the app isn't connected yet, tries again after 30 seconds",
+     "at": [
+      "nanobot/channels/manager.py:884"
+     ]
+    },
+    {
+     "says": "If the app refuses it, marks it as failed and doesn't try again",
+     "at": [
+      "nanobot/channels/manager.py:886"
+     ]
+    },
+    {
+     "says": "If sending breaks off, doesn't try again, because the message may have arrived",
+     "at": [
+      "nanobot/channels/manager.py:888",
+      "nanobot/channels/manager.py:891"
+     ]
+    },
+    {
+     "says": "Holds back while an older result for the same chat is waiting",
+     "at": [
+      "nanobot/channels/manager.py:880"
+     ]
+    },
+    {
+     "says": "Drops it if the chat was replaced by a new one, or a file in it is out of bounds",
+     "at": [
+      "nanobot/channels/manager.py:859",
+      "nanobot/channels/manager.py:861",
+      "nanobot/channels/manager.py:864",
+      "nanobot/channels/manager.py:877"
+     ]
+    }
    ]
   },
   {
    "id": "app",
    "title": "Your chat app",
    "text": "The connector turns the text into a real Telegram, Slack or web message",
-   "kind": "external"
+   "kind": "service"
   }
  ],
  "arrows": [
@@ -188,6 +414,47 @@
    "to": "app",
    "kind": "outside",
    "at": "nanobot/channels/manager.py:883"
+  },
+  {
+   "from": "kept",
+   "to": "pick",
+   "kind": "return",
+   "at": "nanobot/channels/manager.py:924",
+   "when": "every 30 seconds",
+   "when_at": "nanobot/channels/manager.py:921"
+  },
+  {
+   "from": "pick",
+   "to": "end",
+   "kind": "end",
+   "at": "nanobot/channels/manager.py:984",
+   "ends": "not sent",
+   "when": "repeat, or switched off",
+   "when_at": [
+    "nanobot/channels/manager.py:950",
+    "nanobot/channels/manager.py:954",
+    "nanobot/channels/manager.py:982"
+   ]
+  },
+  {
+   "from": "try",
+   "to": "end",
+   "kind": "end",
+   "at": "nanobot/channels/manager.py:1149",
+   "ends": "only the log says so",
+   "when": "refused, or no tries left",
+   "when_at": [
+    "nanobot/channels/manager.py:1130",
+    "nanobot/channels/manager.py:1144"
+   ]
+  },
+  {
+   "from": "queue",
+   "to": "kept",
+   "kind": "inferred",
+   "at": "nanobot/bus/queue.py:36",
+   "label": "scheduled, so saved too",
+   "why": "When the program starts, the queue is handed a function to run on every message (manager.py line 181). That function saves scheduled results (manager.py line 769)."
   }
  ]
 }

@@ -46,6 +46,8 @@ NAMEY = re.compile(r"identifier$|^constant$|^simple_identifier$|^name$")
 BRANCH = re.compile(r"^(if|elif|else|unless|while|until|for|foreach|match|switch|case|when|conditional|ternary|except|catch|try|guard|select|loop|do)(_|$)"
                     r"|(_case|_arm|_clause|conditional_expression|ternary_expression)$")
 WEAK = {"inherits", "unsure", "one-of"}  # links that never prove an arrow
+EXIT = {"return": "returns", "raise": "raises", "throw": "raises", "break": "breaks", "continue": "continues"}
+ANYFUNC = re.compile(r"^(function|method|arrow|lambda|closure|generator|constructor|func_literal)\w*$")
 LOOP = re.compile(r"^(while|for|foreach|loop|until|do)(_|$)")
 
 
@@ -67,6 +69,7 @@ class _File:
     def __init__(self, rel, src, parser):
         self.rel = rel
         self.defs, self.uses, self.branches, self.loops = [], [], set(), []
+        self.splits = []                    # places where the path can go two ways, see _split
         self.handed = []                    # functions written straight into an object: (writer, function, line)
         self.typed = set()                  # (line, name) used only as a type
         self.bases = {}                     # class -> names of its parents
@@ -94,6 +97,7 @@ class _File:
                 self.branches.add(start)
                 if LOOP.search(t):
                     self.loops.append((start, node.end_point.row + 1))
+                self._split(node)
             self._hint(node, scope)
             name = None
             if DEF.search(t):
@@ -131,6 +135,56 @@ class _File:
             for c in reversed(node.children):
                 if c.id != def_name:
                     stack.append((c, scope, False))
+
+    def _split(self, node):
+        """One question the code asks: [line, kind, lines if yes, how yes ends, lines if no, how no ends, function lines, loop lines]."""
+        t, line = node.type, node.start_point.row + 1
+        rows = lambda n: [n.start_point.row + 1, n.end_point.row + 1] if n is not None else None
+
+        def ends(n):  # does this arm leave the function or the loop?
+            while n is not None and not n.type.split("_")[0] in EXIT:
+                kids = [c for c in n.named_children if c.type != "comment"]
+                if not kids or not re.search(r"block|clause|body|suite", n.type):
+                    return None
+                n = kids[-1]
+            return EXIT[n.type.split("_")[0]] if n is not None else None
+        yes = no = None
+        if re.match(r"(if|elif|unless|guard)(_|$)", t):
+            kind, yes = "if", node.child_by_field_name("consequence") or node.child_by_field_name("body")
+            others = node.children_by_field_name("alternative")
+            if t == "elif_clause":  # Python: what follows an elif is the next clause of the same if
+                sib = [c for c in node.parent.children if c.type in ("elif_clause", "else_clause") and c.start_byte > node.start_byte]
+                others = sib
+            if others:
+                no = others[0]
+                last_ = others[-1]
+        elif re.search(r"ternary|conditional_expression", t):
+            kind, yes, no = "choice", node.child_by_field_name("consequence"), node.child_by_field_name("alternative")
+            if yes is None and node.named_child_count == 3:  # Python: a if c else b
+                yes, no = node.named_children[0], node.named_children[2]
+            last_ = no
+        elif re.search(r"^(switch_)?(case|default)(_clause|_statement|_arm)?$|_case$|_arm$|switch_default", t):
+            kind, yes = "case", node
+        elif re.match(r"(except|catch|rescue)", t):
+            kind, yes = "error", node.child_by_field_name("body") or next((c for c in node.named_children if "block" in c.type), node)
+        elif LOOP.search(t):
+            kind, yes = "loop", node.child_by_field_name("body")
+        else:
+            return
+        fn, loop, tried = node.parent, None, None
+        while fn is not None and not ANYFUNC.match(fn.type):
+            if loop is None and LOOP.search(fn.type) and fn.is_named:
+                loop = rows(fn)
+            if tried is None and fn.type.startswith("try") and kind == "error":
+                tried = rows(fn.child_by_field_name("body"))
+            fn = fn.parent
+        if yes is None or fn is None:
+            return  # code that runs once when the file loads
+        a, b = rows(yes), None
+        if no is not None:
+            b = [no.start_point.row + 1, last_.end_point.row + 1]
+        self.splits.append([line, kind, a, ends(yes), b, ends(no) if no is not None and kind == "if" and no.type == "else_clause" else None,
+                            rows(fn), loop, tried])
 
     @staticmethod
     def _wraps(v):
@@ -216,6 +270,7 @@ class Index:
         self.edges = data["edges"]          # [src, dst, how, [lines]]
         self.branches = {f: set(v) for f, v in data["branches"].items()}
         self.loops = data["loops"]
+        self.splits = data.get("splits", {})
         self.commit = data.get("commit")
         self.stats = data.get("stats", {})
         self.out, self.inn = defaultdict(list), defaultdict(list)
@@ -336,6 +391,7 @@ class Index:
             "edges": [[s, d, how, sorted(l)] for (s, d), hs in edges.items() for how, l in hs.items() if l],
             "branches": {r: sorted(f.branches) for r, f in parsed.items()},
             "loops": {r: f.loops for r, f in parsed.items()},
+            "splits": {r: f.splits for r, f in parsed.items() if f.splits},
             "stats": {"files": len(files), "failed": failed, "graph": " + ".join(used)},
         }
         Path(out).parent.mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,282 @@
+{
+ "id": "long",
+ "title": "When the chat gets too long",
+ "says": "A model can read only so much at once. OpenClaw makes room before a question, or after the model refuses one",
+ "blocks": [
+  {
+   "id": "size",
+   "kind": "decision",
+   "title": "Is there room left?",
+   "text": "Measures the chat before each question to the model. If it fits, the question just goes out",
+   "code": [
+    "src/agents/embedded-agent-runner/run/request-boundary-compaction.ts:createRequestBoundaryCompaction"
+   ],
+   "lines": [
+    173,
+    615
+   ],
+   "forks": [
+    {
+     "says": "A plugin that manages the context itself uses its own check",
+     "at": [
+      "src/agents/embedded-agent-runner/run/request-boundary-compaction.ts:173"
+     ]
+    },
+    {
+     "says": "Skips the check while a summary is being written",
+     "at": [
+      "src/agents/embedded-agent-runner/run/request-boundary-compaction.ts:184"
+     ]
+    },
+    {
+     "says": "Can use a summary that was prepared while the chat was idle",
+     "at": [
+      "src/agents/embedded-agent-runner/run/request-boundary-compaction.ts:338"
+     ]
+    },
+    {
+     "says": "If the chat changed while it checked, the attempt starts again",
+     "at": [
+      "src/agents/embedded-agent-runner/run/request-boundary-compaction.ts:362"
+     ]
+    },
+    {
+     "says": "Close to the limit, the question still goes out if the answer fits too",
+     "at": [
+      "src/agents/embedded-agent-runner/run/request-boundary-compaction.ts:491"
+     ]
+    },
+    {
+     "says": "Can put the summary off once, right after a tool result",
+     "at": [
+      "src/agents/embedded-agent-runner/run/request-boundary-compaction.ts:502"
+     ]
+    },
+    {
+     "says": "Does not summarize while tools are still at work",
+     "at": [
+      "src/agents/embedded-agent-runner/run/request-boundary-compaction.ts:516",
+      "src/agents/embedded-agent-runner/run/request-boundary-compaction.ts:539"
+     ]
+    },
+    {
+     "says": "If a summary failed before, the question goes out only if it still fits",
+     "at": [
+      "src/agents/embedded-agent-runner/run/request-boundary-compaction.ts:536"
+     ]
+    },
+    {
+     "says": "If the chat is too long to ask for a summary in one go, asks in another way",
+     "at": [
+      "src/agents/embedded-agent-runner/run/request-boundary-compaction.ts:571"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "note",
+   "title": "Save notes first",
+   "text": "Gives the agent a chance to write what matters into its memory files",
+   "code": [
+    "src/agents/embedded-agent-runner/run/memory-checkpoint.ts:runCompactionMemoryCheckpoint"
+   ],
+   "covers": [
+    "src/auto-reply/reply/agent-runner-memory.ts:runMemoryFlushIfNeeded",
+    "src/auto-reply/reply/memory-flush-prepare.ts",
+    "src/auto-reply/reply/memory-flush-plan.ts",
+    "src/auto-reply/reply/memory-flush.ts"
+   ],
+   "forks": [
+    {
+     "says": "Does nothing if no way to save notes was set up",
+     "at": [
+      "src/agents/embedded-agent-runner/run/memory-checkpoint.ts:61"
+     ]
+    },
+    {
+     "says": "If saving the notes fails, the summary is written anyway",
+     "at": [
+      "src/agents/embedded-agent-runner/run/memory-checkpoint.ts:68"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "shrink",
+   "title": "Summarize the older part",
+   "text": "A summary takes the place of older messages. The chat then goes on from there",
+   "code": [
+    "src/agents/embedded-agent-runner/run/request-boundary-compaction.ts:createRequestBoundaryCompaction.compact",
+    "src/agents/sessions/agent-session-compaction.ts:AgentSessionCompaction.[agentSessionRunWarmCompaction]",
+    "src/agents/embedded-agent-runner/run/compaction-runtime.ts:compactEmbeddedRunForRecovery"
+   ],
+   "covers": [
+    "src/agents/sessions/agent-session-compaction.ts",
+    "src/agents/sessions/compaction",
+    "src/agents/embedded-agent-runner/run/compaction-runtime.ts",
+    "src/agents/embedded-agent-runner/compaction-successor.ts",
+    "src/agents/embedded-agent-runner/compaction-safety-timeout.ts"
+   ],
+   "forks": [
+    {
+     "says": "After a refusal, the agent can save notes at this point too",
+     "at": [
+      "src/agents/embedded-agent-runner/run/compaction-runtime.ts:127"
+     ]
+    },
+    {
+     "says": "If that fails, the summary is written anyway",
+     "at": [
+      "src/agents/embedded-agent-runner/run/compaction-runtime.ts:136"
+     ]
+    },
+    {
+     "says": "Passes the error on if a summary made earlier may be only half saved",
+     "at": [
+      "src/agents/sessions/agent-session-compaction.ts:878"
+     ]
+    },
+    {
+     "says": "If it was stopped or no summary was made, reports that and ends",
+     "at": [
+      "src/agents/sessions/agent-session-compaction.ts:865",
+      "src/agents/sessions/agent-session-compaction.ts:881"
+     ]
+    },
+    {
+     "says": "Passes a real error on, such as a failed request, to the step that asked for the summary",
+     "at": [
+      "src/agents/sessions/agent-session-compaction.ts:899"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "over",
+   "title": "Make it fit, once",
+   "text": "The model refused the question because it was too long. One repair is tried",
+   "code": [
+    "src/agents/embedded-agent-runner/run/overflow-context-recovery.ts:recoverEmbeddedRunOverflow"
+   ],
+   "covers": [
+    "src/agents/embedded-agent-runner/run/overflow-context-recovery.ts",
+    "src/agents/embedded-agent-runner/run/context-recovery-state.ts"
+   ],
+   "forks": [
+    {
+     "says": "If the provider rejects an old message, the whole chat is summarized instead",
+     "at": [
+      "src/agents/embedded-agent-runner/run/overflow-context-recovery.ts:210"
+     ]
+    },
+    {
+     "says": "If pictures from tools made it too big, it leaves them out and asks again",
+     "at": [
+      "src/agents/embedded-agent-runner/run/overflow-context-recovery.ts:214"
+     ]
+    },
+    {
+     "says": "Does nothing if length was not the problem",
+     "at": [
+      "src/agents/embedded-agent-runner/run/overflow-context-recovery.ts:218"
+     ]
+    },
+    {
+     "says": "If the attempt already made a summary, it just asks once more",
+     "at": [
+      "src/agents/embedded-agent-runner/run/overflow-context-recovery.ts:353"
+     ]
+    },
+    {
+     "says": "With the summary done, it goes on from there",
+     "at": [
+      "src/agents/embedded-agent-runner/run/overflow-context-recovery.ts:376"
+     ]
+    },
+    {
+     "says": "If a tool still has paused work, does not go on, and says the chat is too long",
+     "at": [
+      "src/agents/embedded-agent-runner/run/overflow-context-recovery.ts:379"
+     ]
+    }
+   ]
+  }
+ ],
+ "arrows": [
+  {
+   "from": "size",
+   "to": "end",
+   "kind": "end",
+   "at": "src/agents/embedded-agent-runner/run/request-boundary-compaction.ts:470",
+   "ends": "the question goes out",
+   "when": "yes",
+   "when_at": "src/agents/embedded-agent-runner/run/request-boundary-compaction.ts:469"
+  },
+  {
+   "from": "size",
+   "to": "note",
+   "kind": "call",
+   "at": "src/agents/embedded-agent-runner/run/request-boundary-compaction.ts:545",
+   "label": "no"
+  },
+  {
+   "from": "note",
+   "to": "shrink",
+   "kind": "next",
+   "at": "src/agents/embedded-agent-runner/run/request-boundary-compaction.ts:545",
+   "to_at": "src/agents/embedded-agent-runner/run/request-boundary-compaction.ts:561"
+  },
+  {
+   "from": "trouble.recover",
+   "to": "over",
+   "kind": "call",
+   "at": "src/agents/embedded-agent-runner/run/attempt-recovery.ts:686",
+   "label": "the model says: too long"
+  },
+  {
+   "from": "over",
+   "to": "shrink",
+   "kind": "call",
+   "at": "src/agents/embedded-agent-runner/run/overflow-context-recovery.ts:360",
+   "label": "first time"
+  },
+  {
+   "from": "shrink",
+   "to": "trouble.go",
+   "kind": "return",
+   "label": "go on with the summary",
+   "through": [
+    "src/agents/embedded-agent-runner/run/overflow-context-recovery.ts:recoverEmbeddedRunOverflow"
+   ]
+  },
+  {
+   "from": "over",
+   "to": "end",
+   "kind": "end",
+   "at": "src/agents/embedded-agent-runner/run/overflow-context-recovery.ts:276",
+   "ends": "next model, or a message to you",
+   "when": "it cannot be made to fit",
+   "when_at": [
+    "src/agents/embedded-agent-runner/run/overflow-context-recovery.ts:300",
+    "src/agents/embedded-agent-runner/run/overflow-context-recovery.ts:308",
+    "src/agents/embedded-agent-runner/run/overflow-context-recovery.ts:319",
+    "src/agents/embedded-agent-runner/run/overflow-context-recovery.ts:348",
+    "src/agents/embedded-agent-runner/run/overflow-context-recovery.ts:391"
+   ]
+  },
+  {
+   "from": "shrink",
+   "to": "end",
+   "kind": "end",
+   "at": "src/agents/embedded-agent-runner/run/request-boundary-compaction.ts:329",
+   "ends": "sent anyway if it fits, else an error",
+   "when": "no summary could be made",
+   "when_at": [
+    "src/agents/embedded-agent-runner/run/request-boundary-compaction.ts:328",
+    "src/agents/embedded-agent-runner/run/request-boundary-compaction.ts:520",
+    "src/agents/embedded-agent-runner/run/request-boundary-compaction.ts:528",
+    "src/agents/embedded-agent-runner/run/request-boundary-compaction.ts:529"
+   ]
+  }
+ ]
+}

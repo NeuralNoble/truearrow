@@ -1,0 +1,190 @@
+{
+ "id": "command",
+ "title": "When you type a slash command",
+ "says": "Commands such as /help or /stop are handled by the program itself. Most never reach the model.",
+ "blocks": [
+  {
+   "id": "now",
+   "title": "Run it right away",
+   "text": "/stop, /restart and /status never wait. If the chat is busy, most others skip the line too",
+   "kind": "step",
+   "code": [
+    "nanobot/agent/loop.py:AgentLoop._dispatch_command_inline"
+   ],
+   "covers": [
+    "nanobot/command/router.py:CommandRouter.dispatch_priority"
+   ],
+   "forks": [
+    {
+     "says": "/compact is the exception: it always waits in the chat's own line",
+     "at": [
+      "nanobot/agent/loop.py:675"
+     ]
+    },
+    {
+     "says": "If /goal came in while the chat is busy, the new task waits in the chat's own line",
+     "at": [
+      "nanobot/agent/loop.py:687"
+     ]
+    },
+    {
+     "says": "If the chat is busy, a ! command from the web page or terminal app runs on the side",
+     "at": [
+      "nanobot/agent/loop.py:694"
+     ]
+    },
+    {
+     "says": "Once the reply to /dream is on its way out, the memory job starts",
+     "at": [
+      "nanobot/agent/loop.py:691"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "stop",
+   "title": "Stop the work in this chat",
+   "text": "Cancels the answer in progress, messages still waiting, running programs and helper agents",
+   "kind": "step",
+   "code": [
+    "nanobot/agent/loop.py:AgentLoop._cancel_active_tasks",
+    "nanobot/agent/loop.py:AgentLoop._cancel_session_work"
+   ],
+   "forks": [
+    {
+     "says": "Clears the waiting messages, unless this command came from that same line",
+     "at": [
+      "nanobot/agent/loop.py:1081"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "turn",
+   "title": "Run it when its turn comes",
+   "text": "When the chat is free, a command goes through the normal line like any other message",
+   "kind": "step",
+   "code": [
+    "nanobot/agent/loop.py:AgentLoop._dispatch_command"
+   ],
+   "covers": [
+    "nanobot/command/router.py:CommandRouter.dispatch",
+    "nanobot/command/router.py:CommandRouter._invalid_command_response"
+   ],
+   "forks": [
+    {
+     "says": "Text the program sends itself, such as a helper's report, is never read as a command",
+     "at": [
+      "nanobot/agent/loop.py:1574"
+     ]
+    },
+    {
+     "says": "Text that is not a known command goes on to the model like any other message",
+     "at": [
+      "nanobot/command/router.py:151"
+     ]
+    },
+    {
+     "says": "Most commands and their answers are saved in the chat history",
+     "at": [
+      "nanobot/agent/loop.py:1602"
+     ]
+    },
+    {
+     "says": "A command that became a task, such as /goal, goes on to the model",
+     "at": [
+      "nanobot/agent/loop.py:1592"
+     ]
+    },
+    {
+     "says": "Some commands, such as /compact, can end without an answer of their own",
+     "at": [
+      "nanobot/agent/loop.py:1596"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "task",
+   "title": "Turn it into a task",
+   "text": "Your goal becomes a message that the model will work on",
+   "kind": "step",
+   "code": [
+    "nanobot/agent/loop.py:AgentLoop._prepare_command_expansion"
+   ],
+   "forks": [
+    {
+     "says": "Fails if the chat was reset or deleted since you sent the command",
+     "at": [
+      "nanobot/agent/loop.py:655",
+      "nanobot/agent/loop.py:659"
+     ]
+    },
+    {
+     "says": "/goal doesn't work in a temporary chat. You are told so",
+     "at": [
+      "nanobot/agent/loop.py:661"
+     ]
+    }
+   ]
+  }
+ ],
+ "arrows": [
+  {
+   "from": "now",
+   "to": "stop",
+   "kind": "inferred",
+   "at": "nanobot/agent/loop.py:684",
+   "label": "/stop or /new",
+   "why": "Commands are looked up by name in a table, so the code only says dispatch_fn(). The code of /stop (builtin.py line 46) and /new (line 131) makes this call."
+  },
+  {
+   "from": "now",
+   "to": "task",
+   "kind": "call",
+   "at": "nanobot/agent/loop.py:686",
+   "when": "/goal",
+   "when_at": "nanobot/agent/loop.py:685"
+  },
+  {
+   "from": "turn",
+   "to": "task",
+   "kind": "call",
+   "at": "nanobot/agent/loop.py:1591",
+   "when": "/goal",
+   "when_at": "nanobot/agent/loop.py:1590"
+  },
+  {
+   "from": "task",
+   "to": "context.model",
+   "kind": "next",
+   "at": "nanobot/agent/loop.py:1415",
+   "to_at": "nanobot/agent/loop.py:1424"
+  },
+  {
+   "from": "stop",
+   "to": "end",
+   "kind": "end",
+   "at": "nanobot/agent/loop.py:1087",
+   "ends": "nothing runs any more"
+  },
+  {
+   "from": "now",
+   "to": "end",
+   "kind": "end",
+   "at": "nanobot/agent/loop.py:697",
+   "ends": "the answer is sent to you",
+   "when": "it has an answer",
+   "when_at": "nanobot/agent/loop.py:689"
+  },
+  {
+   "from": "turn",
+   "to": "end",
+   "kind": "end",
+   "at": "nanobot/agent/loop.py:1618",
+   "ends": "the answer is sent to you",
+   "when": "it has an answer",
+   "when_at": "nanobot/agent/loop.py:1596"
+  }
+ ]
+}

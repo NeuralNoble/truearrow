@@ -13,7 +13,7 @@
  },
  {
   "code": "src/auto-reply/reply/get-reply-directives.ts",
-  "why": "Settles this turn's settings, such as model and thinking level, and reads settings typed in the message. A detail of boards 1 and 2"
+  "why": "Settles this turn's settings, such as model and thinking level, and reads settings typed in the message. A detail of \"The whole trip\" and \"How a message gets in\""
  },
  {
   "code": "src/auto-reply/reply/model-selection.ts",
@@ -41,19 +41,19 @@
  },
  {
   "code": "src/config/sessions/session-accessor.sqlite-projection.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/auto-reply/reply/get-reply-native-slash-fast-path.ts",
-  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+  "why": "Slash commands, buttons and settings typed in the chat. The pictures show only that they are answered on the spot"
  },
  {
   "code": "src/auto-reply/reply/progress-narrator.ts",
-  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on \"How the reply goes out\""
  },
  {
   "code": "src/agents/embedded-agent-runner/run/session-prompt-state.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/agents/embedded-agent-runner/cli-backend-dispatch.ts",
@@ -61,11 +61,11 @@
  },
  {
   "code": "src/agents/embedded-agent-runner/run/pre-persisted-user-turn.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/config/sessions/session-accessor.sqlite-entry-admission.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/agents/embedded-agent-runner/run/attempt-result.ts",
@@ -89,7 +89,7 @@
  },
  {
   "code": "src/channels/status-reactions.ts",
-  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on \"How the reply goes out\""
  },
  {
   "code": "src/sessions/session-controller.lifecycle.ts",
@@ -113,7 +113,7 @@
  },
  {
   "code": "src/cron/persisted-shape.ts",
-  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. \"Work that starts without a message\" shows the steps"
  },
  {
   "code": "src/agents/run-session-target.ts",
@@ -137,11 +137,11 @@
  },
  {
   "code": "src/agents/session-model-auto-revert.ts",
-  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+  "why": "Telling one kind of failure from another and wording it. \"Trying a model, and when it fails\" shows what is done about each kind"
  },
  {
   "code": "src/agents/mcp-task-background.ts",
-  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on board 4"
+  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on \"How the context is built\""
  },
  {
   "code": "src/auto-reply/reply/dispatch-from-config.block-reply.ts",
@@ -153,15 +153,15 @@
  },
  {
   "code": "src/skills/runtime/session-snapshot.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/agents/embedded-agent-runner/session-prompt-state.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/cron/normalize.ts",
-  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. \"Work that starts without a message\" shows the steps"
  },
  {
   "code": "src/agents/embedded-agent-runner/run/attempt-decision-prefilter.ts",
@@ -169,11 +169,11 @@
  },
  {
   "code": "src/config/sessions/session-actor-transcript-anchors.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/auto-reply/reply/session-reset-model.ts",
-  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+  "why": "Slash commands, buttons and settings typed in the chat. The pictures show only that they are answered on the spot"
  },
  {
   "code": "src/auto-reply/reply/reply-turn-admission-lifecycle.ts",
@@ -181,7 +181,7 @@
  },
  {
   "code": "src/config/sessions/session-entry-source-authority.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/auto-reply/reply/agent-runner-completion.ts",
@@ -189,7 +189,7 @@
  },
  {
   "code": "src/skills/runtime/tool-dispatch.ts",
-  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+  "why": "Small pieces of text that go into the context. \"How the context is built\" shows the main ones"
  },
  {
   "code": "src/cron/service/agent-watchdog.ts",
@@ -209,7 +209,7 @@
  },
  {
   "code": "src/agents/embedded-agent-helpers/error-text.ts",
-  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+  "why": "Telling one kind of failure from another and wording it. \"Trying a model, and when it fails\" shows what is done about each kind"
  },
  {
   "code": "extensions/telegram/src/send-special.ts",
@@ -217,19 +217,19 @@
  },
  {
   "code": "src/auto-reply/reply/agent-runner-presentation.ts",
-  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on \"How the reply goes out\""
  },
  {
   "code": "src/gateway/mcp-app-operations.ts",
-  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on board 4"
+  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on \"How the context is built\""
  },
  {
   "code": "src/channels/message/live.ts",
-  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on \"How the reply goes out\""
  },
  {
   "code": "src/agents/failover/classify-core.ts",
-  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+  "why": "Telling one kind of failure from another and wording it. \"Trying a model, and when it fails\" shows what is done about each kind"
  },
  {
   "code": "src/agents/embedded-agent-runner/run/attempt-session-settle.ts",
@@ -237,11 +237,11 @@
  },
  {
   "code": "src/agents/embedded-agent-runner/run/attempt-permission-prompt.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/channels/inbound-event/session-transcript-context.runtime.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "extensions/telegram/src/send-edit.ts",
@@ -253,15 +253,15 @@
  },
  {
   "code": "src/agents/mcp-ui-resource.ts",
-  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on board 4"
+  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on \"How the context is built\""
  },
  {
   "code": "src/channels/progress-draft-tool-runs.ts",
-  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on \"How the reply goes out\""
  },
  {
   "code": "src/cron/isolated-agent/helpers.ts",
-  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. \"Work that starts without a message\" shows the steps"
  },
  {
   "code": "src/agents/subagents/registry/subagent-control-scope.ts",
@@ -273,7 +273,7 @@
  },
  {
   "code": "src/agents/sessions/sdk.ts",
-  "why": "Builds the agent for one attempt. Drawn as the hand-over to the agent loop on boards 4 and 5"
+  "why": "Builds the agent for one attempt. Drawn as the hand-over to the agent loop on \"How the context is built\" and \"The agent loop\""
  },
  {
   "code": "src/auto-reply/reply/get-reply-fast-path.ts",
@@ -293,11 +293,11 @@
  },
  {
   "code": "src/config/sessions/session-transcript-read-cohort.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/cron/service/timer-execution-script.ts",
-  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. \"Work that starts without a message\" shows the steps"
  },
  {
   "code": "src/cron/run-admission.ts",
@@ -305,15 +305,15 @@
  },
  {
   "code": "src/config/sessions/session-accessor.entry-mutation.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/sessions/user-turn-transcript-processing.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/auto-reply/reply/commands-reset.ts",
-  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+  "why": "Slash commands, buttons and settings typed in the chat. The pictures show only that they are answered on the spot"
  },
  {
   "code": "src/auto-reply/reply/agent-runner-execution-outcome.ts",
@@ -329,11 +329,11 @@
  },
  {
   "code": "src/sessions/session-run-error.ts",
-  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+  "why": "Telling one kind of failure from another and wording it. \"Trying a model, and when it fails\" shows what is done about each kind"
  },
  {
   "code": "src/cron/service/store.ts",
-  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. \"Work that starts without a message\" shows the steps"
  },
  {
   "code": "extensions/telegram/src/bot-message-dispatch-context.ts",
@@ -341,7 +341,7 @@
  },
  {
   "code": "src/agents/embedded-agent-runner/run/progress-controller.ts",
-  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on \"How the reply goes out\""
  },
  {
   "code": "src/agents/embedded-agent-runner/run/terminal-timeout.ts",
@@ -357,7 +357,7 @@
  },
  {
   "code": "packages/ai/src/utils/provider-failure.ts",
-  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+  "why": "Telling one kind of failure from another and wording it. \"Trying a model, and when it fails\" shows what is done about each kind"
  },
  {
   "code": "src/agents/embedded-agent-runner/run/tool-media-payloads.ts",
@@ -365,7 +365,7 @@
  },
  {
   "code": "src/cron/store/scheduler-state.worker.ts",
-  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. \"Work that starts without a message\" shows the steps"
  },
  {
   "code": "src/agents/embedded-agent-runner/run/attempt-shell-call.ts",
@@ -381,7 +381,7 @@
  },
  {
   "code": "src/auto-reply/reply/source-reply-delivery-runtime.ts",
-  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+  "why": "Small details of addressing, splitting and marking outgoing messages. \"How the reply goes out\" shows the steps"
  },
  {
   "code": "src/sessions/session-controller.message-injection-backend.ts",
@@ -393,11 +393,11 @@
  },
  {
   "code": "src/gateway/mcp-app-form-resources.ts",
-  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on board 4"
+  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on \"How the context is built\""
  },
  {
   "code": "src/agents/embedded-agent-helpers/provider-runtime-failure.ts",
-  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+  "why": "Telling one kind of failure from another and wording it. \"Trying a model, and when it fails\" shows what is done about each kind"
  },
  {
   "code": "src/agents/embedded-agent-runner/run/deferred-lifecycle-owner.ts",
@@ -421,7 +421,7 @@
  },
  {
   "code": "src/sessions/user-turn-transcript.metadata.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/agents/auth-profiles/source-check.ts",
@@ -433,11 +433,11 @@
  },
  {
   "code": "src/skills/discovery/chat-command-invocation.ts",
-  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+  "why": "Slash commands, buttons and settings typed in the chat. The pictures show only that they are answered on the spot"
  },
  {
   "code": "src/channels/progress-draft-gate.ts",
-  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on \"How the reply goes out\""
  },
  {
   "code": "extensions/telegram/src/bot/inbound-text-entities.ts",
@@ -453,7 +453,7 @@
  },
  {
   "code": "src/gateway/cron-operator-source.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/infra/outbound/delivery-placement-evidence.ts",
@@ -473,19 +473,19 @@
  },
  {
   "code": "src/auto-reply/reply/commands-reset-hooks.ts",
-  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+  "why": "Slash commands, buttons and settings typed in the chat. The pictures show only that they are answered on the spot"
  },
  {
   "code": "src/infra/outbound/delivery-queue-recovery-params.ts",
-  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+  "why": "Telling one kind of failure from another and wording it. \"Trying a model, and when it fails\" shows what is done about each kind"
  },
  {
   "code": "src/agents/agent-tools.caller.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/auto-reply/reply/session-updates.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/auto-reply/reply/agent-runner-utils.ts",
@@ -497,7 +497,7 @@
  },
  {
   "code": "src/auto-reply/reply/waiting-status.ts",
-  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on \"How the reply goes out\""
  },
  {
   "code": "src/cron/isolated-agent/run-usage.ts",
@@ -513,7 +513,7 @@
  },
  {
   "code": "src/gateway/operator-admission.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/cron/service/delivery-attempt-fence.ts",
@@ -525,7 +525,7 @@
  },
  {
   "code": "src/agents/tool-policy-pipeline.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/agents/embedded-agent-runner/run/auth-profile-success.ts",
@@ -541,11 +541,11 @@
  },
  {
   "code": "extensions/telegram/src/progress-draft-preview.ts",
-  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on \"How the reply goes out\""
  },
  {
   "code": "src/agents/tool-policy-declared-context.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/agents/embedded-agent-runner/run/attempt-tool-run-context.ts",
@@ -553,15 +553,15 @@
  },
  {
   "code": "src/auto-reply/reply/queue/delivery-context.ts",
-  "why": "Decides which waiting messages can be answered together. A detail of answering the queued message on board 3"
+  "why": "Decides which waiting messages can be answered together. A detail of answering the queued message on \"When the agent is already busy\""
  },
  {
   "code": "src/auto-reply/reply/followup-delivery-payloads.ts",
-  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+  "why": "Small details of addressing, splitting and marking outgoing messages. \"How the reply goes out\" shows the steps"
  },
  {
   "code": "src/auto-reply/reply/prompt-session-context.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/agents/auth-profiles/usage.ts",
@@ -569,7 +569,7 @@
  },
  {
   "code": "src/agents/failover-error.ts",
-  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+  "why": "Telling one kind of failure from another and wording it. \"Trying a model, and when it fails\" shows what is done about each kind"
  },
  {
   "code": "src/agents/model-fallback-observation.ts",
@@ -593,19 +593,19 @@
  },
  {
   "code": "src/skills/runtime/embedded-run-entries.ts",
-  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+  "why": "Small pieces of text that go into the context. \"How the context is built\" shows the main ones"
  },
  {
   "code": "src/config/sessions/store-entry.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/auto-reply/chunk.ts",
-  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+  "why": "Small details of addressing, splitting and marking outgoing messages. \"How the reply goes out\" shows the steps"
  },
  {
   "code": "src/channels/progress-draft-diffstat.ts",
-  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on \"How the reply goes out\""
  },
  {
   "code": "src/cron/run-continuation-cleanup.ts",
@@ -621,11 +621,11 @@
  },
  {
   "code": "src/agents/embedded-agent-runner/run/permission-change.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/auto-reply/reply/startup-context.ts",
-  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+  "why": "Small pieces of text that go into the context. \"How the context is built\" shows the main ones"
  },
  {
   "code": "src/auto-reply/reply/queue/lifecycle.ts",
@@ -633,15 +633,15 @@
  },
  {
   "code": "src/agents/embedded-agent-runner/compaction-hooks.ts",
-  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on board 6"
+  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on \"When the chat gets too long\""
  },
  {
   "code": "src/agents/conversation-capability-profile.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/sessions/session-controller.message-injection-failure.ts",
-  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+  "why": "Telling one kind of failure from another and wording it. \"Trying a model, and when it fails\" shows what is done about each kind"
  },
  {
   "code": "src/auto-reply/reply/stage-reply-media.ts",
@@ -657,7 +657,7 @@
  },
  {
   "code": "src/cron/run-workspace.ts",
-  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. \"Work that starts without a message\" shows the steps"
  },
  {
   "code": "src/agents/embedded-agent-runner/run/memory-flush-prefix.ts",
@@ -669,7 +669,7 @@
  },
  {
   "code": "src/infra/outbound/delivery-queue-preparation.ts",
-  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+  "why": "Small details of addressing, splitting and marking outgoing messages. \"How the reply goes out\" shows the steps"
  },
  {
   "code": "src/agents/subagents/registry/subagent-control-kill.ts",
@@ -677,7 +677,7 @@
  },
  {
   "code": "src/sessions/confirmed-visible-message.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/auto-reply/reply/agent-runner-run-params.ts",
@@ -685,11 +685,11 @@
  },
  {
   "code": "src/agents/embedded-agent-runner/run/session-bootstrap.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/sessions/send-policy.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/auto-reply/reply/reply-source-admission.ts",
@@ -737,7 +737,7 @@
  },
  {
   "code": "src/config/sessions/session-actor-transcript-replica.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/auto-reply/reply/current-turn-images.ts",
@@ -745,11 +745,11 @@
  },
  {
   "code": "src/agents/embedded-agent-runner/compaction-runtime-context.ts",
-  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on board 6"
+  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on \"When the chat gets too long\""
  },
  {
   "code": "src/cron/isolated-agent/run-delivery-trace.ts",
-  "why": "Works out which chat an automation reports to. A detail of the last step on board 8"
+  "why": "Works out which chat an automation reports to. A detail of the last step on \"Work that starts without a message\""
  },
  {
   "code": "src/agents/anthropic-payload-log.ts",
@@ -769,7 +769,7 @@
  },
  {
   "code": "src/config/sessions/session-work-start.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/agents/auth-profiles/usage-state.ts",
@@ -781,11 +781,11 @@
  },
  {
   "code": "src/auto-reply/reply/source-reply-delivery-mode.ts",
-  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+  "why": "Small details of addressing, splitting and marking outgoing messages. \"How the reply goes out\" shows the steps"
  },
  {
   "code": "src/config/sessions/session-accessor.pending-inputs.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "extensions/telegram/src/send-context.ts",
@@ -797,7 +797,7 @@
  },
  {
   "code": "src/auto-reply/reply/stranded-reply-recovery.ts",
-  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+  "why": "Telling one kind of failure from another and wording it. \"Trying a model, and when it fails\" shows what is done about each kind"
  },
  {
   "code": "src/auto-reply/reply/agent-runner-auto-fallback.ts",
@@ -809,7 +809,7 @@
  },
  {
   "code": "src/cron/service/timer-trigger.ts",
-  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. \"Work that starts without a message\" shows the steps"
  },
  {
   "code": "src/agents/prepared-reply-dispatch-runtime.ts",
@@ -833,7 +833,7 @@
  },
  {
   "code": "src/config/sessions/session-entry-read-ordered.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/agents/embedded-agent-runner/usage-accumulator.ts",
@@ -841,7 +841,7 @@
  },
  {
   "code": "src/agents/embedded-agent-runner/run/attempt-gateway-tools.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "packages/markdown-core/src/markdown-code-regions.ts",
@@ -849,7 +849,7 @@
  },
  {
   "code": "src/agents/agent-tools.execution-policy.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/auto-reply/reply/agent-runner-turn-timing.ts",
@@ -865,11 +865,11 @@
  },
  {
   "code": "src/agents/embedded-agent-runner/run/attempt-prompt-preflight.ts",
-  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+  "why": "Small pieces of text that go into the context. \"How the context is built\" shows the main ones"
  },
  {
   "code": "src/agents/sessions/session-manager-core.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/auto-reply/reply/memory-flush-outcome.ts",
@@ -877,11 +877,11 @@
  },
  {
   "code": "src/cron/isolated-agent/run-workspace.ts",
-  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. \"Work that starts without a message\" shows the steps"
  },
  {
   "code": "src/cron/store/job-config-codec.ts",
-  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. \"Work that starts without a message\" shows the steps"
  },
  {
   "code": "src/auto-reply/fallback-state.ts",
@@ -889,11 +889,11 @@
  },
  {
   "code": "src/auto-reply/reply/reply-payloads-dedupe.ts",
-  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+  "why": "Small details of addressing, splitting and marking outgoing messages. \"How the reply goes out\" shows the steps"
  },
  {
   "code": "src/auto-reply/reply/reply-tool-authority-inbound.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/agents/embedded-agent-runner/session-fork-request.ts",
@@ -901,11 +901,11 @@
  },
  {
   "code": "src/agents/embedded-agent-runner/run/attempt-history.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/auto-reply/reply/effective-reply-route.ts",
-  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+  "why": "Small details of addressing, splitting and marking outgoing messages. \"How the reply goes out\" shows the steps"
  },
  {
   "code": "src/sessions/session-controller.mailbox-task.ts",
@@ -921,7 +921,7 @@
  },
  {
   "code": "src/auto-reply/reply/provider-failure-payload.ts",
-  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+  "why": "Telling one kind of failure from another and wording it. \"Trying a model, and when it fails\" shows what is done about each kind"
  },
  {
   "code": "src/context-engine/runtime-settings.ts",
@@ -929,7 +929,7 @@
  },
  {
   "code": "src/agents/embedded-agent-runner/run/attempt-session-projection-recovery.ts",
-  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+  "why": "Telling one kind of failure from another and wording it. \"Trying a model, and when it fails\" shows what is done about each kind"
  },
  {
   "code": "src/auto-reply/reply/dispatch-native-subagent.ts",
@@ -953,11 +953,11 @@
  },
  {
   "code": "src/skills/library/selection.ts",
-  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+  "why": "Small pieces of text that go into the context. \"How the context is built\" shows the main ones"
  },
  {
   "code": "src/config/sessions/group.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/agents/embedded-agent-runner/run/participation-tool-series.ts",
@@ -973,7 +973,7 @@
  },
  {
   "code": "src/agents/embedded-agent-runner/run/attempt-prompt-submit.ts:handleEmbeddedAttemptPromptError",
-  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+  "why": "Small pieces of text that go into the context. \"How the context is built\" shows the main ones"
  },
  {
   "code": "packages/normalization-core/src/cjk-chars.ts",
@@ -985,7 +985,7 @@
  },
  {
   "code": "src/agents/embedded-agent-runner/run/final-presentation.ts",
-  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on \"How the reply goes out\""
  },
  {
   "code": "src/agents/computer-use-node-capabilities.ts",
@@ -1001,15 +1001,15 @@
  },
  {
   "code": "src/auto-reply/reply/session-parent-fork-prepare.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/channels/session.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/gateway/operator-run-recovery-source.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/infra/outbound/message-sent-hook.ts",
@@ -1021,7 +1021,7 @@
  },
  {
   "code": "src/auto-reply/reply/automation-reply-payloads.ts",
-  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+  "why": "Small details of addressing, splitting and marking outgoing messages. \"How the reply goes out\" shows the steps"
  },
  {
   "code": "src/agents/embedded-agent-runner/run/context-engine-admission.ts",
@@ -1037,7 +1037,7 @@
  },
  {
   "code": "src/channels/progress-draft-events.ts",
-  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on \"How the reply goes out\""
  },
  {
   "code": "src/agents/agent-tools.execution-preparer.ts",
@@ -1045,11 +1045,11 @@
  },
  {
   "code": "packages/agent-core/src/assistant-repetition-guard.ts",
-  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+  "why": "Telling one kind of failure from another and wording it. \"Trying a model, and when it fails\" shows what is done about each kind"
  },
  {
   "code": "src/channels/progress-draft-work-status.ts",
-  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on \"How the reply goes out\""
  },
  {
   "code": "src/agents/session-placement-admission.ts",
@@ -1061,11 +1061,11 @@
  },
  {
   "code": "src/agents/embedded-agent-runner/run/incomplete-turn-classification.ts",
-  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+  "why": "Telling one kind of failure from another and wording it. \"Trying a model, and when it fails\" shows what is done about each kind"
  },
  {
   "code": "src/agents/session-project-guidance.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/agents/agent-project-settings.ts",
@@ -1077,15 +1077,15 @@
  },
  {
   "code": "src/cron/isolated-agent/session-key.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/config/sessions/session-transcript-match.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/cron/store/runtime-maintenance.worker.ts",
-  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. \"Work that starts without a message\" shows the steps"
  },
  {
   "code": "src/auto-reply/reply/session-writer-delivery-authority.ts",
@@ -1097,11 +1097,11 @@
  },
  {
   "code": "src/config/sessions/conversation-identity-inbound.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/auto-reply/reply/session-reset-cleanup.ts",
-  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+  "why": "Slash commands, buttons and settings typed in the chat. The pictures show only that they are answered on the spot"
  },
  {
   "code": "src/agents/agent-tools.before-tool-call.diagnostics.ts",
@@ -1109,11 +1109,11 @@
  },
  {
   "code": "src/agents/agent-bundle-mcp-run-view.ts",
-  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on board 4"
+  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on \"How the context is built\""
  },
  {
   "code": "src/cron/store/paths.ts",
-  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. \"Work that starts without a message\" shows the steps"
  },
  {
   "code": "extensions/telegram/src/send-outbound.ts",
@@ -1121,11 +1121,11 @@
  },
  {
   "code": "src/infra/outbound/message-plan.ts",
-  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+  "why": "Small details of addressing, splitting and marking outgoing messages. \"How the reply goes out\" shows the steps"
  },
  {
   "code": "src/auto-reply/reply/dispatch-from-config.commentary.ts",
-  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on \"How the reply goes out\""
  },
  {
   "code": "packages/ai/src/providers/tool-schema-json-projection.ts",
@@ -1133,7 +1133,7 @@
  },
  {
   "code": "src/sessions/session-controller.tool-authority.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/auto-reply/reply/agent-runner-usage-line.ts",
@@ -1145,11 +1145,11 @@
  },
  {
   "code": "src/agents/replay-provenance.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/cron/service/runtime-publication.ts",
-  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. \"Work that starts without a message\" shows the steps"
  },
  {
   "code": "src/cron/run-diagnostics.ts",
@@ -1157,11 +1157,11 @@
  },
  {
   "code": "src/gateway/operator-run-authority.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/infra/outbound/delivery-queue-transcript.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/agents/internal-run-usage.ts",
@@ -1181,19 +1181,19 @@
  },
  {
   "code": "src/agents/sessions/session-manager-entries.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/cron/service/scheduler-maintenance.ts",
-  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. \"Work that starts without a message\" shows the steps"
  },
  {
   "code": "src/cron/store/run-queue.worker.ts",
-  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. \"Work that starts without a message\" shows the steps"
  },
  {
   "code": "src/channels/plugins/outbound/presentation-delivery.ts",
-  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on \"How the reply goes out\""
  },
  {
   "code": "src/sessions/session-controller.stop-capture.ts",
@@ -1213,15 +1213,15 @@
  },
  {
   "code": "src/agents/embedded-agent-runner/replay-session-state.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/agents/bootstrap-routing.ts",
-  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+  "why": "Small details of addressing, splitting and marking outgoing messages. \"How the reply goes out\" shows the steps"
  },
  {
   "code": "src/agents/conversation-tool-policy-pipeline.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "extensions/telegram/src/bot/body-helpers.ts",
@@ -1245,39 +1245,39 @@
  },
  {
   "code": "src/auto-reply/reply/reply-delivery.ts",
-  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+  "why": "Small details of addressing, splitting and marking outgoing messages. \"How the reply goes out\" shows the steps"
  },
  {
   "code": "packages/ai/src/utils/provider-error.ts",
-  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+  "why": "Telling one kind of failure from another and wording it. \"Trying a model, and when it fails\" shows what is done about each kind"
  },
  {
   "code": "src/channels/channel-config.ts",
-  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+  "why": "Small details of addressing, splitting and marking outgoing messages. \"How the reply goes out\" shows the steps"
  },
  {
   "code": "src/cron/run-auth-recovery.ts",
-  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+  "why": "Telling one kind of failure from another and wording it. \"Trying a model, and when it fails\" shows what is done about each kind"
  },
  {
   "code": "src/config/sessions/session-source-authority.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/auto-reply/reply/session-diff-baseline.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/sessions/session-created.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/cron/store/runtime-rows.kernel.ts",
-  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. \"Work that starts without a message\" shows the steps"
  },
  {
   "code": "src/agents/sessions/agent-session-base.ts:AgentSessionBase.emitExtensionEvent",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/auto-reply/reply/dispatch-from-config.audit.ts",
@@ -1285,7 +1285,7 @@
  },
  {
   "code": "src/auto-reply/reply/channel-link-code.ts",
-  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+  "why": "Slash commands, buttons and settings typed in the chat. The pictures show only that they are answered on the spot"
  },
  {
   "code": "src/auto-reply/reply/reply-threading.ts",
@@ -1313,11 +1313,11 @@
  },
  {
   "code": "src/agents/agent-tools.model-provider-policy.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/auto-reply/reply/session-stable-reply-mode.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/auto-reply/heartbeat.ts",
@@ -1329,7 +1329,7 @@
  },
  {
   "code": "src/channels/message/reply-pipeline.ts",
-  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+  "why": "Small details of addressing, splitting and marking outgoing messages. \"How the reply goes out\" shows the steps"
  },
  {
   "code": "src/agents/embedded-agent-runner/runs.ts",
@@ -1341,7 +1341,7 @@
  },
  {
   "code": "src/auto-reply/reply/runtime-policy-session-key.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/agents/embedded-agent-runner/run-orchestrator.ts:runEmbeddedAgent",
@@ -1365,19 +1365,19 @@
  },
  {
   "code": "src/agents/transcript-policy.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/cron/isolated-agent/run-fallback-policy.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/auto-reply/reply/dispatch-from-config.transcript.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/sessions/session-controller.operation-recovery.ts",
-  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+  "why": "Telling one kind of failure from another and wording it. \"Trying a model, and when it fails\" shows what is done about each kind"
  },
  {
   "code": "src/agents/sessions/extensions/runner.ts",
@@ -1385,23 +1385,23 @@
  },
  {
   "code": "src/agents/gateway-tool-policy.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/agents/prepared-tool-surface.ts",
-  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+  "why": "Small pieces of text that go into the context. \"How the context is built\" shows the main ones"
  },
  {
   "code": "src/config/sessions/reset-preserved-selection.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/auto-reply/reply/commentary-progress-owner.ts",
-  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on \"How the reply goes out\""
  },
  {
   "code": "src/auto-reply/reply/agent-runner-execution-mcp-context.ts",
-  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on board 4"
+  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on \"How the context is built\""
  },
  {
   "code": "src/agents/knowledge-conversation-scribe.ts",
@@ -1409,11 +1409,11 @@
  },
  {
   "code": "src/config/sessions/session-model-context-view.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/agents/tool-execution-error.ts",
-  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+  "why": "Telling one kind of failure from another and wording it. \"Trying a model, and when it fails\" shows what is done about each kind"
  },
  {
   "code": "src/cron/service/run-receipts.ts",
@@ -1425,7 +1425,7 @@
  },
  {
   "code": "src/infra/outbound/source-delivery-plan.ts",
-  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+  "why": "Small details of addressing, splitting and marking outgoing messages. \"How the reply goes out\" shows the steps"
  },
  {
   "code": "src/agents/tools/gateway-caller-context.ts",
@@ -1445,7 +1445,7 @@
  },
  {
   "code": "src/sessions/user-turn-transcript-updates.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/sessions/session-controller.settlement.ts",
@@ -1477,15 +1477,15 @@
  },
  {
   "code": "src/agents/compaction-usage.ts",
-  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on board 6"
+  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on \"When the chat gets too long\""
  },
  {
   "code": "src/auto-reply/reply/commands-handlers.runtime.ts",
-  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+  "why": "Slash commands, buttons and settings typed in the chat. The pictures show only that they are answered on the spot"
  },
  {
   "code": "src/auto-reply/reply/session-delivery.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/auto-reply/reply/history.ts",
@@ -1493,7 +1493,7 @@
  },
  {
   "code": "src/agents/embedded-agent-runner/run/attempt-delivery-state.ts",
-  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+  "why": "Small details of addressing, splitting and marking outgoing messages. \"How the reply goes out\" shows the steps"
  },
  {
   "code": "src/agents/embedded-agent-runner/run/attempt-memory-audience.ts",
@@ -1501,11 +1501,11 @@
  },
  {
   "code": "src/agents/git-coauthor-prompt.ts",
-  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+  "why": "Small pieces of text that go into the context. \"How the context is built\" shows the main ones"
  },
  {
   "code": "src/agents/embedded-agent-runner/run/request-boundary-compaction.ts:createEngineRequestedCompactionBoundary",
-  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on board 6"
+  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on \"When the chat gets too long\""
  },
  {
   "code": "src/agents/code-mode-control-tools.ts",
@@ -1513,23 +1513,23 @@
  },
  {
   "code": "src/cron/service/schedule-maintenance.ts",
-  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. \"Work that starts without a message\" shows the steps"
  },
  {
   "code": "src/cron/service/wake.ts",
-  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. \"Work that starts without a message\" shows the steps"
  },
  {
   "code": "src/cron/isolated-agent/run-embedded.runtime.ts",
-  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. \"Work that starts without a message\" shows the steps"
  },
  {
   "code": "src/auto-reply/reply/session-event-policy.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/infra/outbound/delivery-queue-ack.ts",
-  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+  "why": "Small details of addressing, splitting and marking outgoing messages. \"How the reply goes out\" shows the steps"
  },
  {
   "code": "extensions/telegram/src/final-delivery-config.ts",
@@ -1537,11 +1537,11 @@
  },
  {
   "code": "src/auto-reply/reply/reply-dispatch-before-deliver.ts",
-  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+  "why": "Small details of addressing, splitting and marking outgoing messages. \"How the reply goes out\" shows the steps"
  },
  {
   "code": "src/agents/model-fallback-rate-limit.ts",
-  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+  "why": "Telling one kind of failure from another and wording it. \"Trying a model, and when it fails\" shows what is done about each kind"
  },
  {
   "code": "src/auto-reply/reply/session-event-model-selection.ts",
@@ -1557,7 +1557,7 @@
  },
  {
   "code": "packages/ai/src/utils/retryable-network-errors.ts",
-  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+  "why": "Telling one kind of failure from another and wording it. \"Trying a model, and when it fails\" shows what is done about each kind"
  },
  {
   "code": "extensions/telegram/src/bot/delivery.hooks.ts",
@@ -1565,31 +1565,31 @@
  },
  {
   "code": "src/agents/tool-search-directory.ts",
-  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+  "why": "Small pieces of text that go into the context. \"How the context is built\" shows the main ones"
  },
  {
   "code": "src/agents/session-permission-policy.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/config/sessions/reset-policy.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/auto-reply/reply/memory-flush-session.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/auto-reply/reply/agent-runner-memory-transcript-context.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/agents/session-runtime-compat.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/agents/sessions/agent-session-prompting.ts:AgentSessionPrompting.createSteeringMessage",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/agents/tool-search-repeat-arguments.ts",
@@ -1597,31 +1597,31 @@
  },
  {
   "code": "src/agents/auth-profiles/oauth-refresh-failure.ts",
-  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+  "why": "Telling one kind of failure from another and wording it. \"Trying a model, and when it fails\" shows what is done about each kind"
  },
  {
   "code": "src/agents/assistant-error-transcript.ts",
-  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+  "why": "Telling one kind of failure from another and wording it. \"Trying a model, and when it fails\" shows what is done about each kind"
  },
  {
   "code": "src/agents/docs-path.ts",
-  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+  "why": "Small pieces of text that go into the context. \"How the context is built\" shows the main ones"
  },
  {
   "code": "src/agents/embedded-agent-runner/run/mcp-diagnostic-prompt.ts",
-  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on board 4"
+  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on \"How the context is built\""
  },
  {
   "code": "src/sessions/user-turn-transcript.message.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/cron/service/jobs-validation.ts",
-  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. \"Work that starts without a message\" shows the steps"
  },
  {
   "code": "src/auto-reply/reply/get-reply-run.cron-requester.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/auto-reply/reply/message-received-hooks.ts",
@@ -1637,7 +1637,7 @@
  },
  {
   "code": "src/auto-reply/reply/pending-final-delivery.ts",
-  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+  "why": "Small details of addressing, splitting and marking outgoing messages. \"How the reply goes out\" shows the steps"
  },
  {
   "code": "src/auto-reply/reply/pending-tool-task-drain.ts",
@@ -1645,7 +1645,7 @@
  },
  {
   "code": "src/agents/system-prompt-params.ts",
-  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+  "why": "Small pieces of text that go into the context. \"How the context is built\" shows the main ones"
  },
  {
   "code": "src/agents/agent-tools.async.ts",
@@ -1653,11 +1653,11 @@
  },
  {
   "code": "src/config/sessions/session-entry-patch-operation.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/auto-reply/reply/session-event-handoff.ts:wakeRouteMatchesOrigin",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/agents/tools/ask-user-tool.ts",
@@ -1665,7 +1665,7 @@
  },
  {
   "code": "src/agents/provider-tool-policy.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "extensions/telegram/src/chunk-delivery.ts",
@@ -1685,19 +1685,19 @@
  },
  {
   "code": "src/agents/embedded-agent-runner/run/attempt-orphan-repair.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/agents/sessions/resource-loader.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/cron/conversation-result.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/sessions/session-key-utils.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/sessions/user-turn-transcript-media.ts",
@@ -1705,15 +1705,15 @@
  },
  {
   "code": "src/infra/outbound/markdown-details.ts",
-  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+  "why": "Small details of addressing, splitting and marking outgoing messages. \"How the reply goes out\" shows the steps"
  },
  {
   "code": "src/agents/tool-skill-use-scope.ts",
-  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+  "why": "Small pieces of text that go into the context. \"How the context is built\" shows the main ones"
  },
  {
   "code": "src/auto-reply/reply/session-reset-prompt.ts",
-  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+  "why": "Slash commands, buttons and settings typed in the chat. The pictures show only that they are answered on the spot"
  },
  {
   "code": "src/auto-reply/reply/dispatch-from-config.payloads.ts",
@@ -1721,7 +1721,7 @@
  },
  {
   "code": "src/agents/embedded-agent-runner/run/recovery-message-action-capability.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/channels/message/ingress-drain-supersede.ts",
@@ -1729,7 +1729,7 @@
  },
  {
   "code": "src/agents/embedded-agent-runner/result-fallback-classifier.ts",
-  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+  "why": "Telling one kind of failure from another and wording it. \"Trying a model, and when it fails\" shows what is done about each kind"
  },
  {
   "code": "src/agents/embedded-agent-runner/run/message-transform-stream-wrapper.ts",
@@ -1737,7 +1737,7 @@
  },
  {
   "code": "src/skills/runtime/cron-snapshot.ts",
-  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. \"Work that starts without a message\" shows the steps"
  },
  {
   "code": "src/cron/owner-transfer-account.ts",
@@ -1753,7 +1753,7 @@
  },
  {
   "code": "src/auto-reply/commands-registry.ts",
-  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+  "why": "Slash commands, buttons and settings typed in the chat. The pictures show only that they are answered on the spot"
  },
  {
   "code": "src/channels/message/ingress-failure-report.ts",
@@ -1769,11 +1769,11 @@
  },
  {
   "code": "src/skills/loading/workspace-skill-prompt.ts",
-  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+  "why": "Small pieces of text that go into the context. \"How the context is built\" shows the main ones"
  },
  {
   "code": "src/agents/embedded-agent-runner/run/attempt-transcript-helpers.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/auto-reply/reply/reply-model-levels.ts",
@@ -1781,7 +1781,7 @@
  },
  {
   "code": "src/gateway/session-transcript-files.fs.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/agents/embedded-agent-runner/run/run-attempt-result.ts",
@@ -1789,7 +1789,7 @@
  },
  {
   "code": "src/auto-reply/reply/directive-handling.model-runtime.ts",
-  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+  "why": "Slash commands, buttons and settings typed in the chat. The pictures show only that they are answered on the spot"
  },
  {
   "code": "src/cron/service/runtime-mutation.ts",
@@ -1805,11 +1805,11 @@
  },
  {
   "code": "src/agents/prompt-cache-idle-compaction.ts",
-  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on board 6"
+  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on \"When the chat gets too long\""
  },
  {
   "code": "src/agents/bootstrap-prompt.ts",
-  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+  "why": "Small pieces of text that go into the context. \"How the context is built\" shows the main ones"
  },
  {
   "code": "src/auto-reply/reply/dispatch-from-config.timing.ts",
@@ -1821,11 +1821,11 @@
  },
  {
   "code": "src/agents/failover/provider-access-failure.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/agents/sessions/session-manager.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/agents/embedded-agent-runner/run/abortable.ts",
@@ -1849,11 +1849,11 @@
  },
  {
   "code": "src/infra/outbound/reply-policy.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/agents/mcp-content.ts",
-  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on board 4"
+  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on \"How the context is built\""
  },
  {
   "code": "src/agents/subagents/spawn/subagent-capabilities.ts",
@@ -1861,7 +1861,7 @@
  },
  {
   "code": "src/auto-reply/reply/explicit-steer-routing.ts",
-  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+  "why": "Small details of addressing, splitting and marking outgoing messages. \"How the reply goes out\" shows the steps"
  },
  {
   "code": "src/channels/model-overrides.ts",
@@ -1869,7 +1869,7 @@
  },
  {
   "code": "src/auto-reply/reply/inbound-dedupe.ts",
-  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+  "why": "Small details of addressing, splitting and marking outgoing messages. \"How the reply goes out\" shows the steps"
  },
  {
   "code": "src/agents/embedded-agent-runner/run/prepared-runtime-context.ts",
@@ -1877,11 +1877,11 @@
  },
  {
   "code": "src/cron/isolated-agent/run-config.ts",
-  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. \"Work that starts without a message\" shows the steps"
  },
  {
   "code": "src/config/sessions/session-accessor.sqlite-entry-cache-publication.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "extensions/telegram/src/polling-liveness.ts",
@@ -1889,11 +1889,11 @@
  },
  {
   "code": "src/routing/session-key.ts:resolveLinkedDirectPeerId",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/agents/sessions/agent-session-base.ts:AgentSessionBase.setActiveToolsByName",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/agents/subagents/spawn/subagent-depth-policy.ts",
@@ -1921,15 +1921,15 @@
  },
  {
   "code": "src/sessions/session-state-events.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/auto-reply/reply/fast-approve.ts",
-  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+  "why": "Slash commands, buttons and settings typed in the chat. The pictures show only that they are answered on the spot"
  },
  {
   "code": "src/config/sessions/session-run-lifecycle-projection.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/auto-reply/reply/session-entry-handle.ts",
@@ -1937,11 +1937,11 @@
  },
  {
   "code": "src/agents/embedded-agent-runner/compact-reasons.ts",
-  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on board 6"
+  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on \"When the chat gets too long\""
  },
  {
   "code": "packages/ai/src/internal/retry-after.ts",
-  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+  "why": "Telling one kind of failure from another and wording it. \"Trying a model, and when it fails\" shows what is done about each kind"
  },
  {
   "code": "packages/gateway-protocol/src/schema/logs-chat.ts",
@@ -1949,7 +1949,7 @@
  },
  {
   "code": "src/agents/embedded-agent-runner/thinking.ts",
-  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+  "why": "Slash commands, buttons and settings typed in the chat. The pictures show only that they are answered on the spot"
  },
  {
   "code": "src/agents/model-auth-model.ts",
@@ -1957,7 +1957,7 @@
  },
  {
   "code": "src/agents/embedded-agent-runner/run/preemptive-compaction.ts",
-  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on board 6"
+  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on \"When the chat gets too long\""
  },
  {
   "code": "src/agents/run-cleanup-timeout.ts",
@@ -1969,19 +1969,19 @@
  },
  {
   "code": "src/gateway/server-cron-targets.ts",
-  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. \"Work that starts without a message\" shows the steps"
  },
  {
   "code": "src/cron/scratch-read.ts",
-  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. \"Work that starts without a message\" shows the steps"
  },
  {
   "code": "src/cron/run-event-codec.ts",
-  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. \"Work that starts without a message\" shows the steps"
  },
  {
   "code": "src/cron/service/state.ts",
-  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. \"Work that starts without a message\" shows the steps"
  },
  {
   "code": "src/agents/embedded-agent-runner/run-entry-goal-usage.ts",
@@ -1989,7 +1989,7 @@
  },
  {
   "code": "src/auto-reply/reply/reply-workspace.ts",
-  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+  "why": "Small pieces of text that go into the context. \"How the context is built\" shows the main ones"
  },
  {
   "code": "src/cron/service/run-history-recovery.ts",
@@ -2013,7 +2013,7 @@
  },
  {
   "code": "packages/ai/src/replay-turn-classification.ts",
-  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+  "why": "Telling one kind of failure from another and wording it. \"Trying a model, and when it fails\" shows what is done about each kind"
  },
  {
   "code": "src/agents/delegation-capability.ts",
@@ -2021,11 +2021,11 @@
  },
  {
   "code": "extensions/telegram/src/reasoning-lane-coordinator.ts",
-  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on \"How the reply goes out\""
  },
  {
   "code": "src/agents/embedded-agent-runner/run/attempt-history-prepare.ts:boundSettledFinalizationMessages",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "extensions/telegram/src/polling-session.ts:TelegramPollingSession.#maybeDrainPendingDeliveries",
@@ -2033,7 +2033,7 @@
  },
  {
   "code": "extensions/telegram/src/inline-keyboard.ts",
-  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+  "why": "Slash commands, buttons and settings typed in the chat. The pictures show only that they are answered on the spot"
  },
  {
   "code": "src/auto-reply/reply/groups.ts",
@@ -2045,11 +2045,11 @@
  },
  {
   "code": "src/config/sessions/lifecycle-read.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/config/sessions/conversation-identity.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/sessions/session-controller.diagnostics.ts",
@@ -2057,7 +2057,7 @@
  },
  {
   "code": "src/auto-reply/provider-login-recovery.ts",
-  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+  "why": "Slash commands, buttons and settings typed in the chat. The pictures show only that they are answered on the spot"
  },
  {
   "code": "src/agents/agent-run-terminal-reply.ts",
@@ -2065,7 +2065,7 @@
  },
  {
   "code": "src/agents/provider-auth-recovery-hint.ts",
-  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+  "why": "Telling one kind of failure from another and wording it. \"Trying a model, and when it fails\" shows what is done about each kind"
  },
  {
   "code": "extensions/telegram/src/topic-name-cache.ts",
@@ -2073,11 +2073,11 @@
  },
  {
   "code": "src/agents/mcp-stdio.ts",
-  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on board 4"
+  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on \"How the context is built\""
  },
  {
   "code": "src/agents/mcp-tool-filter.ts",
-  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on board 4"
+  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on \"How the context is built\""
  },
  {
   "code": "packages/agent-core/src/tool-repeat-guard.ts",
@@ -2093,15 +2093,15 @@
  },
  {
   "code": "src/auto-reply/reply/session-init-conflict-retry.ts",
-  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+  "why": "Telling one kind of failure from another and wording it. \"Trying a model, and when it fails\" shows what is done about each kind"
  },
  {
   "code": "packages/agent-core/src/harness/compaction/compaction-preparation.ts",
-  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on board 6"
+  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on \"When the chat gets too long\""
  },
  {
   "code": "packages/agent-core/src/harness/compaction/utils.ts",
-  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on board 6"
+  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on \"When the chat gets too long\""
  },
  {
   "code": "src/sessions/session-controller.admission.ts",
@@ -2109,15 +2109,15 @@
  },
  {
   "code": "src/auto-reply/reply/dispatch-session-archive.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/auto-reply/reply/agent-runner-compaction-accounting.ts",
-  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on board 6"
+  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on \"When the chat gets too long\""
  },
  {
   "code": "extensions/telegram/src/callback-query-answer-state.ts",
-  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+  "why": "Slash commands, buttons and settings typed in the chat. The pictures show only that they are answered on the spot"
  },
  {
   "code": "src/auto-reply/reply/reply-turn-admission-target.ts",
@@ -2133,7 +2133,7 @@
  },
  {
   "code": "packages/ai/src/utils/overflow.ts",
-  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+  "why": "Telling one kind of failure from another and wording it. \"Trying a model, and when it fails\" shows what is done about each kind"
  },
  {
   "code": "src/agents/embedded-agent-runner/run/placement-reply-media.ts",
@@ -2153,11 +2153,11 @@
  },
  {
   "code": "src/agents/embedded-agent-message-tool-source-reply.ts",
-  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+  "why": "Small details of addressing, splitting and marking outgoing messages. \"How the reply goes out\" shows the steps"
  },
  {
   "code": "src/agents/embedded-agent-runner/run/bootstrap-workspace.ts",
-  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+  "why": "Small pieces of text that go into the context. \"How the context is built\" shows the main ones"
  },
  {
   "code": "packages/llm-core/src/validation.ts",
@@ -2165,11 +2165,11 @@
  },
  {
   "code": "src/cron/service/scheduler-config.ts",
-  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. \"Work that starts without a message\" shows the steps"
  },
  {
   "code": "src/cron/service/provider-backoff.ts",
-  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+  "why": "Telling one kind of failure from another and wording it. \"Trying a model, and when it fails\" shows what is done about each kind"
  },
  {
   "code": "src/agents/session-access-program.ts",
@@ -2177,35 +2177,35 @@
  },
  {
   "code": "src/agents/prepared-model-runtime-admission-errors.ts",
-  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+  "why": "Telling one kind of failure from another and wording it. \"Trying a model, and when it fails\" shows what is done about each kind"
  },
  {
   "code": "src/infra/outbound/delivery-queue-reconciliation.ts",
-  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+  "why": "Small details of addressing, splitting and marking outgoing messages. \"How the reply goes out\" shows the steps"
  },
  {
   "code": "src/infra/outbound/delivery-queue-recovery-policy.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/channels/turn/delivery-result.ts",
-  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+  "why": "Small details of addressing, splitting and marking outgoing messages. \"How the reply goes out\" shows the steps"
  },
  {
   "code": "src/channels/progress-draft-snapshot.ts",
-  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on \"How the reply goes out\""
  },
  {
   "code": "src/agents/sessions/agent-session-prompting.ts:AgentSessionPrompting.runAgentPrompt",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/config/sessions/transcript-snapshot.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/auto-reply/reply/directive-parsing.ts",
-  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+  "why": "Slash commands, buttons and settings typed in the chat. The pictures show only that they are answered on the spot"
  },
  {
   "code": "src/agents/subagents/registry/subagent-stop-notice.ts",
@@ -2233,7 +2233,7 @@
  },
  {
   "code": "src/agents/failover/request-error-facets.ts",
-  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+  "why": "Telling one kind of failure from another and wording it. \"Trying a model, and when it fails\" shows what is done about each kind"
  },
  {
   "code": "extensions/telegram/src/message-cache-persistence.ts",
@@ -2249,11 +2249,11 @@
  },
  {
   "code": "extensions/telegram/src/question-finalization.ts",
-  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on \"How the reply goes out\""
  },
  {
   "code": "src/channels/draft-streaming-chunking.ts",
-  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on \"How the reply goes out\""
  },
  {
   "code": "src/auto-reply/reply/reply-operation-run-state.ts",
@@ -2273,15 +2273,15 @@
  },
  {
   "code": "src/agents/embedded-agent-runner/run/attempt-tool-grant.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/skills/runtime/discovery-filesystem.ts",
-  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+  "why": "Small pieces of text that go into the context. \"How the context is built\" shows the main ones"
  },
  {
   "code": "src/auto-reply/reply/agent-runner-session-activity.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/agents/tools/plugins-tool.ts",
@@ -2289,19 +2289,19 @@
  },
  {
   "code": "src/cron/operator-source-snapshot.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/auto-reply/reply/dispatch-from-config.session-metadata.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/config/sessions/session-accessor.sqlite-read-scope.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/agents/ui-presentation-prompt.ts",
-  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on \"How the reply goes out\""
  },
  {
   "code": "src/auto-reply/reply/abort-cutoff.runtime.ts",
@@ -2317,7 +2317,7 @@
  },
  {
   "code": "extensions/telegram/src/status-reaction-variants.ts",
-  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on \"How the reply goes out\""
  },
  {
   "code": "extensions/telegram/src/rich-message.ts",
@@ -2337,7 +2337,7 @@
  },
  {
   "code": "src/agents/embedded-agent-runner/run/compaction-live-model-selection.ts",
-  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on board 6"
+  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on \"When the chat gets too long\""
  },
  {
   "code": "src/agents/workspace-sandbox.ts",
@@ -2353,7 +2353,7 @@
  },
  {
   "code": "src/agents/tool-policy-match.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/agents/embedded-agent-runner/run/attempt-tool-construction-plan.ts",
@@ -2365,7 +2365,7 @@
  },
  {
   "code": "src/cron/scheduled-tool-policy.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/cron/isolated-agent/session-cleanup.ts",
@@ -2377,7 +2377,7 @@
  },
  {
   "code": "src/config/sessions/session-cold-storage-read.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/auto-reply/reply/message-preprocess-hooks.ts",
@@ -2389,7 +2389,7 @@
  },
  {
   "code": "src/auto-reply/reply/origin-routing.ts",
-  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+  "why": "Small details of addressing, splitting and marking outgoing messages. \"How the reply goes out\" shows the steps"
  },
  {
   "code": "src/agents/usage.ts",
@@ -2397,11 +2397,11 @@
  },
  {
   "code": "src/channels/message/capabilities.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/agents/agent-tool-availability.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/agents/subagents/spawn/subagent-session-instructions.ts",
@@ -2413,15 +2413,15 @@
  },
  {
   "code": "src/agents/embedded-agent-runner/run/turn-delivery-context.ts",
-  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+  "why": "Small details of addressing, splitting and marking outgoing messages. \"How the reply goes out\" shows the steps"
  },
  {
   "code": "src/auto-reply/heartbeat-filter.ts",
-  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+  "why": "Slash commands, buttons and settings typed in the chat. The pictures show only that they are answered on the spot"
  },
  {
   "code": "src/agents/agent-bundle-lsp-env.ts",
-  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on board 4"
+  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on \"How the context is built\""
  },
  {
   "code": "src/agents/code-mode-skills.ts",
@@ -2441,19 +2441,19 @@
  },
  {
   "code": "src/cron/service/auto-disable.ts",
-  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. \"Work that starts without a message\" shows the steps"
  },
  {
   "code": "src/config/sessions/session-delivery-generation.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/cron/service/run-queue-requests.ts",
-  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. \"Work that starts without a message\" shows the steps"
  },
  {
   "code": "src/channels/streaming-final-text.ts",
-  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on \"How the reply goes out\""
  },
  {
   "code": "src/agents/owner-display.ts",
@@ -2461,7 +2461,7 @@
  },
  {
   "code": "src/agents/tool-search-catalog-visibility.ts",
-  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+  "why": "Small pieces of text that go into the context. \"How the context is built\" shows the main ones"
  },
  {
   "code": "src/auto-reply/reply/model-runtime-normalization.ts",
@@ -2469,7 +2469,7 @@
  },
  {
   "code": "src/config/sessions/session-key.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/auto-reply/reply/agent-runner-auth-profile.ts",
@@ -2477,15 +2477,15 @@
  },
  {
   "code": "src/agents/cron-creator-authority-context.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/agents/embedded-agent-runner/provider-prompt-state.ts",
-  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+  "why": "Small pieces of text that go into the context. \"How the context is built\" shows the main ones"
  },
  {
   "code": "src/agents/embedded-agent-runner/skill-runtime.ts:preparePluginHarnessSkills",
-  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+  "why": "Small pieces of text that go into the context. \"How the context is built\" shows the main ones"
  },
  {
   "code": "extensions/telegram/src/format.ts",
@@ -2493,7 +2493,7 @@
  },
  {
   "code": "src/agents/agent-bundle-mcp-operator-connect.ts",
-  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on board 4"
+  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on \"How the context is built\""
  },
  {
   "code": "src/cron/isolated-agent/session-carried-model.ts",
@@ -2501,23 +2501,23 @@
  },
  {
   "code": "src/config/sessions/session-entry-provenance.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/cron/run-error-reason.ts",
-  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+  "why": "Telling one kind of failure from another and wording it. \"Trying a model, and when it fails\" shows what is done about each kind"
  },
  {
   "code": "src/infra/outbound/send-deps.ts",
-  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+  "why": "Small details of addressing, splitting and marking outgoing messages. \"How the reply goes out\" shows the steps"
  },
  {
   "code": "src/infra/outbound/sanitize-text.ts",
-  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+  "why": "Small details of addressing, splitting and marking outgoing messages. \"How the reply goes out\" shows the steps"
  },
  {
   "code": "src/channels/message/rendered-batch.ts",
-  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+  "why": "Small details of addressing, splitting and marking outgoing messages. \"How the reply goes out\" shows the steps"
  },
  {
   "code": "src/agents/embedded-agent-runner/lanes.ts",
@@ -2533,7 +2533,7 @@
  },
  {
   "code": "src/agents/failover/context-overflow.ts",
-  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+  "why": "Telling one kind of failure from another and wording it. \"Trying a model, and when it fails\" shows what is done about each kind"
  },
  {
   "code": "src/agents/model-selection-cli.ts",
@@ -2557,15 +2557,15 @@
  },
  {
   "code": "src/agents/tool-policy-scope.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/agents/sender-tool-policy.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/infra/outbound/channel-bootstrap.runtime.ts",
-  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+  "why": "Small details of addressing, splitting and marking outgoing messages. \"How the reply goes out\" shows the steps"
  },
  {
   "code": "src/agents/ultra-orchestration.ts",
@@ -2585,7 +2585,7 @@
  },
  {
   "code": "src/sessions/session-run-stopped.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/auto-reply/reply/message-injection-authority.ts",
@@ -2593,7 +2593,7 @@
  },
  {
   "code": "src/auto-reply/reply/goal-continuation.ts",
-  "why": "Can start another run when the agent has an open goal or plan. Without one it does nothing. Board 3 calls it the agent's own waiting work"
+  "why": "Can start another run when the agent has an open goal or plan. Without one it does nothing. \"When the agent is already busy\" calls it the agent's own waiting work"
  },
  {
   "code": "src/auto-reply/dispatch-dispatcher.ts",
@@ -2605,7 +2605,7 @@
  },
  {
   "code": "src/agents/embedded-agent-runner/run/auth-profile-failure-policy.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/agents/embedded-agent-runner/run/provider-refusal.ts",
@@ -2621,15 +2621,15 @@
  },
  {
   "code": "src/channels/ack-reactions.ts",
-  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on \"How the reply goes out\""
  },
  {
   "code": "src/config/sessions/context-token-provenance.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/gateway/server-methods/chat-user-turn-recorder.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/agents/sandbox-tool-policy.ts",
@@ -2645,15 +2645,15 @@
  },
  {
   "code": "src/agents/sessions/session-compaction-persistence.ts",
-  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on board 6"
+  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on \"When the chat gets too long\""
  },
  {
   "code": "src/agents/credential-safety-prompt.ts",
-  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+  "why": "Small pieces of text that go into the context. \"How the context is built\" shows the main ones"
  },
  {
   "code": "src/auto-reply/command-source.ts",
-  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+  "why": "Slash commands, buttons and settings typed in the chat. The pictures show only that they are answered on the spot"
  },
  {
   "code": "src/auto-reply/thinking.ts",
@@ -2665,11 +2665,11 @@
  },
  {
   "code": "src/auto-reply/reply/skill-command-loaders.ts",
-  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+  "why": "Slash commands, buttons and settings typed in the chat. The pictures show only that they are answered on the spot"
  },
  {
   "code": "src/agents/embedded-agent-runner/run/execution-phase-diagnostics.ts",
-  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on \"How the reply goes out\""
  },
  {
   "code": "src/auto-reply/reply/reply-operation-abort.ts",
@@ -2685,7 +2685,7 @@
  },
  {
   "code": "src/channels/streaming.ts",
-  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on \"How the reply goes out\""
  },
  {
   "code": "extensions/telegram/src/bot-update-tracker.ts",
@@ -2693,11 +2693,11 @@
  },
  {
   "code": "src/cron/service/run-queue-wake.ts",
-  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. \"Work that starts without a message\" shows the steps"
  },
  {
   "code": "src/cron/operator-source-error.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/cron/execution-idle.ts",
@@ -2705,31 +2705,31 @@
  },
  {
   "code": "src/cron/tools-allow.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/gateway/operator-run-recovery.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/infra/outbound/payloads.ts",
-  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+  "why": "Small details of addressing, splitting and marking outgoing messages. \"How the reply goes out\" shows the steps"
  },
  {
   "code": "src/agents/sessions/manual-compaction-preflight.ts",
-  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on board 6"
+  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on \"When the chat gets too long\""
  },
  {
   "code": "src/agents/failover/context-overflow-tables.ts",
-  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+  "why": "Telling one kind of failure from another and wording it. \"Trying a model, and when it fails\" shows what is done about each kind"
  },
  {
   "code": "src/agents/agent-hooks/compaction-instructions.ts",
-  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on board 6"
+  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on \"When the chat gets too long\""
  },
  {
   "code": "src/config/sessions/transcript-write-context.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/cron/execution-context-registry.ts",
@@ -2757,19 +2757,19 @@
  },
  {
   "code": "src/agents/embedded-agent-runner/run/attempt-transcript-policy.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/config/sessions/session-entry-lineage.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/cron/creator-actor.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/cron/store/run-request-id.ts",
-  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. \"Work that starts without a message\" shows the steps"
  },
  {
   "code": "src/cron/schedule-identity.ts",
@@ -2777,15 +2777,15 @@
  },
  {
   "code": "src/infra/outbound/prepared-batch.ts",
-  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+  "why": "Small details of addressing, splitting and marking outgoing messages. \"How the reply goes out\" shows the steps"
  },
  {
   "code": "src/agents/sessions/agent-session-prompting.ts:AgentSessionPrompting.tryExecuteExtensionCommand",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/config/sessions/session-transcript-worker-readers.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/agents/knowledge-scribe-scope.ts",
@@ -2793,7 +2793,7 @@
  },
  {
   "code": "packages/normalization-core/src/error-coercion.ts",
-  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+  "why": "Telling one kind of failure from another and wording it. \"Trying a model, and when it fails\" shows what is done about each kind"
  },
  {
   "code": "src/auto-reply/reply/mcp-channel-actions.ts",
@@ -2801,11 +2801,11 @@
  },
  {
   "code": "src/agents/failover/billing-error-detail.ts",
-  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+  "why": "Telling one kind of failure from another and wording it. \"Trying a model, and when it fails\" shows what is done about each kind"
  },
  {
   "code": "src/agents/thinking-runtime.ts",
-  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+  "why": "Slash commands, buttons and settings typed in the chat. The pictures show only that they are answered on the spot"
  },
  {
   "code": "extensions/telegram/src/account-throttler.ts",
@@ -2833,7 +2833,7 @@
  },
  {
   "code": "src/channels/location.ts",
-  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+  "why": "Small details of addressing, splitting and marking outgoing messages. \"How the reply goes out\" shows the steps"
  },
  {
   "code": "src/auto-reply/group-thread-config.ts",
@@ -2845,19 +2845,19 @@
  },
  {
   "code": "src/agents/embedded-agent-runner/run/attempt-tools-allow-gate.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/agents/workspace.ts",
-  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+  "why": "Small pieces of text that go into the context. \"How the context is built\" shows the main ones"
  },
  {
   "code": "src/channels/inbound-debounce-policy.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/auto-reply/commands-registry-list.ts",
-  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+  "why": "Slash commands, buttons and settings typed in the chat. The pictures show only that they are answered on the spot"
  },
  {
   "code": "src/agents/cli-session-store.ts",
@@ -2865,7 +2865,7 @@
  },
  {
   "code": "src/channels/progress-draft-status-text.ts",
-  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on \"How the reply goes out\""
  },
  {
   "code": "src/channels/message-access/admission-evidence.ts",
@@ -2877,7 +2877,7 @@
  },
  {
   "code": "src/auto-reply/reply/block-reply-delivery.ts",
-  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+  "why": "Small details of addressing, splitting and marking outgoing messages. \"How the reply goes out\" shows the steps"
  },
  {
   "code": "src/auto-reply/reply/stalled-turn-recovery.ts",
@@ -2905,23 +2905,23 @@
  },
  {
   "code": "src/agents/workspace-run.ts",
-  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+  "why": "Small pieces of text that go into the context. \"How the context is built\" shows the main ones"
  },
  {
   "code": "src/agents/embedded-agent-helpers/assistant-message-failures.ts",
-  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+  "why": "Telling one kind of failure from another and wording it. \"Trying a model, and when it fails\" shows what is done about each kind"
  },
  {
   "code": "src/agents/runtime-capabilities.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/config/sessions/session-entry-read-request.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "extensions/telegram/src/button-types.ts",
-  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+  "why": "Slash commands, buttons and settings typed in the chat. The pictures show only that they are answered on the spot"
  },
  {
   "code": "src/plugin-sdk/access-groups.ts",
@@ -2929,7 +2929,7 @@
  },
  {
   "code": "src/agents/internal-events.ts",
-  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+  "why": "Small pieces of text that go into the context. \"How the context is built\" shows the main ones"
  },
  {
   "code": "src/agents/tool-usage-ranking.ts",
@@ -2937,15 +2937,15 @@
  },
  {
   "code": "src/agents/mcp-form-resource-upload.ts",
-  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on board 4"
+  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on \"How the context is built\""
  },
  {
   "code": "src/cron/human-owner.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/agents/scheduled-tool-policy.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/cron/run-telemetry.ts",
@@ -2969,7 +2969,7 @@
  },
  {
   "code": "src/sessions/user-turn-transcript.persistence.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/auto-reply/reply/source-turn-id.ts",
@@ -2981,7 +2981,7 @@
  },
  {
   "code": "src/skills/discovery/chat-commands.ts",
-  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+  "why": "Slash commands, buttons and settings typed in the chat. The pictures show only that they are answered on the spot"
  },
  {
   "code": "src/cron/store/run-receipt-trigger-state.ts",
@@ -2989,15 +2989,15 @@
  },
  {
   "code": "src/gateway/server-cron-review.ts",
-  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. \"Work that starts without a message\" shows the steps"
  },
  {
   "code": "src/agents/sessions/agent-session-transcript.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/config/sessions/paths.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/auto-reply/reply/agent-runner-media-context.ts",
@@ -3017,7 +3017,7 @@
  },
  {
   "code": "src/auto-reply/reply/conversation-label-generator.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "extensions/telegram/src/bot-access.ts",
@@ -3033,7 +3033,7 @@
  },
  {
   "code": "src/agents/agent-tools.message-provider-policy.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/agents/admitted-run-context.ts",
@@ -3041,23 +3041,23 @@
  },
  {
   "code": "src/auto-reply/reply/command-turn-completion.ts",
-  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+  "why": "Slash commands, buttons and settings typed in the chat. The pictures show only that they are answered on the spot"
  },
  {
   "code": "src/channels/message/send.ts",
-  "why": "The send call itself. Drawn on board 7 as saving and sending the answer"
+  "why": "The send call itself. Drawn on \"How the reply goes out\" as saving and sending the answer"
  },
  {
   "code": "src/infra/outbound/delivery-queue-projection.ts",
-  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+  "why": "Small details of addressing, splitting and marking outgoing messages. \"How the reply goes out\" shows the steps"
  },
  {
   "code": "src/auto-reply/reply-payload.ts",
-  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+  "why": "Small details of addressing, splitting and marking outgoing messages. \"How the reply goes out\" shows the steps"
  },
  {
   "code": "src/auto-reply/agent-run-start.ts",
-  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on \"How the reply goes out\""
  },
  {
   "code": "src/agents/model-profile-size.ts",
@@ -3069,11 +3069,11 @@
  },
  {
   "code": "src/agents/embedded-agent-runner/run/turn-taint-state.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "packages/agent-core/src/harness/compaction/compaction-details.ts",
-  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on board 6"
+  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on \"When the chat gets too long\""
  },
  {
   "code": "src/sessions/session-controller.session-reader.ts",
@@ -3081,15 +3081,15 @@
  },
  {
   "code": "src/agents/embedded-agent-runner/legacy-compaction-session-key.ts",
-  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on board 6"
+  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on \"When the chat gets too long\""
  },
  {
   "code": "src/channels/inbound-event/classification.ts",
-  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+  "why": "Telling one kind of failure from another and wording it. \"Trying a model, and when it fails\" shows what is done about each kind"
  },
  {
   "code": "src/routing/session-key.ts:resolveThreadSessionKeys",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/agents/embedded-agent-subscribe.ts",
@@ -3105,7 +3105,7 @@
  },
  {
   "code": "src/agents/tool-search-selection.ts",
-  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+  "why": "Small pieces of text that go into the context. \"How the context is built\" shows the main ones"
  },
  {
   "code": "src/agents/local-model-lean.ts",
@@ -3113,19 +3113,19 @@
  },
  {
   "code": "src/agents/agent-bundle-mcp-manager-cleanup.ts",
-  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on board 4"
+  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on \"How the context is built\""
  },
  {
   "code": "src/skills/runtime/skill-read-index.ts",
-  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+  "why": "Small pieces of text that go into the context. \"How the context is built\" shows the main ones"
  },
  {
   "code": "packages/agent-core/src/turn-taint.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/auto-reply/commands-registry-normalize.ts",
-  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+  "why": "Slash commands, buttons and settings typed in the chat. The pictures show only that they are answered on the spot"
  },
  {
   "code": "extensions/telegram/src/telegram-ingress-worker.runtime.ts:postPollError",
@@ -3133,19 +3133,19 @@
  },
  {
   "code": "src/cron/event-source.ts",
-  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. \"Work that starts without a message\" shows the steps"
  },
  {
   "code": "src/cron/scratch-contract.ts",
-  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. \"Work that starts without a message\" shows the steps"
  },
  {
   "code": "src/gateway/server-cron.ts",
-  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. \"Work that starts without a message\" shows the steps"
  },
  {
   "code": "src/agents/embedded-agent-runner/terminal-tool-failure.ts",
-  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+  "why": "Telling one kind of failure from another and wording it. \"Trying a model, and when it fails\" shows what is done about each kind"
  },
  {
   "code": "src/agents/media-generation-activity.ts",
@@ -3173,27 +3173,27 @@
  },
  {
   "code": "extensions/telegram/src/lane-delivery-state.ts",
-  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on \"How the reply goes out\""
  },
  {
   "code": "src/auto-reply/reply/directive-handling.directive-only.ts",
-  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+  "why": "Slash commands, buttons and settings typed in the chat. The pictures show only that they are answered on the spot"
  },
  {
   "code": "src/config/sessions/session-reset-entry.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/config/sessions/store-maintenance.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/sessions/session-participant-input.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/auto-reply/command-turn-detection.ts",
-  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+  "why": "Slash commands, buttons and settings typed in the chat. The pictures show only that they are answered on the spot"
  },
  {
   "code": "src/agents/runtime-plugins.ts",
@@ -3201,7 +3201,7 @@
  },
  {
   "code": "src/cron/session-run.ts:sameDeliveryThread",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/agents/embedded-agent-runner/run/lane-runtime.ts",
@@ -3213,7 +3213,7 @@
  },
  {
   "code": "src/agents/embedded-agent-runner/run/compaction-accounting-bridge.ts",
-  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on board 6"
+  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on \"When the chat gets too long\""
  },
  {
   "code": "src/agents/agent-run-terminal-receipt.ts",
@@ -3221,11 +3221,11 @@
  },
  {
   "code": "src/agents/embedded-agent-runner/run/terminal-retry-state.ts",
-  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+  "why": "Telling one kind of failure from another and wording it. \"Trying a model, and when it fails\" shows what is done about each kind"
  },
  {
   "code": "src/agents/embedded-agent-tool-authored-source-reply.ts",
-  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+  "why": "Small details of addressing, splitting and marking outgoing messages. \"How the reply goes out\" shows the steps"
  },
  {
   "code": "src/agents/model-serving-context.ts",
@@ -3233,7 +3233,7 @@
  },
  {
   "code": "src/agents/tool-policy-shared.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/agents/embedded-agent-runner/run/attempt-trajectory-flush.ts",
@@ -3257,15 +3257,15 @@
  },
  {
   "code": "src/cron/parse.ts",
-  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. \"Work that starts without a message\" shows the steps"
  },
  {
   "code": "src/cron/active-jobs.ts",
-  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. \"Work that starts without a message\" shows the steps"
  },
  {
   "code": "src/agents/sessions/agent-session-prompting.ts:AgentSessionPrompting.createUserMessage",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/gateway/server-methods/chat-send-turn-adoption.ts",
@@ -3301,11 +3301,11 @@
  },
  {
   "code": "src/auto-reply/reply/reply-turn-admission-errors.ts",
-  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+  "why": "Telling one kind of failure from another and wording it. \"Trying a model, and when it fails\" shows what is done about each kind"
  },
  {
   "code": "src/cron/automation-result.ts",
-  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. \"Work that starts without a message\" shows the steps"
  },
  {
   "code": "src/agents/sandbox/provisioning-error.ts",
@@ -3313,7 +3313,7 @@
  },
  {
   "code": "src/agents/embedded-agent-runner/run/terminal-tool-presentation.ts",
-  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on \"How the reply goes out\""
  },
  {
   "code": "extensions/telegram/src/bot/native-quote.ts",
@@ -3333,7 +3333,7 @@
  },
  {
   "code": "src/skills/runtime/env-overrides.ts",
-  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+  "why": "Small pieces of text that go into the context. \"How the context is built\" shows the main ones"
  },
  {
   "code": "packages/agent-core/src/agent-stream-response.ts:emitToolExecutionEnd",
@@ -3353,7 +3353,7 @@
  },
  {
   "code": "src/channels/draft-stream-controls.ts",
-  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on \"How the reply goes out\""
  },
  {
   "code": "extensions/telegram/src/sendchataction-401-backoff.ts",
@@ -3377,11 +3377,11 @@
  },
  {
   "code": "src/auto-reply/reply/session-reset-command.ts",
-  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+  "why": "Slash commands, buttons and settings typed in the chat. The pictures show only that they are answered on the spot"
  },
  {
   "code": "src/config/sessions/reset.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "packages/ai/src/transports/transport-stream-shared.ts",
@@ -3405,7 +3405,7 @@
  },
  {
   "code": "src/gateway/session-end-transcript-reader.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/agents/embedded-agent-runner/run/idle-timeout-breaker.ts",
@@ -3421,7 +3421,7 @@
  },
  {
   "code": "src/channels/allow-from.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "extensions/telegram/src/dm-access.ts:decideTelegramDmAccess",
@@ -3429,11 +3429,11 @@
  },
  {
   "code": "src/agents/sessions/context-token-pressure.ts",
-  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on board 6"
+  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on \"When the chat gets too long\""
  },
  {
   "code": "src/agents/embedded-agent-runner/session-prompt-update.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/agents/tools/computer-tool.ts",
@@ -3461,7 +3461,7 @@
  },
  {
   "code": "src/cron/service/one-shot-schedule.ts",
-  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. \"Work that starts without a message\" shows the steps"
  },
  {
   "code": "src/sessions/session-controller.lifecycle-observation.ts",
@@ -3469,7 +3469,7 @@
  },
  {
   "code": "src/cron/isolated-agent/channel-output-policy.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/cron/isolated-agent/run-admission.ts",
@@ -3481,7 +3481,7 @@
  },
  {
   "code": "src/agents/tool-prompt-guidance.ts",
-  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+  "why": "Small pieces of text that go into the context. \"How the context is built\" shows the main ones"
  },
  {
   "code": "src/agents/subagents/spawn/subagent-session-store-legacy.ts",
@@ -3489,19 +3489,19 @@
  },
  {
   "code": "src/auto-reply/reply/directive-handling.defaults.ts",
-  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+  "why": "Slash commands, buttons and settings typed in the chat. The pictures show only that they are answered on the spot"
  },
  {
   "code": "src/config/sessions/conversation-route-context.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/auto-reply/reply/history-limit.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/cron/delivery-defaults.ts",
-  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+  "why": "Small details of addressing, splitting and marking outgoing messages. \"How the reply goes out\" shows the steps"
  },
  {
   "code": "src/cron/store/run-receipt-delivery.ts",
@@ -3509,15 +3509,15 @@
  },
  {
   "code": "src/config/sessions/tool-usage.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/agents/context-pressure.ts",
-  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on board 6"
+  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on \"When the chat gets too long\""
  },
  {
   "code": "extensions/telegram/src/poll-answer-context.ts",
-  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+  "why": "Slash commands, buttons and settings typed in the chat. The pictures show only that they are answered on the spot"
  },
  {
   "code": "src/auto-reply/dispatch.ts:installReplyPayloadSendingBeforeDeliver",
@@ -3525,19 +3525,19 @@
  },
  {
   "code": "src/auto-reply/reply/reply-payloads-base.ts",
-  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+  "why": "Small details of addressing, splitting and marking outgoing messages. \"How the reply goes out\" shows the steps"
  },
  {
   "code": "src/agents/auth-profiles/setup-access.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/agents/embedded-agent-runner/run/assistant-failure.ts:buildOutcome",
-  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+  "why": "Telling one kind of failure from another and wording it. \"Trying a model, and when it fails\" shows what is done about each kind"
  },
  {
   "code": "src/agents/embedded-agent-runner/run/session-context-limits.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/interactive/payload.ts",
@@ -3565,7 +3565,7 @@
  },
  {
   "code": "src/agents/agent-tools.before-tool-call.policy.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "extensions/telegram/src/bot-handlers.media.ts",
@@ -3573,15 +3573,15 @@
  },
  {
   "code": "src/cron/service/openclaw-id-impact.ts",
-  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. \"Work that starts without a message\" shows the steps"
  },
  {
   "code": "src/cron/delivery-target-validation.ts",
-  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+  "why": "Small details of addressing, splitting and marking outgoing messages. \"How the reply goes out\" shows the steps"
  },
  {
   "code": "src/config/sessions/session-transcript-watermark.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/cron/execution-context-admission.ts",
@@ -3589,11 +3589,11 @@
  },
  {
   "code": "src/cron/isolated-agent/run-finalize.ts:resolveCronRecoveryClassification",
-  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. \"Work that starts without a message\" shows the steps"
  },
  {
   "code": "src/auto-reply/requester-profile.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/gateway/server-methods/send.ts",
@@ -3613,7 +3613,7 @@
  },
  {
   "code": "src/agents/failover/message-patterns.ts",
-  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+  "why": "Telling one kind of failure from another and wording it. \"Trying a model, and when it fails\" shows what is done about each kind"
  },
  {
   "code": "src/agents/participation-access-hold.ts",
@@ -3629,11 +3629,11 @@
  },
  {
   "code": "src/config/sessions/store-writer.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/sessions/session-participant-input-recording.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "extensions/telegram/src/polling-session.ts:TelegramPollingSession.#waitBeforeRetryOnRecoverableSetupError",
@@ -3653,7 +3653,7 @@
  },
  {
   "code": "src/agents/command/compaction-accounting.ts",
-  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on board 6"
+  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on \"When the chat gets too long\""
  },
  {
   "code": "src/agents/auth-profiles/external-cli-discovery.ts",
@@ -3665,7 +3665,7 @@
  },
  {
   "code": "src/agents/embedded-agent-runner/transcript-conflict.ts",
-  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+  "why": "Telling one kind of failure from another and wording it. \"Trying a model, and when it fails\" shows what is done about each kind"
  },
  {
   "code": "src/agents/accepted-session-spawn.ts",
@@ -3693,27 +3693,27 @@
  },
  {
   "code": "src/cron/active-hours.ts",
-  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. \"Work that starts without a message\" shows the steps"
  },
  {
   "code": "src/cron/pacing.ts",
-  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. \"Work that starts without a message\" shows the steps"
  },
  {
   "code": "src/cron/rate-limit-reset.ts",
-  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+  "why": "Telling one kind of failure from another and wording it. \"Trying a model, and when it fails\" shows what is done about each kind"
  },
  {
   "code": "src/config/sessions/model-override-provenance.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/cron/tools-allow-provenance.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/infra/outbound/delivery-queue-recovery-coordinator.ts",
-  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+  "why": "Telling one kind of failure from another and wording it. \"Trying a model, and when it fails\" shows what is done about each kind"
  },
  {
   "code": "src/infra/outbound/delivery-queue-media-paths.ts",
@@ -3721,11 +3721,11 @@
  },
  {
   "code": "src/infra/outbound/channel-resolution.ts",
-  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+  "why": "Small details of addressing, splitting and marking outgoing messages. \"How the reply goes out\" shows the steps"
  },
  {
   "code": "src/auto-reply/reply/compaction-notice.ts",
-  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on board 6"
+  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on \"When the chat gets too long\""
  },
  {
   "code": "src/auto-reply/dispatch.ts:dispatchInboundMessageWithRoutedChannelDispatcher",
@@ -3733,7 +3733,7 @@
  },
  {
   "code": "src/channels/message/outbound-echo.ts",
-  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+  "why": "Small details of addressing, splitting and marking outgoing messages. \"How the reply goes out\" shows the steps"
  },
  {
   "code": "src/channels/turn/delivery-owner.ts",
@@ -3745,15 +3745,15 @@
  },
  {
   "code": "src/agents/sessions/agent-session-base.ts:AgentSessionBase.getCompactionRequestAuth",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/agents/session-transcript-repair.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/agents/agent-bundle-mcp-request-context.ts",
-  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on board 4"
+  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on \"How the context is built\""
  },
  {
   "code": "src/agents/core-tool-facts.ts",
@@ -3769,7 +3769,7 @@
  },
  {
   "code": "src/config/sessions/terminal-status.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "extensions/telegram/src/telegram-ingress-legacy-control.ts",
@@ -3781,23 +3781,23 @@
  },
  {
   "code": "src/auto-reply/reply/followup-presentation.ts",
-  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on \"How the reply goes out\""
  },
  {
   "code": "src/auto-reply/reply/reply-run-typing.ts",
-  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on \"How the reply goes out\""
  },
  {
   "code": "src/agents/provider-reauth-command.ts",
-  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+  "why": "Slash commands, buttons and settings typed in the chat. The pictures show only that they are answered on the spot"
  },
  {
   "code": "src/agents/failover-policy.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/agents/session-suspension.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "extensions/telegram/src/api-root.ts",
@@ -3809,7 +3809,7 @@
  },
  {
   "code": "src/agents/sessions/transcript-turn-error.ts",
-  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+  "why": "Telling one kind of failure from another and wording it. \"Trying a model, and when it fails\" shows what is done about each kind"
  },
  {
   "code": "src/agents/plugin-runtime-refresh.ts",
@@ -3817,7 +3817,7 @@
  },
  {
   "code": "src/agents/sessions/system-prompt-pool.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/auto-reply/reply/agent-runner-steer-adoption.ts:yieldPlanFollowupToQueuedInput",
@@ -3825,11 +3825,11 @@
  },
  {
   "code": "src/channels/progress-draft-lines.ts",
-  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on \"How the reply goes out\""
  },
  {
   "code": "packages/ai/src/utils/compaction-threshold.ts",
-  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on board 6"
+  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on \"When the chat gets too long\""
  },
  {
   "code": "src/agents/embedded-agent-runner/run/attempt-thread-helpers.ts",
@@ -3837,11 +3837,11 @@
  },
  {
   "code": "src/agents/embedded-agent-runner/run/attempt-compaction-thinking.ts",
-  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on board 6"
+  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on \"When the chat gets too long\""
  },
  {
   "code": "src/agents/agent-bundle-mcp-names.ts",
-  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on board 4"
+  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on \"How the context is built\""
  },
  {
   "code": "packages/agent-core/src/tool-execution-context.ts",
@@ -3857,7 +3857,7 @@
  },
  {
   "code": "src/cron/service/execution-errors.ts",
-  "why": "Wording of an automation's own failures. A detail of noting how it went on board 8"
+  "why": "Wording of an automation's own failures. A detail of noting how it went on \"Work that starts without a message\""
  },
  {
   "code": "src/cron/completion-status.ts",
@@ -3865,7 +3865,7 @@
  },
  {
   "code": "src/config/sessions/session-snapshot-merge.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/infra/outbound/delivery-queue-media-staging.ts",
@@ -3873,7 +3873,7 @@
  },
  {
   "code": "src/infra/outbound/deliver-payload-normalize.ts",
-  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+  "why": "Small details of addressing, splitting and marking outgoing messages. \"How the reply goes out\" shows the steps"
  },
  {
   "code": "src/agents/embedded-agent-messaging.ts",
@@ -3885,11 +3885,11 @@
  },
  {
   "code": "src/channels/turn/dispatch-result.ts",
-  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+  "why": "Small details of addressing, splitting and marking outgoing messages. \"How the reply goes out\" shows the steps"
  },
  {
   "code": "src/config/sessions/command-transcript.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/agents/published-tool-schema-hints.ts",
@@ -3897,7 +3897,7 @@
  },
  {
   "code": "src/agents/tool-operation-policy.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/sessions/session-controller.source-turn.ts",
@@ -3913,27 +3913,27 @@
  },
  {
   "code": "src/auto-reply/reply/skill-filter.ts",
-  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+  "why": "Small pieces of text that go into the context. \"How the context is built\" shows the main ones"
  },
  {
   "code": "src/skills/discovery/agent-filter.ts",
-  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+  "why": "Small pieces of text that go into the context. \"How the context is built\" shows the main ones"
  },
  {
   "code": "src/auto-reply/reply/get-reply-inline-actions.ts:getBuiltinSlashCommands",
-  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+  "why": "Slash commands, buttons and settings typed in the chat. The pictures show only that they are answered on the spot"
  },
  {
   "code": "src/config/sessions/metadata.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "packages/session-url-contract/src/session-key-normalization.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "packages/agent-core/src/operator-messages.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/auto-reply/inbound-debounce.ts:resolveInboundDebounceMs",
@@ -3941,19 +3941,19 @@
  },
  {
   "code": "src/sessions/session-run-error-format.ts",
-  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+  "why": "Telling one kind of failure from another and wording it. \"Trying a model, and when it fails\" shows what is done about each kind"
  },
  {
   "code": "src/auto-reply/reply/reply-tool-authority.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/auto-reply/reply/session-event-policy-inheritance.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/auto-reply/thinking.shared.ts",
-  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+  "why": "Slash commands, buttons and settings typed in the chat. The pictures show only that they are answered on the spot"
  },
  {
   "code": "src/auto-reply/reply/reply-message-id.ts",
@@ -3989,7 +3989,7 @@
  },
  {
   "code": "src/agents/embedded-agent-runner/run/attempt-prompt-submit.ts:saveWithdrawnMail",
-  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+  "why": "Small pieces of text that go into the context. \"How the context is built\" shows the main ones"
  },
  {
   "code": "src/agents/embedded-agent-runner/prompt-cache-observability.ts",
@@ -3997,7 +3997,7 @@
  },
  {
   "code": "src/agents/embedded-agent-runner/run/attempt-prompt-submit.ts:resolvePromptSubmissionSkipReason",
-  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+  "why": "Small pieces of text that go into the context. \"How the context is built\" shows the main ones"
  },
  {
   "code": "packages/agent-core/src/harness/messages.ts",
@@ -4029,7 +4029,7 @@
  },
  {
   "code": "src/cron/isolated-agent/run-executor.ts:executeCronRun",
-  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. \"Work that starts without a message\" shows the steps"
  },
  {
   "code": "src/cron/mutation-completion.ts",
@@ -4037,11 +4037,11 @@
  },
  {
   "code": "src/cron/store.ts",
-  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. \"Work that starts without a message\" shows the steps"
  },
  {
   "code": "src/agents/sessions/agent-session-prompting.ts:createCustomMessage",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/agents/tool-call-id.ts",
@@ -4053,15 +4053,15 @@
  },
  {
   "code": "src/auto-reply/reply/channel-prompt-context.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/auto-reply/reply/command-gates.ts",
-  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+  "why": "Slash commands, buttons and settings typed in the chat. The pictures show only that they are answered on the spot"
  },
  {
   "code": "src/config/sessions/session-entry-selection.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/cron/service/admission-deferred.ts",
@@ -4069,7 +4069,7 @@
  },
  {
   "code": "src/agents/sessions/agent-session-base.ts:AgentSessionBase.emitTerminal",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/gateway/plugin-command-scheduled-run.ts",
@@ -4081,11 +4081,11 @@
  },
  {
   "code": "src/agents/runtime-plan/build.ts",
-  "why": "Wiring that lets another agent engine be plugged in. The boards show the built-in one"
+  "why": "Wiring that lets another agent engine be plugged in. The pictures show the built-in one"
  },
  {
   "code": "src/agents/harness/context-engine-logical-turn.ts",
-  "why": "Wiring that lets another agent engine be plugged in. The boards show the built-in one"
+  "why": "Wiring that lets another agent engine be plugged in. The pictures show the built-in one"
  },
  {
   "code": "src/auto-reply/reply/reply-source-binding.ts",
@@ -4093,31 +4093,31 @@
  },
  {
   "code": "src/agents/harness/prompt-tool-policy.ts",
-  "why": "Wiring that lets another agent engine be plugged in. The boards show the built-in one"
+  "why": "Wiring that lets another agent engine be plugged in. The pictures show the built-in one"
  },
  {
   "code": "src/agents/mcp-client-elicitation.ts",
-  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on board 4"
+  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on \"How the context is built\""
  },
  {
   "code": "src/agents/harness/tool-surface-runtime.ts",
-  "why": "Wiring that lets another agent engine be plugged in. The boards show the built-in one"
+  "why": "Wiring that lets another agent engine be plugged in. The pictures show the built-in one"
  },
  {
   "code": "src/agents/harness/context-engine-turn-attempt.ts",
-  "why": "Wiring that lets another agent engine be plugged in. The boards show the built-in one"
+  "why": "Wiring that lets another agent engine be plugged in. The pictures show the built-in one"
  },
  {
   "code": "src/agents/harness/context-engine-lifecycle.ts",
-  "why": "Wiring that lets another agent engine be plugged in. The boards show the built-in one"
+  "why": "Wiring that lets another agent engine be plugged in. The pictures show the built-in one"
  },
  {
   "code": "src/agents/scheduled-message-invocation.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "packages/agent-core/src/harness/session/tool-pairing-facts.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/agents/bash-process-control.ts",
@@ -4125,23 +4125,23 @@
  },
  {
   "code": "src/agents/harness/host-bound-tool.ts",
-  "why": "Wiring that lets another agent engine be plugged in. The boards show the built-in one"
+  "why": "Wiring that lets another agent engine be plugged in. The pictures show the built-in one"
  },
  {
   "code": "src/auto-reply/reply/dispatch-from-config.plugin-binding.ts",
-  "why": "Chats tied to a fixed agent or session in the settings: a variant of picking the session on board 2"
+  "why": "Chats tied to a fixed agent or session in the settings: a variant of picking the session on \"How a message gets in\""
  },
  {
   "code": "src/process/command-queue.ts",
-  "why": "The low-level line that lets a set number of runs work at once. Board 3 shows the waiting that you notice"
+  "why": "The low-level line that lets a set number of runs work at once. \"When the agent is already busy\" shows the waiting that you notice"
  },
  {
   "code": "src/agents/embedded-agent-runner/run/backend.ts",
-  "why": "Wiring that lets another agent engine be plugged in. The boards show the built-in one"
+  "why": "Wiring that lets another agent engine be plugged in. The pictures show the built-in one"
  },
  {
   "code": "src/channels/plugins/configured-binding-registry.ts",
-  "why": "Chats tied to a fixed agent or session in the settings: a variant of picking the session on board 2"
+  "why": "Chats tied to a fixed agent or session in the settings: a variant of picking the session on \"How a message gets in\""
  },
  {
   "code": "src/auto-reply/reply/agent-runner-command-output.ts",
@@ -4149,27 +4149,27 @@
  },
  {
   "code": "src/agents/harness/gateway-question.ts",
-  "why": "Wiring that lets another agent engine be plugged in. The boards show the built-in one"
+  "why": "Wiring that lets another agent engine be plugged in. The pictures show the built-in one"
  },
  {
   "code": "src/hooks/session-auto-reset.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/agents/harness/runtime-plugin.ts",
-  "why": "Wiring that lets another agent engine be plugged in. The boards show the built-in one"
+  "why": "Wiring that lets another agent engine be plugged in. The pictures show the built-in one"
  },
  {
   "code": "src/channels/conversation-binding-route-facts.ts",
-  "why": "Chats tied to a fixed agent or session in the settings: a variant of picking the session on board 2"
+  "why": "Chats tied to a fixed agent or session in the settings: a variant of picking the session on \"How a message gets in\""
  },
  {
   "code": "src/channels/plugins/session-conversation.ts",
-  "why": "Chats tied to a fixed agent or session in the settings: a variant of picking the session on board 2"
+  "why": "Chats tied to a fixed agent or session in the settings: a variant of picking the session on \"How a message gets in\""
  },
  {
   "code": "src/auto-reply/command-owner-facts.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/agents/bash-tools.exec-request-preparation.ts",
@@ -4177,31 +4177,31 @@
  },
  {
   "code": "src/agents/harness/tool-surface-bridge.ts",
-  "why": "Wiring that lets another agent engine be plugged in. The boards show the built-in one"
+  "why": "Wiring that lets another agent engine be plugged in. The pictures show the built-in one"
  },
  {
   "code": "src/agents/embedded-agent-helpers/openai.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "packages/agent-core/src/harness/session/tool-result-pairing.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "packages/agent-core/src/harness/session/session.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/agents/harness/tool-authority.runtime.ts",
-  "why": "Wiring that lets another agent engine be plugged in. The boards show the built-in one"
+  "why": "Wiring that lets another agent engine be plugged in. The pictures show the built-in one"
  },
  {
   "code": "src/agents/embedded-agent-runner/run/attempt-user-transcript-context-registry.ts",
-  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+  "why": "How sessions and chat history are read, written and repaired in storage. The pictures show when that happens"
  },
  {
   "code": "src/agents/harness/registry.ts",
-  "why": "Wiring that lets another agent engine be plugged in. The boards show the built-in one"
+  "why": "Wiring that lets another agent engine be plugged in. The pictures show the built-in one"
  },
  {
   "code": "src/plugin-sdk/channel-replay-guard.ts",
@@ -4209,7 +4209,7 @@
  },
  {
   "code": "src/agents/runtime-plan/tools.ts",
-  "why": "Wiring that lets another agent engine be plugged in. The boards show the built-in one"
+  "why": "Wiring that lets another agent engine be plugged in. The pictures show the built-in one"
  },
  {
   "code": "src/agents/lazy-exec-tool.ts",
@@ -4217,7 +4217,7 @@
  },
  {
   "code": "src/auto-reply/reply/session-conversation-binding.ts",
-  "why": "Chats tied to a fixed agent or session in the settings: a variant of picking the session on board 2"
+  "why": "Chats tied to a fixed agent or session in the settings: a variant of picking the session on \"How a message gets in\""
  },
  {
   "code": "src/plugin-sdk/reply-payload.ts",
@@ -4229,7 +4229,7 @@
  },
  {
   "code": "src/infra/outbound/session-binding-service.ts",
-  "why": "Chats tied to a fixed agent or session in the settings: a variant of picking the session on board 2"
+  "why": "Chats tied to a fixed agent or session in the settings: a variant of picking the session on \"How a message gets in\""
  },
  {
   "code": "src/agents/bash-process-references.ts",
@@ -4237,7 +4237,7 @@
  },
  {
   "code": "src/agents/internal-runtime-context.ts",
-  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+  "why": "Small pieces of text that go into the context. \"How the context is built\" shows the main ones"
  },
  {
   "code": "src/channels/plugins/exec-approval-local.ts",
@@ -4245,15 +4245,15 @@
  },
  {
   "code": "src/routing/binding-scope.ts",
-  "why": "Chats tied to a fixed agent or session in the settings: a variant of picking the session on board 2"
+  "why": "Chats tied to a fixed agent or session in the settings: a variant of picking the session on \"How a message gets in\""
  },
  {
   "code": "src/channels/plugins/binding-targets.ts",
-  "why": "Chats tied to a fixed agent or session in the settings: a variant of picking the session on board 2"
+  "why": "Chats tied to a fixed agent or session in the settings: a variant of picking the session on \"How a message gets in\""
  },
  {
   "code": "src/agents/harness/tool-authority-preparation.ts",
-  "why": "Wiring that lets another agent engine be plugged in. The boards show the built-in one"
+  "why": "Wiring that lets another agent engine be plugged in. The pictures show the built-in one"
  },
  {
   "code": "src/agents/bash-process-registry.ts",
@@ -4265,15 +4265,15 @@
  },
  {
   "code": "src/sessions/session-conversation-scope.ts",
-  "why": "Chats tied to a fixed agent or session in the settings: a variant of picking the session on board 2"
+  "why": "Chats tied to a fixed agent or session in the settings: a variant of picking the session on \"How a message gets in\""
  },
  {
   "code": "src/agents/harness/host-requester.ts",
-  "why": "Wiring that lets another agent engine be plugged in. The boards show the built-in one"
+  "why": "Wiring that lets another agent engine be plugged in. The pictures show the built-in one"
  },
  {
   "code": "src/agents/harness/before-agent-run.ts",
-  "why": "Wiring that lets another agent engine be plugged in. The boards show the built-in one"
+  "why": "Wiring that lets another agent engine be plugged in. The pictures show the built-in one"
  },
  {
   "code": "packages/ai/src/transports/openai-responses-steering.ts",
@@ -4293,7 +4293,7 @@
  },
  {
   "code": "src/auto-reply/command-owner-authority.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/plugin-sdk/channel-send-result.ts",
@@ -4301,11 +4301,11 @@
  },
  {
   "code": "extensions/telegram/src/approval-callback-data.ts",
-  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+  "why": "Detailed permission rules: who may use which tool or see which reply. The pictures show where the check happens"
  },
  {
   "code": "src/agents/embedded-agent-helpers/turns.ts",
-  "why": "Puts turns in an order the model accepts. A detail of loading the chat history on board 4"
+  "why": "Puts turns in an order the model accepts. A detail of loading the chat history on \"How the context is built\""
  },
  {
   "code": "packages/ai/src/providers/openai-responses-terminal-usage.ts",
@@ -4321,7 +4321,7 @@
  },
  {
   "code": "src/agents/harness/host-capability-workspace.ts",
-  "why": "Wiring that lets another agent engine be plugged in. The boards show the built-in one"
+  "why": "Wiring that lets another agent engine be plugged in. The pictures show the built-in one"
  },
  {
   "code": "src/agents/bash-process-durable-notify.ts",
@@ -4345,7 +4345,7 @@
  },
  {
   "code": "src/cron/inference-binding.ts",
-  "why": "Chats tied to a fixed agent or session in the settings: a variant of picking the session on board 2"
+  "why": "Chats tied to a fixed agent or session in the settings: a variant of picking the session on \"How a message gets in\""
  },
  {
   "code": "src/agents/stable-skill-authoring.ts:createStableSkillAuthoring",
@@ -4358,5 +4358,105 @@
  {
   "code": "src/agents/embedded-agent-subscribe.run-state.ts:EmbeddedAgentSubscribeState.setTerminalLifecycleMeta",
   "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/auto-reply/reply/get-reply-run-admission.ts:217",
+  "why": "Only true in the project's own fast tests, never in a real chat"
+ },
+ {
+  "code": "src/auto-reply/reply/get-reply-inline-actions.ts:229",
+  "why": "Not used by Telegram: only the WhatsApp plugin asks for this check"
+ },
+ {
+  "code": "src/agents/model-fallback-attempt.ts:265",
+  "why": "Only decides whether extra options go along with the same call"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/failover-retry-controller.ts:608",
+  "why": "Only writes a line to the log; the wait that follows is the same"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/failover-retry-controller.ts:610",
+  "why": "Only writes a line to the log; the wait that follows is the same"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/failover-retry-controller.ts:627",
+  "why": "Only prepares the text shown if a wait for a rate limit is stopped"
+ },
+ {
+  "code": "src/agents/model-fallback-runner.ts:180",
+  "why": "Only decides whether the failed try is also logged and announced; it is recorded either way"
+ },
+ {
+  "code": "src/agents/model-fallback-runner.ts:216",
+  "why": "A safety check on the list index inside the loop, not a choice about models"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/request-boundary-compaction.ts:556",
+  "why": "Only works out how much room to keep for the summary text"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/request-boundary-compaction.ts:558",
+  "why": "Only works out how much room to keep for the summary text"
+ },
+ {
+  "code": "packages/agent-core/src/agent-loop.ts:324",
+  "why": "Only joins the results of the tool batches into one, if there were any"
+ },
+ {
+  "code": "src/channels/message/ingress-queue.ts:420",
+  "why": "Only refuses code that asks for the owner check without giving one, a programmer's mistake"
+ },
+ {
+  "code": "src/channels/message/ingress-queue.ts:445",
+  "why": "Only refuses code that asks for the owner check without giving one, a programmer's mistake"
+ },
+ {
+  "code": "src/channels/message/ingress-drain.ts:693",
+  "why": "Only refuses code that waits for a shutdown it never started, a programmer's mistake"
+ },
+ {
+  "code": "src/auto-reply/reply/get-reply-run-admission.ts:415",
+  "why": "Only true in the fast mode that is used for automated tests"
+ },
+ {
+  "code": "packages/agent-core/src/agent-loop.ts:689",
+  "why": "Guards against an empty place in the list of tool calls, which can't come up here"
+ },
+ {
+  "code": "src/channels/message/ingress-queue.ts:265",
+  "why": "Only runs when the next message is picked straight from the list. This flow claims a message by its id instead"
+ },
+ {
+  "code": "src/channels/message/ingress-queue.ts:279",
+  "why": "Only runs when the next message is picked straight from the list. This flow claims a message by its id instead"
+ },
+ {
+  "code": "src/channels/message/ingress-queue.ts:298",
+  "why": "Only runs when the next message is picked straight from the list. This flow claims a message by its id instead"
+ },
+ {
+  "code": "src/channels/message/ingress-queue.ts:328",
+  "why": "Only runs when the next message is picked straight from the list. This flow claims a message by its id instead"
+ },
+ {
+  "code": "src/channels/message/ingress-queue.ts:332",
+  "why": "Only runs when the next message is picked straight from the list. This flow claims a message by its id instead"
+ },
+ {
+  "code": "src/channels/message/ingress-queue.ts:156",
+  "why": "Only runs when the next message is picked straight from the list. This flow claims a message by its id instead"
+ },
+ {
+  "code": "src/channels/message/ingress-queue.ts:147",
+  "why": "Only runs when the next message is picked straight from the list, or in tests with their own clock. This flow claims a message by its id instead"
+ },
+ {
+  "code": "src/channels/message/ingress-queue.ts:159",
+  "why": "Only runs when the next message is picked straight from the list, or in tests with their own clock. This flow claims a message by its id instead"
+ },
+ {
+  "code": "src/auto-reply/reply/reply-dispatcher.ts:624",
+  "why": "Only the Signal plugin turns this on, and this flow follows Telegram"
  }
 ]

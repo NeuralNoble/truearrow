@@ -1,0 +1,309 @@
+{
+ "id": "trouble",
+ "title": "When the model fails",
+ "says": "It waits and tries again, can switch to a spare model, and tells you if nothing works.",
+ "blocks": [
+  {
+   "id": "got",
+   "title": "Did an answer come back?",
+   "text": "The request goes to the model company's service, which can be busy, slow or out of reach",
+   "kind": "decision",
+   "code": [
+    "nanobot/providers/base.py:LLMProvider._run_with_retry"
+   ],
+   "lines": [
+    1473,
+    1482
+   ],
+   "covers": [
+    "nanobot/providers/base.py:LLMProvider.chat_stream_with_retry",
+    "nanobot/providers/base.py:LLMProvider._run_chat_with_retry",
+    "nanobot/providers/base.py:LLMProvider._retry_notifications"
+   ],
+   "forks": [
+    {
+     "says": "Sending a picture to a model that can't read pictures counts as a failure",
+     "at": [
+      "nanobot/providers/base.py:1216"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "worth",
+   "title": "Is it worth trying again?",
+   "text": "Yes if the service was busy or timed out. No if the key is wrong or the account has no credit",
+   "kind": "decision",
+   "code": [
+    "nanobot/providers/base.py:LLMProvider._run_with_retry"
+   ],
+   "lines": [
+    1484,
+    1520
+   ],
+   "covers": [
+    "nanobot/providers/base.py:LLMProvider.is_transient_response",
+    "nanobot/providers/base.py:LLMProvider.is_arrearage_response"
+   ],
+   "forks": [
+    {
+     "says": "If part of the answer was already shown, it only tries again after a timeout",
+     "at": [
+      "nanobot/providers/base.py:1484",
+      "nanobot/providers/base.py:1486"
+     ]
+    },
+    {
+     "says": "A setting makes it keep trying until the same error has come back 10 times in a row",
+     "at": [
+      "nanobot/providers/base.py:1550"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wait",
+   "title": "Wait a moment",
+   "text": "Up to 1, 2, then 4 seconds, or as long as the service asks for",
+   "kind": "timer",
+   "code": [
+    "nanobot/providers/base.py:LLMProvider._sleep_with_heartbeat"
+   ],
+   "covers": [
+    "nanobot/providers/base.py:LLMProvider._extract_retry_after_from_response"
+   ]
+  },
+  {
+   "id": "spare",
+   "title": "Is there a spare model?",
+   "text": "You can list other models in the settings. They are asked one by one, in that order",
+   "kind": "decision",
+   "code": [
+    "nanobot/providers/fallback_provider.py:FallbackProvider._try_candidates"
+   ],
+   "lines": [
+    418,
+    597
+   ],
+   "covers": [
+    "nanobot/providers/fallback_provider.py:FallbackProvider._should_fallback",
+    "nanobot/providers/fallback_provider.py:FallbackProvider._call_provider",
+    "nanobot/providers/fallback_provider.py:FallbackProvider._run_chat_with_retry"
+   ],
+   "forks": [
+    {
+     "says": "After 3 failures in a row, it skips the usual model for a minute",
+     "at": [
+      "nanobot/providers/fallback_provider.py:400",
+      "nanobot/providers/fallback_provider.py:446"
+     ]
+    },
+    {
+     "says": "If part of the answer was already shown, it only switches after a timeout",
+     "at": [
+      "nanobot/providers/fallback_provider.py:418",
+      "nanobot/providers/fallback_provider.py:461",
+      "nanobot/providers/fallback_provider.py:420",
+      "nanobot/providers/fallback_provider.py:466"
+     ]
+    },
+    {
+     "says": "A request the service calls invalid is not sent to a spare model",
+     "at": [
+      "nanobot/providers/fallback_provider.py:437"
+     ]
+    },
+    {
+     "says": "Passes over a spare model that can't read the picture you sent, or can't be set up",
+     "at": [
+      "nanobot/providers/fallback_provider.py:458",
+      "nanobot/providers/fallback_provider.py:497",
+      "nanobot/providers/fallback_provider.py:504",
+      "nanobot/providers/fallback_provider.py:537"
+     ]
+    },
+    {
+     "says": "If the usual model answers, no spare model is asked",
+     "at": [
+      "nanobot/providers/fallback_provider.py:411"
+     ]
+    },
+    {
+     "says": "Writing a summary gets only a few extra tries, so not every spare may get a turn",
+     "at": [
+      "nanobot/providers/fallback_provider.py:493"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "again",
+   "title": "Ask it again",
+   "text": "After an empty answer it tries again. After a cut-off one the model carries on, up to 3 times",
+   "kind": "step",
+   "code": [
+    "nanobot/agent/runner.py:AgentRunner._recover_empty_response",
+    "nanobot/agent/runner.py:_LengthRecoveryState.record_truncation"
+   ],
+   "covers": [
+    "nanobot/agent/runner.py:AgentRunner._request_finalization_retry"
+   ],
+   "forks": [
+    {
+     "says": "After a second empty answer, it asks once more for an answer, without tools",
+     "at": [
+      "nanobot/agent/runner.py:1483"
+     ]
+    },
+    {
+     "says": "Pieces of a cut-off answer are joined into one",
+     "at": [
+      "nanobot/agent/runner.py:276"
+     ]
+    },
+    {
+     "says": "If the model used up its limit on thinking, it is asked to think less",
+     "at": [
+      "nanobot/agent/runner.py:271",
+      "nanobot/agent/runner.py:282"
+     ]
+    },
+    {
+     "says": "A tool call that was cut off isn't run. The model is asked to use smaller steps",
+     "at": [
+      "nanobot/agent/runner.py:264"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "new",
+   "title": "Did you send something new?",
+   "text": "A new message from you gives the loop a fresh start, even after a failure",
+   "kind": "decision",
+   "code": [
+    "nanobot/agent/runner.py:AgentRunner._try_recover_after_failure"
+   ],
+   "lines": [
+    1625,
+    1630
+   ]
+  }
+ ],
+ "arrows": [
+  {
+   "from": "loop.ask",
+   "to": "got",
+   "kind": "call",
+   "at": "nanobot/agent/runner.py:1224"
+  },
+  {
+   "from": "got",
+   "to": "end",
+   "kind": "end",
+   "at": "nanobot/providers/base.py:1482",
+   "ends": "back to the agent loop",
+   "when": "yes",
+   "when_at": "nanobot/providers/base.py:1479"
+  },
+  {
+   "from": "got",
+   "to": "worth",
+   "kind": "next",
+   "at": "nanobot/providers/base.py:1479",
+   "to_at": "nanobot/providers/base.py:1515",
+   "label": "no"
+  },
+  {
+   "from": "worth",
+   "to": "wait",
+   "kind": "next",
+   "at": "nanobot/providers/base.py:1515",
+   "to_at": "nanobot/providers/base.py:1539",
+   "label": "yes"
+  },
+  {
+   "from": "wait",
+   "to": "got",
+   "kind": "next",
+   "at": "nanobot/providers/base.py:1539",
+   "to_at": "nanobot/providers/base.py:1478",
+   "label": "try again"
+  },
+  {
+   "from": "worth",
+   "to": "spare",
+   "kind": "inferred",
+   "at": "nanobot/providers/base.py:1517",
+   "why": "When it stops trying, the reply marked as failed goes back to the code that manages spare models. That code made the request through a function handed to it (fallback_provider.py line 616), so the graph sees no direct link.",
+   "when": "no, or 4 tries failed",
+   "when_at": [
+    "nanobot/providers/base.py:1515",
+    "nanobot/providers/base.py:1519"
+   ]
+  },
+  {
+   "from": "spare",
+   "to": "got",
+   "kind": "inferred",
+   "at": "nanobot/providers/fallback_provider.py:561",
+   "when": "yes, ask that one",
+   "when_at": "nanobot/providers/fallback_provider.py:457",
+   "why": "Each spare model is asked through a function handed over when the request starts (fallback_provider.py line 253). It goes through the same steps, with its own waits and tries."
+  },
+  {
+   "from": "spare",
+   "to": "new",
+   "kind": "inferred",
+   "at": "nanobot/providers/fallback_provider.py:586",
+   "when": "no, or all failed",
+   "when_at": "nanobot/agent/runner.py:778",
+   "why": "The failure travels back as a normal reply marked 'error'. The agent loop finds that mark (runner.py line 778) and then checks for new messages."
+  },
+  {
+   "from": "again",
+   "to": "new",
+   "kind": "next",
+   "at": "nanobot/agent/runner.py:686",
+   "to_at": "nanobot/agent/runner.py:794",
+   "when": "still empty",
+   "when_at": "nanobot/agent/runner.py:793"
+  },
+  {
+   "from": "loop.wants",
+   "to": "again",
+   "kind": "next",
+   "at": "nanobot/agent/runner.py:667",
+   "to_at": "nanobot/agent/runner.py:686",
+   "when": "empty or cut off",
+   "when_at": [
+    "nanobot/agent/runner.py:681",
+    "nanobot/agent/runner.py:696"
+   ]
+  },
+  {
+   "from": "again",
+   "to": "end",
+   "kind": "end",
+   "at": "nanobot/agent/runner.py:1494",
+   "ends": "a new round starts"
+  },
+  {
+   "from": "new",
+   "to": "end",
+   "kind": "end",
+   "at": "nanobot/agent/runner.py:1628",
+   "ends": "a new round starts",
+   "when": "yes",
+   "when_at": "nanobot/agent/runner.py:1625"
+  },
+  {
+   "from": "new",
+   "to": "reply.write",
+   "kind": "inferred",
+   "at": "nanobot/agent/runner.py:1629",
+   "label": "no, an error notice goes out",
+   "why": "The turn ends and carries the kind of failure with it (runner.py line 792). The step that wraps up the reply reads it and writes a notice (loop.py line 1784)."
+  }
+ ]
+}

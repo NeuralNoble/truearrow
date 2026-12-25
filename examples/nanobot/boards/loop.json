@@ -25,6 +25,14 @@
     "nanobot/agent/runner.py:AgentRunner._response_input_ids",
     "nanobot/agent/runner.py:_AgentRunSession.end_length_segment",
     "nanobot/agent/loop.py:AgentLoop._resolve_compatible_injection_route"
+   ],
+   "forks": [
+    {
+     "says": "Some model services shorten a long list themselves, so the summary step is skipped",
+     "at": [
+      "nanobot/agent/context_governance.py:810"
+     ]
+    }
    ]
   },
   {
@@ -43,6 +51,24 @@
     "nanobot/agent/context_governance.py:ContextGovernor._archive_rows",
     "nanobot/agent/context_governance.py:ContextGovernor.ensure_request_fits",
     "nanobot/agent/context_governance.py:ContextGovernor.input_budget"
+   ],
+   "forks": [
+    {
+     "says": "If no summary can be made that fits, the message fails and you get an error notice",
+     "at": [
+      "nanobot/agent/context_governance.py:681",
+      "nanobot/agent/context_governance.py:699",
+      "nanobot/agent/context_governance.py:711",
+      "nanobot/agent/context_governance.py:729"
+     ]
+    },
+    {
+     "says": "If it is still too long, it shortens it again, but only if recent messages were kept whole",
+     "at": [
+      "nanobot/agent/context_governance.py:681",
+      "nanobot/agent/context_governance.py:698"
+     ]
+    }
    ]
   },
   {
@@ -58,10 +84,35 @@
     "nanobot/agent/runner.py:AgentRunner._dispatch_streamed_request",
     "nanobot/providers/base.py:LLMProvider.chat_stream_with_retry",
     "nanobot/agent/runner.py:AgentRunner._drop_malformed_tool_calls",
-    "nanobot/providers/base.py:LLMProvider._run_chat_with_retry",
-    "nanobot/providers/base.py:LLMProvider._retry_notifications",
     "nanobot/agent/runner.py:AgentRunner._malformed_tool_call_retry_messages",
     "nanobot/agent/runner.py:_ModelStreamSession"
+   ],
+   "forks": [
+    {
+     "says": "If every tool call it asked for is garbled, it is asked again, then once without tools",
+     "at": [
+      "nanobot/agent/runner.py:1053",
+      "nanobot/agent/runner.py:1076"
+     ]
+    },
+    {
+     "says": "If you send /stop, the request ends here",
+     "at": [
+      "nanobot/agent/runner.py:1226"
+     ]
+    },
+    {
+     "says": "If the request breaks down in an unexpected way, you get an error notice",
+     "at": [
+      "nanobot/agent/runner.py:1232"
+     ]
+    },
+    {
+     "says": "How each request is going is only reported to the web page and the terminal app",
+     "at": [
+      "nanobot/agent/runner.py:1207"
+     ]
+    }
    ]
   },
   {
@@ -75,13 +126,21 @@
    "lines": [
     667,
     669
+   ],
+   "forks": [
+    {
+     "says": "Tool calls inside a refused, failed or cut-off answer are not run",
+     "at": [
+      "nanobot/agent/runner.py:671"
+     ]
+    }
    ]
   },
   {
    "id": "tools",
    "title": "Run the tools",
    "text": "The results are added to the list, so the model can read them",
-   "kind": "step",
+   "kind": "tool",
    "code": [
     "nanobot/agent/runner.py:AgentRunner._execute_tool_round"
    ],
@@ -92,7 +151,7 @@
   {
    "id": "more",
    "title": "Does it need another go?",
-   "text": "Yes if the answer was empty or cut off, you sent something new, or a goal is unfinished",
+   "text": "Yes if you sent something new in the meantime, or a goal you set is unfinished",
    "kind": "decision",
    "code": [
     "nanobot/agent/runner.py:AgentRunner._resolve_post_response_continuation"
@@ -102,11 +161,22 @@
     1603
    ],
    "covers": [
-    "nanobot/agent/runner.py:AgentRunner._continuation_prompt",
-    "nanobot/agent/runner.py:AgentRunner._recover_empty_response",
-    "nanobot/agent/runner.py:_LengthRecoveryState.record_truncation",
-    "nanobot/agent/runner.py:AgentRunner._request_finalization_retry",
-    "nanobot/agent/runner.py:AgentRunner._try_recover_after_failure"
+    "nanobot/agent/runner.py:AgentRunner._continuation_prompt"
+   ],
+   "forks": [
+    {
+     "says": "Goes on by itself while a goal you set is unfinished",
+     "at": [
+      "nanobot/agent/runner.py:1576",
+      "nanobot/agent/runner.py:1579"
+     ]
+    },
+    {
+     "says": "Looks one last time for new messages from you before it finishes",
+     "at": [
+      "nanobot/agent/runner.py:1587"
+     ]
+    }
    ]
   },
   {
@@ -134,6 +204,33 @@
     "nanobot/agent/runner.py:AgentRunner._try_finalize_after_max_iterations",
     "nanobot/agent/runner.py:AgentRunner._request_no_tools",
     "nanobot/agent/runner.py:AgentRunner._append_final_message"
+   ],
+   "forks": [
+    {
+     "says": "Skips the last question if every tool in the last round had already messaged you itself",
+     "at": [
+      "nanobot/agent/runner.py:1641"
+     ]
+    },
+    {
+     "says": "If that gives no answer either, you get a standard 'out of rounds' message",
+     "at": [
+      "nanobot/agent/runner.py:1669"
+     ]
+    },
+    {
+     "says": "If a goal or new message took it past the limit, a good last answer counts as finished",
+     "at": [
+      "nanobot/agent/runner.py:1657",
+      "nanobot/agent/runner.py:1659"
+     ]
+    },
+    {
+     "says": "If it went past the limit and no last answer comes, you get an error notice",
+     "at": [
+      "nanobot/agent/runner.py:1662"
+     ]
+    }
    ]
   },
   {

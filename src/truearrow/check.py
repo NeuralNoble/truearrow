@@ -9,13 +9,13 @@ from __future__ import annotations
 import re
 
 from .index import WEAK
+from .kinds import KINDS, LEAVES, OUTSIDE, shown
 
-KINDS = {"step", "decision", "store", "external", "group"}
-ARROWS = {"call", "return", "next", "shares", "outside", "inferred"}
+ARROWS = {"call", "return", "next", "shares", "outside", "inferred", "end"}
 HOW = {"call": "called directly", "call-by-receiver": "called on an object whose type was worked out",
        "call-by-unique-name": "called by a name only one function has", "passed-as-value": "handed over as a callback"}
 MAX_HOPS = 6
-LIMITS = {"title": 34, "text": 110, "label": 30, "board": 40, "says": 120}
+LIMITS = {"title": 34, "text": 110, "label": 30, "board": 40, "says": 120, "ends": 40, "forks": 90}
 
 
 class Checker:
@@ -65,8 +65,8 @@ class Checker:
         planned = {b["id"] for b in self.spec.get("plan", [])} | {b["id"] for b in self.spec["boards"]}
         all_blocks = self.blocks()
         ids = [b["id"] for b in board["blocks"]]
-        if len(set(ids)) != len(ids):
-            err.append("two blocks share an id")
+        if len(set(ids)) != len(ids) or "end" in ids:
+            err.append("two blocks share an id, or one is called 'end'")
         for k, lim in (("title", LIMITS["board"]), ("says", LIMITS["says"])):
             if len(board.get(k, "")) > lim or not board.get(k):
                 err.append(f"board {k} must be 1 to {lim} characters")
@@ -79,9 +79,9 @@ class Checker:
                     err.append(f"{w}: {k} is {len(b[k])} characters, limit {LIMITS[k]}")
             if not b.get("title"):
                 err.append(f"{w}: needs a title")
-            if b.get("kind") == "external":
+            if b.get("kind") in OUTSIDE:
                 if b.get("code"):
-                    err.append(f"{w}: an external block stands outside the code, so it has no 'code'")
+                    err.append(f"{w}: a block of kind '{b['kind']}' stands outside the code, so it has no 'code'")
                 continue
             if not b.get("code"):
                 err.append(f"{w}: name the code it stands for in 'code', or make it kind 'external'")
@@ -97,12 +97,37 @@ class Checker:
                     f = self.ix.sym[next(iter(syms))]["file"]
                     if not any(l in self.ix.branches.get(f, ()) for l in range(rng[0], rng[1] + 1)):
                         err.append(f"{w}: no branch starts in {f} lines {rng[0]}-{rng[1]}")
+            elif syms and not bad and b.get("kind", "step") in KINDS and not shown(self.ix, syms, b.get("lines"), b.get("kind", "step")):
+                err.append(f"{w}: nothing in {b['code']} shows a {b['kind']}. Name the code that does, or use kind 'store' or 'step'")
+            for f in b.get("forks", []):
+                if not isinstance(f, dict) or not f.get("at") or not isinstance(f["at"], list):
+                    err.append(f'{w}: each of \'forks\' looks like {{"says": "...", "at": ["file.py:12", ...]}}')
+                    continue
+                for at in f["at"]:
+                    c = self.cite(at)
+                    if not c or c[1] not in self.ix.branches.get(c[0], ()):
+                        err.append(f"{w}: forks: {at} is not the first line of a branch")
+                    elif not any(self.ix.sym[x]["file"] == c[0] and self.ix.sym[x]["a"] <= c[1] <= self.ix.sym[x]["b"]
+                                 for x in syms | self.scope({"code": b.get("covers", [])})[0]):
+                        err.append(f"{w}: forks: {at} is not in the block's code")
+                if not 8 <= len(f.get("says", "")) <= LIMITS["forks"]:
+                    err.append(f"{w}: forks: {f['at'][0]}: 'says' is {len(f.get('says', ''))} characters, not 8 to {LIMITS['forks']}")
             if len(syms) > 60 and b.get("kind") != "group":
                 warn.append(f"{w}: stands for {len(syms)} functions; name fewer or make it kind 'group'")
         proofs, seen = [], set()
         for i, a in enumerate(board.get("arrows", [])):
             w = f"arrow {a.get('from')} -> {a.get('to')}"
             ends = []
+            if (a.get("kind") == "end") != (a.get("to") == "end"):
+                err.append(f"{w}: a path that stops goes \"to\": \"end\" and has kind 'end'")
+                continue
+            if a["to"] == "end":
+                b = all_blocks.get(self.key(board, a["from"]))
+                p, e = self.arrow(a, b[1], None) if b and b[0] is board else (None, "it must start at a block of this board")
+                if not 3 <= len(a.get("ends", "")) <= LIMITS["ends"]:
+                    e = f"say in 'ends' how it stops, in 3 to {LIMITS['ends']} characters"
+                err.append(f"{w}: {e}") if e else proofs.append({"arrow": i, **p})
+                continue
             for side in ("from", "to"):
                 k = self.key(board, str(a.get(side, "")))
                 if k in all_blocks:
@@ -167,39 +192,38 @@ class Checker:
         kind = a.get("kind")
         if kind not in ARROWS:
             return None, f"kind must be one of {sorted(ARROWS)}"
-        ea, eb = A.get("kind") == "external", B.get("kind") == "external"
+        ea, eb = A.get("kind") in OUTSIDE, bool(B) and B.get("kind") in OUTSIDE
         if (ea or eb) != (kind == "outside"):
-            return None, "arrows to or from an external block, and only those, are kind 'outside'"
+            return None, f"arrows to or from a block outside the code ({', '.join(sorted(OUTSIDE))}), and only those, are kind 'outside'"
         proof, e = self._try(a, A, B, ea, eb, kind, False)
-        if e and (A.get("covers") or B.get("covers")):  # only fall back on folded-in helpers, and say so
+        if e and any((x or {}).get("covers") for x in (A, B)):  # only fall back on folded-in helpers, and say so
             p2, e2 = self._try(a, A, B, ea, eb, kind, True)
             if not e2:
                 proof, e = p2, None
                 proof["helper"] = True
         if e:
             return None, e
-        when = None
-        if a.get("when_at"):
-            c = self.cite(a["when_at"])
+        when = []
+        for at in a["when_at"] if isinstance(a.get("when_at"), list) else [a["when_at"]] if a.get("when_at") else []:
+            c = self.cite(at)
             if not c:
                 return None, "when_at must look like path/file.py:123"
-            if not any(l in self.ix.branches.get(c[0], ()) for l in (c[1],)):
-                return None, f"when_at {a['when_at']} is not the first line of a branch: {self.ix.line(*c).strip()[:80]!r}"
-            when = self._ev(*c, "the condition")
-        elif a.get("when"):
+            if c[1] not in self.ix.branches.get(c[0], ()):
+                return None, f"when_at {at} is not the first line of a branch: {self.ix.line(*c).strip()[:80]!r}"
+            when.append(self._ev(*c, "the condition"))
+        if a.get("when") and not when:
             return None, "'when' needs 'when_at' (the line of the if / while / except that decides it)"
         proof["status"] = "inferred" if kind == "inferred" else "proven"
-        if when:
-            proof["evidence"].append(when)
+        proof["evidence"] += when
         return proof, None
 
     def _try(self, a, A, B, ea, eb, kind, covers):
         ends = []
-        for blk, ext in ((A, ea), (B, eb)):
+        for blk, ext in ((A, ea), (B, eb or B is None)):
             syms, own, _ = self.scope(blk) if not ext else (set(), None, None)
             if not ext and not syms:
                 return None, "one end has no valid code yet"
-            if covers and blk.get("covers"):
+            if covers and blk and blk.get("covers"):
                 s2, o2, _ = self.scope({"code": blk["covers"]})
                 syms, own = syms | s2, (lambda f, l, p=own, q=o2: p(f, l) or q(f, l))
             ends += [syms, own]
@@ -307,7 +331,20 @@ class Checker:
         own = fown or town
         if not c or not own(*c):
             return None, "'outside' needs 'at': the line, inside the code end, where data leaves or enters the program"
+        kind = (B if B.get("kind") in OUTSIDE else A)["kind"]
+        near = [i for i in self.ix.byfile.get(c[0], ()) if self.ix.sym[i]["a"] <= c[1] <= self.ix.sym[i]["b"]]
+        if KINDS[kind][3] and not shown(self.ix, near[:1], [max(1, c[1] - 6), c[1] + 6], kind):
+            return None, f"nothing near {a['at']} shows a {kind}: cite the line that does, or use kind 'service' or 'external'"
         return {"evidence": [self._ev(*c, "where it leaves or enters the program")], "through": []}, None
+
+    def _end(self, a, A, B, fs, fown, ts, town):
+        c = self.cite(a.get("at"))
+        if not c or not fown(*c):
+            return None, "'end' needs 'at': the line, inside the block, where the path stops"
+        o = self.ix.sym[self.ix.owner(*c)]
+        if not LEAVES.search(self.ix.line(*c)) and c[1] < o["b"] - 1:
+            return None, f"the path does not stop at {a['at']}: {self.ix.line(*c).strip()[:80]!r}. Cite the return, raise, break or last line"
+        return {"evidence": [self._ev(*c, "the path stops here")], "through": []}, None
 
     def _inferred(self, a, A, B, fs, fown, ts, town):
         c = self.cite(a.get("at"))

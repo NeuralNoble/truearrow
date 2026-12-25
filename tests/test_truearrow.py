@@ -4,6 +4,8 @@ import unittest
 from pathlib import Path
 
 from truearrow.check import Checker
+from truearrow.cli import loose
+from truearrow.forks import Forks
 from truearrow.index import Index
 from truearrow.lint import measure
 
@@ -72,6 +74,127 @@ class Truth(unittest.TestCase):
         self.assertIn("graph can prove", self.errors([self.r_, self.a_], a)[0][0])
 
 
+class Branches(unittest.TestCase):
+    """Every place the path splits has to be shown."""
+    @classmethod
+    def setUpClass(cls):
+        cls.ix = Index.build(Path(__file__).parent / "mini", Path(tempfile.mkdtemp()) / "i.json")
+
+    @staticmethod
+    def one(i, fn, **k):
+        return {"id": i, "title": i, "code": [f"flow.py:{fn}"], **k}
+
+    def spec(self, *arrows, handle={}, skip=(), send="database", **k):
+        b = {"id": "x", "title": "t", "says": "s", "arrows": list(arrows),
+             "blocks": [self.one("handle", "handle", **handle), self.one("ask", "ask"), self.one("send", "send", kind=send)]}
+        return {"boards": [b], "skip": list(skip), "plan": [{"id": "first"}, {"id": "x"}], **k}
+
+    def rows(self, spec):
+        n, rows = Forks(self.ix, spec).report()
+        return n, {int(r["at"].split(":")[1]): r for r in rows}
+
+    def errors(self, spec):
+        return Checker(self.ix, spec).board(spec["boards"][0])[0]
+
+    def test_sorted_by_what_they_change(self):
+        n, rows = self.rows(self.spec())
+        self.assertEqual({k: r["what"] for k, r in rows.items()}, {
+            5: "if so, stops here", 9: "an error is caught", 12: "if so, goes on", 14: "goes round again"})
+        self.assertEqual((n["open"], n["inside"], n["small"]), (4, 1, 1))  # trimming in `ask` picks a helper; line 11 a value
+
+    def test_each_way_to_show_one(self):
+        a = {"from": "handle", "to": "send", "kind": "call", "when": "an answer", "when_at": "flow.py:12"}
+        spec = self.spec(a, handle={"forks": [{"says": "An empty message is ignored", "at": ["flow.py:5"]}]},
+                         skip=[{"code": "flow.py:9", "why": "only a test"}])
+        self.assertEqual(self.errors(spec), [])
+        self.assertEqual([self.rows(spec)[1][k]["state"] for k in (5, 9, 12, 14)], ["told", "left out", "drawn", "open"])
+
+    def test_words_need_a_branch(self):
+        e = self.errors(self.spec(handle={"forks": [{"says": "Something happens here", "at": ["flow.py:13"]}]}))
+        self.assertIn("not the first line of a branch", e[0])
+
+    def test_kind_needs_evidence(self):
+        self.assertEqual(self.errors(self.spec()), [])
+        self.assertIn("shows a queue", self.errors(self.spec(send="queue"))[0])
+
+    def test_path_can_stop(self):
+        stop = {"from": "handle", "to": "end", "kind": "end", "at": "flow.py:6", "ends": "ignored", "when": "empty", "when_at": "flow.py:5"}
+        self.assertEqual(self.errors(self.spec(stop)), [])
+        self.assertTrue(self.errors(self.spec({**stop, "at": "flow.py:8"})))
+
+    def test_main_path_must_arrive(self):
+        a = {"from": "handle", "to": "ask", "kind": "call", "main": True}
+        path = {"from": "x.handle", "to": "x.send"}
+        self.assertIn("does not reach", loose(self.spec(a, path=path))[0])
+        b = {"from": "ask", "to": "send", "kind": "next", "at": "flow.py:8", "to_at": "flow.py:13", "main": True}
+        self.assertEqual(loose(self.spec(a, b, path=path)), [])
+
+
+class Pictures(unittest.TestCase):
+    def scene(self, *blocks, arrows=()):
+        from truearrow.layout import scene
+        b = {"id": "x", "title": "t", "says": "s", "blocks": list(blocks), "arrows": list(arrows)}
+        return scene({"boards": [b], "plan": [{"id": "x"}]}, b, [])
+
+    def test_icons_and_stops_get_room(self):
+        n = self.scene(block("a"), block("d", kind="database"), arrows=[
+            {"from": "a", "to": "end", "kind": "end", "ends": "gives up"}, {"from": "d", "to": "end", "kind": "end", "ends": "gives up"}])["nodes"]
+        self.assertGreater(n["d"]["h"], n["a"]["h"])
+        self.assertEqual([v["kind"] for v in n.values()].count("end"), 1)  # two paths that stop the same way share one
+
+    def test_key_has_only_what_is_there(self):
+        from truearrow.render import key
+        p = {**self.scene(block("a"), block("q", kind="queue")), "edges": []}
+        self.assertIn("queue", key(p, 500)[0])
+        self.assertNotIn("database", key(p, 500)[0])
+
+
+class Canvas(unittest.TestCase):
+    """All pictures on one plane, joined up."""
+    @staticmethod
+    def spec(n=5):
+        b = [{"id": f"p{i}", "title": f"Picture number {i}", "says": "s", "_proofs": [{"arrow": j, "status": "proven"} for j in range(3)],
+              "blocks": [block("a"), block("b"), block("c")],
+              "arrows": [{"from": "a", "to": "b", "kind": "call", "main": True}, {"from": "b", "to": "c", "kind": "call", "main": True},
+                         {"from": "c", "to": f"p{(i + 1) % n}.a", "kind": "call", "main": i < n - 1}]} for i in range(n)]
+        return {"title": "t", "boards": b, "plan": [{"id": "p0"}]}
+
+    def test_joined_and_tidy_both_ways(self):
+        from truearrow.canvas import canvas
+        for across in (False, True):
+            p, frames, joins, m = canvas(self.spec(), across)
+            self.assertEqual((m["hard"], m["arrow_through_block"]), (0, []))
+            self.assertEqual((len(frames), len(joins)), (5, 5))
+            for j in joins:  # each line starts and ends on its own two signposts
+                for end, spot in (("s", j["pts"][0]), ("t", j["pts"][-1])):
+                    n = p["nodes"][j[end]]
+                    self.assertTrue(n["x"] - 1 <= spot[0] <= n["x"] + n["w"] + 1 and n["y"] - 1 <= spot[1] <= n["y"] + n["h"] + 1)
+
+    def test_flow_runs_the_way_asked(self):
+        from truearrow.layout import place, scene
+        s = self.spec()
+        for across, k in ((False, "y"), (True, "x")):
+            n = place([scene(s, s["boards"][0], [])], across)[0][0]["nodes"]
+            self.assertTrue(n["a"][k] < n["b"][k] < n["c"][k])
+
+    def test_page_is_whole(self):
+        from truearrow.canvas import canvas_page
+        text, _ = canvas_page(self.spec(), None, None, (None, []))
+        self.assertNotIn("@@", text)
+
+    def test_light_until_asked(self):
+        from collections import Counter
+        from truearrow.canvas import canvas_page
+        from truearrow.coverage import coverage
+        from truearrow.render import page
+        s = {**self.spec(), "skip": [], "entries": []}
+        ix = Index.build(Path(__file__).parent / "mini", Path(tempfile.mkdtemp()) / "i.json")
+        for text in (canvas_page(s, None, None, (None, []))[0], page(s, [], coverage(ix, s), None, None, (Counter(), []))):
+            self.assertIn('id="look"', text)
+            for x in ("prefers-color-scheme", "data-theme"):
+                self.assertNotIn(x, text)
+
+
 class TypeScript(unittest.TestCase):
     """What a TypeScript repo has that the Python one does not."""
     @classmethod
@@ -133,6 +256,10 @@ class Mess(unittest.TestCase):
     def test_clean_board_is_clean(self):
         m = self.run_lint([self.node("a", 0, 0), self.node("b", 0, 100)], [self.edge("a", "b", (50, 40), (50, 100))])
         self.assertEqual((m["hard"], len(m["crossings"])), (0, 0))
+
+    def test_widest_row_is_named(self):
+        m = self.run_lint([self.node("a", 0, 0, "left"), self.node("b", 200, 0, "right"), self.node("c", 0, 100, "below")])
+        self.assertEqual(m["row"], "left | right")
 
 
 if __name__ == "__main__":
