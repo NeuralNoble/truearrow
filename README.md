@@ -12,6 +12,22 @@ Ask a coding agent for a diagram of a big repo in one go and you tend to get a w
 
 You get a PNG and an SVG for each picture, and one page, `diagram.html`, where a tap on a block or an arrow shows the file and line behind it.
 
+## How it works
+
+truearrow drew this picture of itself. Your repo goes in at the top, the coding agent draws one picture at a time, and three checks can send it back.
+
+<img src="docs/1-trip.png" width="560" alt="How truearrow works: it reads the code into a graph, the coding agent draws one picture, truearrow checks it against the code, places it, checks that it is tidy and that an edit is worth keeping, lists what is still missing, then writes the finished pictures">
+
+Closer up: [reading the code](docs/2-read.png), [checking one arrow](docs/3-check.png), [placing a picture](docs/4-place.png).
+
+### What each step does
+
+1. **Read.** A graph tool finds the calls. truearrow adds branches, loops, callbacks and the lines each function covers.
+2. **Prove.** Each arrow needs a real chain of calls, two lines in the right order in one function, or a queue or file that both sides name. A chain longer than six calls must name the steps between. What the code can't show is marked as inferred, with a reason, and is drawn dotted.
+3. **Place.** Fourteen layouts are tried for each picture and the cleanest is kept. The agent never sets a position.
+4. **Measure.** Overlaps, spilled text, lines through blocks, crossings and width are computed. A picture over the limits is refused.
+5. **Look for gaps.** Functions of 12 lines or more that the flow uses are listed until each one is drawn, folded into a block or left out with a reason.
+
 ## Does it need an API key?
 
 No. truearrow never calls a model. It reads your code on your own machine, and it needs the network only for the install.
@@ -78,16 +94,6 @@ To try it with no agent, let it read its own code:
     truearrow -w work trace cmd_put measure
 
 `skill/SKILL.md` has the format of a picture.
-
-## How the checks work
-
-1. **Read.** A graph tool finds the calls. truearrow adds branches, loops, callbacks and the lines each function covers.
-2. **Prove.** Each arrow needs a real chain of calls, two lines in the right order in one function, or a queue or file that both sides name. A chain longer than six calls must name the steps between. What the code can't show is marked as inferred, with a reason, and is drawn dotted.
-3. **Place.** Fourteen layouts are tried for each picture and the cleanest is kept. The agent never sets a position.
-4. **Measure.** Overlaps, spilled text, lines through blocks, crossings and width are computed. A picture over the limits is refused.
-5. **Look for gaps.** Functions of 12 lines or more that the flow uses are listed until each one is drawn, folded into a block or left out with a reason.
-
-truearrow [drew itself](docs/1-trip.png) too: [reading the code](docs/2-read.png), [checking one arrow](docs/3-check.png), [placing a picture](docs/4-place.png).
 
 ## Which languages
 
