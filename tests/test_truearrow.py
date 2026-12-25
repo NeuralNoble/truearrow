@@ -4,10 +4,12 @@ import unittest
 from pathlib import Path
 
 from truearrow.check import Checker
-from truearrow.cli import loose
+from truearrow.cli import alone, loose, merge
 from truearrow.forks import Forks
-from truearrow.index import Index
+from truearrow.index import Index, hide, repo_name
+from truearrow.kinds import ICONS, KINDS
 from truearrow.lint import measure
+from truearrow.services import found, scan
 
 F = "app.py"
 
@@ -74,6 +76,56 @@ class Truth(unittest.TestCase):
         self.assertIn("graph can prove", self.errors([self.r_, self.a_], a)[0][0])
 
 
+class Tables(unittest.TestCase):
+    """Functions that are looked up in a table and not called by name."""
+    F = "registry.py"
+
+    @classmethod
+    def setUpClass(cls):
+        cls.ix = Index.build(Path(__file__).parent / "mini", Path(tempfile.mkdtemp()) / "i.json")
+
+    def errors(self, *fns, **a):
+        blocks = [{"id": f, "title": f, "code": [f"{self.F}:{f}"]} for f in fns]
+        a = {"from": fns[0], "to": fns[1], **a, "at": f"{self.F}:{a['at']}", "to_at": f"{self.F}:{a['to_at']}"}
+        b = {"id": "x", "title": "t", "says": "s", "blocks": blocks, "arrows": [a]}
+        return Checker(self.ix, {"boards": [b]}).board(b)[0]
+
+    def test_table_filled_by_decorator_or_call(self):
+        self.assertEqual(self.errors("dispatch", "ticked", kind="registry", via="HANDLERS", at=32, to_at=15), [])
+        self.assertEqual(self.errors("run_tool", "unrelated", kind="registry", via="TOOLS", at=37, to_at=24), [])
+
+    def test_wrong_table_or_function_is_refused(self):
+        self.assertIn("neither stands above", self.errors("dispatch", "unrelated", kind="registry", via="HANDLERS", at=32, to_at=15)[0])
+        self.assertIn("puts anything in", self.errors("run_tool", "ticked", kind="registry", via="TOOLS", at=37, to_at=15)[0])
+        self.assertIn("that reads HANDLERS", self.errors("dispatch", "ticked", kind="registry", via="HANDLERS", at=33, to_at=15)[0])
+
+    def test_decorator_belongs_to_its_function(self):
+        self.assertEqual(self.errors("push", "ticked", kind="shares", via="tick", at=28, to_at=15), [])
+        self.assertEqual([self.ix.sym[i]["qual"] for i in self.ix.find("@on")], ["ticked"])
+
+    def test_calls_that_cannot_be_followed_are_listed(self):
+        self.assertEqual({k.split(":")[1]: v for k, v in self.ix.blind.items() if k.startswith(self.F)}, {"dispatch": [33], "run_tool": [37]})
+
+
+class Names(unittest.TestCase):
+    def test_files_carry_the_name_of_the_repo(self):
+        for origin, folder, name in (("https://github.com/someone/My.App.git\n", "/x/y", "My.App"), ("git@github.com:someone/tool", "/x/y", "tool"),
+                                     ("", "/x/my code (new)", "my-code-new"), ("", "/", "repo"), ("https://host/a/..", "/x/y", "y")):
+            self.assertEqual(repo_name(origin, folder), name)
+
+
+class Words(unittest.TestCase):
+    def test_newer_words_win_line_by_line(self):
+        had = [{"says": "one", "at": ["a:1", "a:2"]}, {"says": "two", "at": ["a:3"]}]
+        new = [{"says": "three", "at": ["a:2"]}, {"says": "", "at": ["a:3"]}, {"says": "one", "at": ["a:4"]}]
+        self.assertEqual(merge(had, new), [{"says": "one", "at": ["a:1", "a:4"]}, {"says": "three", "at": ["a:2"]}])
+
+    def test_picture_without_a_way_in(self):
+        b = lambda i, *a: {"id": i, "blocks": [], "arrows": [{"from": f, "to": t} for f, t in a]}
+        spec = {"plan": [{"id": "all"}], "path": {"from": "in.x"}, "boards": [b("all"), b("in", ("x", "out.y")), b("out"), b("lost", ("z", "out.y"))]}
+        self.assertEqual([x.split("'")[1] for x in alone(spec)], ["lost"])
+
+
 class Branches(unittest.TestCase):
     """Every place the path splits has to be shown."""
     @classmethod
@@ -128,6 +180,53 @@ class Branches(unittest.TestCase):
         self.assertIn("does not reach", loose(self.spec(a, path=path))[0])
         b = {"from": "ask", "to": "send", "kind": "next", "at": "flow.py:8", "to_at": "flow.py:13", "main": True}
         self.assertEqual(loose(self.spec(a, b, path=path)), [])
+
+
+class Cloud(unittest.TestCase):
+    """Storage, queues, logins and so on, inside the code or outside it with their real name."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.ix = Index.build(Path(__file__).parent / "mini_cloud", Path(tempfile.mkdtemp()) / "i.json")
+
+    def errors(self, far, at, fn="store.py:save"):
+        board = {"id": "x", "title": "t", "says": "s", "blocks": [{"id": "a", "title": "a", "code": [fn]}, {"id": "b", "title": "b", **far}],
+                 "arrows": [{"from": "a", "to": "b", "kind": "outside", "at": at}]}
+        e, _, p = Checker(self.ix, {"boards": [board]}).board(board)
+        return e, p
+
+    def test_named_service_shows_where_it_is_set_up(self):
+        e, p = self.errors({"kind": "storage", "name": "S3: uploads"}, "store.py:15")
+        self.assertEqual(e, [])
+        self.assertIn('client("s3")', p[0]["evidence"][1]["code"])
+
+    def test_service_the_code_does_not_use_is_refused(self):
+        self.assertIn("speaks of 'SQS'", self.errors({"kind": "queue", "name": "SQS: orders"}, "store.py:15")[0][0])
+        self.assertIn("speaks of 'S3'", self.errors({"kind": "storage", "name": "S3: uploads"}, "sums.py:6", "sums.py:words")[0][0])
+
+    def test_name_or_code(self):
+        self.assertIn("real name", self.errors({"kind": "storage"}, "store.py:15")[0][0])
+        self.assertTrue(any("outside the code" in x for x in self.errors({"kind": "storage", "name": "S3", "code": ["store.py:notify"]}, "store.py:15")[0]))
+
+    def test_entry_without_a_client(self):
+        board = {"id": "x", "title": "t", "says": "s", "blocks": [{"id": "g", "title": "g", "kind": "service"}, {"id": "h", "title": "h", "kind": "function", "code": ["store.py:lambda_handler"]}],
+                 "arrows": [{"from": "g", "to": "h", "kind": "outside", "at": "store.py:8"}]}
+        self.assertEqual(Checker(self.ix, {"boards": [board]}).board(board)[0], [])
+
+    def test_found_by_the_line_that_sets_it_up(self):
+        self.assertEqual({n: k for n, (k, _) in found(self.ix).items()}, {"S3": "storage", "Lambda": "function"})
+        self.assertEqual(scan('import { SQSClient } from "@aws-sdk/client-sqs"'), [("SQS", 1)])
+        self.assertEqual(scan("cards = words  # RDS and s3 are only spoken of here\nx = 's3'"), [])
+
+    def test_keys_never_reach_a_picture(self):
+        self.assertNotIn("0123456789", hide(self.ix.line("store.py", 4)))
+        self.assertNotIn("hunter2", hide(self.ix.line("store.py", 16)))
+        self.assertNotIn("pw", hide('db = connect("postgres://me:pw@host/x")'))
+        for plain in ('token = "abc"', "password = read()", 'url = "https://a.b/c"', "secret = os.environ['MY_SECRET_NAME']"):
+            self.assertEqual(hide(plain), plain)
+
+    def test_every_icon_is_used(self):
+        self.assertEqual({k[2] for k in KINDS.values() if k[2]}, set(ICONS))
 
 
 class Pictures(unittest.TestCase):

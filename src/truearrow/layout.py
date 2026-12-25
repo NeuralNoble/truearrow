@@ -5,11 +5,12 @@ Several settings are tried for each board and the one that measures best wins.
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 from pathlib import Path
 
 from .fonts import NODE, width, wrap
-from .kinds import above, look
+from .kinds import above, look, outside
 
 W, PAD = 196, 12
 T, B, C, L = 14, 12, 10, 11      # title, body, code and label sizes
@@ -20,6 +21,8 @@ def short_code(block, inner):
     ref = (block.get("code") or [""])[0]
     f, _, q = ref.partition(":")
     name = ".".join(q.split(".")[-2:]) if q else f.rstrip("/").split("/")[-1]
+    if block.get("kind") == "function" and q:  # often all called the same (handler), so the file says more
+        name = "/".join(f.split("/")[-2 if re.match(r"(app|main|index|handler|lambda_function|function|mod)\.", f.split("/")[-1]) else -1:])
     more = len(block.get("code") or []) - 1
     rows = wrap(name + (f" +{more}" if more > 0 else ""), C, 400, inner)[:2]
     if q and block.get("lines"):
@@ -33,7 +36,7 @@ def box(block):
     inner = W - 2 * PAD - (8 if look(kind) == "decision" else 0)
     title = wrap(block["title"], T, 600, inner)
     text = wrap(block.get("text", ""), B, 400, inner) if block.get("text") else []
-    code = short_code(block, inner) if block.get("code") else []
+    code = short_code(block, inner) if block.get("code") else wrap(block["name"], C, 400, inner) if block.get("name") else []
     if block.get("forks"):
         n = sum(len(f["at"]) for f in block["forks"])
         code.append(f"{n} more branch{'es' if n > 1 else ''} inside")
@@ -128,6 +131,9 @@ def scene(spec, board, proofs):
                     add(o, i, a, st)
     for n in nodes.values():
         n["shape"] = look(n["kind"]) if n["kind"] not in ("portal", "end") else n["kind"]
+        n["out"] = "block" in n and outside(n["block"])  # dark, whatever its shape
+        if n["out"] and n["shape"] != "external":
+            n["shape"] = "external" if n["shape"] == "step" else n["shape"] + " external"
     # incoming signposts first, outgoing last: ELK reads list order when it has to break a loop
     rank = {k: (0 if v.get("way") == "in" else 2 if v["kind"] == "portal" else 1) for k, v in nodes.items()}
     return {"nodes": dict(sorted(nodes.items(), key=lambda kv: rank[kv[0]])), "edges": edges}

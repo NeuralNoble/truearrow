@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import re
 import signal
 import subprocess
 import sys
@@ -18,11 +19,13 @@ except ImportError:  # Windows
 from .check import Checker
 from .coverage import coverage
 from .forks import Forks
-from .index import Index, last
-from .kinds import KEEPS, OUTSIDE
+from .index import Index, hide, last
+from .kinds import KEEPS, outside
+from .services import found
 from .lint import HARD
 
 MAX_BLOCKS, MAX_WIDTH, MAX_CROSS, MAX_MISSING, MAX_SKIPPED = 12, 760, 3, 5, 15
+MANY_SIGNS, WIDER = 3, 960       # signposts to other pictures are small, so a picture with several may be wider
 
 
 class Work:
@@ -63,10 +66,12 @@ def cmd_index(a):
 
 def cmd_find(a, w: Work):
     q = a.name.lower()
-    hits = [(i, s) for i, s in w.index.sym.items() if q in i.lower() and s["kind"] != "file"]
+    hits = [(i, w.index.sym[i]) for i in w.index.find(a.name)] if q.startswith("@") else [(i, s) for i, s in w.index.sym.items() if q in i.lower() and s["kind"] != "file"]
     hits.sort(key=lambda x: (q != last(x[1]["qual"]).lower(), -(x[1]["b"] - x[1]["a"])))
     for i, s in hits[:a.limit]:
         print(f"{i}  lines {s['a']}-{s['b']}  used by {len(w.index.inn.get(i, []))}")
+    if len(hits) > a.limit:
+        print(f"... and {len(hits) - a.limit} more, see them with --limit {len(hits)}")
     if not hits:
         print("nothing matches")
 
@@ -79,13 +84,29 @@ def cmd_show(a, w: Work):
         s = w.index.sym[i]
         print(f"== {i}  lines {s['a']}-{s['b']}")
         if a.source:
-            for n in range(s["a"], min(s["b"], s["a"] + 220) + 1):
-                print(f"{n:5} {w.index.line(s['file'], n)}")
+            for n in range(s.get("d", s["a"]), min(s["b"], s["a"] + 220) + 1):
+                print(f"{n:5} {hide(w.index.line(s['file'], n))}")
         for word, rows in (("uses", w.index.out.get(i, [])), ("used by", w.index.inn.get(i, []))):
             print(f"-- {word}")
             for o, how, lines in sorted(rows, key=lambda r: r[2]):
                 if how != "inherits":
                     print(f"   {o}  [{how}] line {', '.join(map(str, lines[:6]))}")
+            if word == "uses" and w.index.blind.get(i):
+                print("-- calls that can't be followed: which function runs is looked up or handed in while the program runs. Read these lines, then use 'registry', 'shares' or 'inferred'")
+                for n in w.index.blind[i][:8]:
+                    print(f"   line {n}: {hide(w.index.line(s['file'], n).strip())[:120]}")
+
+
+def cmd_services(a, w: Work):
+    """Outside services that the code sets up, and whether a picture shows them."""
+    shown = " ".join(k.get("name", "") + " " + k["title"] + " " + k.get("text", "") for b in (w.spec or {"boards": []})["boards"] for k in b["blocks"]).lower()
+    got = found(w.index)
+    for name, (kind, at) in sorted(got.items(), key=lambda x: (x[1][0], x[0])):
+        files = sorted({f for f, _ in at})
+        print(f"{kind:9} {name:22} {f'{at[0][0]}:{at[0][1]}'}" + (f" and {len(at) - 1} more lines in {len(files)} file{'s' * (len(files) > 1)}" if len(at) > 1 else "")
+              + ("  (in a picture)" if name.lower() in shown else ""))
+    if not got:
+        print("none that truearrow knows. An outside service it doesn't know is a block of kind 'service'")
 
 
 def cmd_trace(a, w: Work):
@@ -118,16 +139,36 @@ def cmd_plan(a, w: Work):
     print("plan saved:", ", ".join(b["id"] for b in p["plan"]))
 
 
-def budget(m, blocks, across=False):
+def budget(m, blocks, across=False, signs=0):
+    limit = WIDER if signs >= MANY_SIGNS else MAX_WIDTH
     out = [f"{k.replace('_', ' ')}: {'; '.join(m[k][:5])}" for k in HARD if m[k]]
     if blocks > MAX_BLOCKS:
         out.append(f"{blocks} blocks, limit {MAX_BLOCKS}: merge some or move a part to another board")
-    if not across and m["w"] > MAX_WIDTH:
-        out.append(f"{m['w']} wide, limit {MAX_WIDTH}: too many side by side, chain them or merge. Widest row: {m['row']}")
-    if across and m["h"] > MAX_WIDTH:
-        out.append(f"{m['h']} high, limit {MAX_WIDTH}: too many above each other")
+    if not across and m["w"] > limit:
+        out.append(f"{m['w']} wide, limit {limit}: too many side by side, chain them or merge. Links to other pictures take room too. Widest row: {m['row']}")
+    if across and m["h"] > limit:
+        out.append(f"{m['h']} high, limit {limit}: too many above each other")
     if len(m["crossings"]) > MAX_CROSS:
         out.append(f"{len(m['crossings'])} arrows cross, limit {MAX_CROSS}: {'; '.join(m['crossings'][:5])}")
+    return out
+
+
+def signposts(placed):
+    return sum(n["kind"] == "portal" for n in placed["nodes"].values())
+
+
+def merge(had, new):
+    """Sentences about branches: the newer words win, line by line. Empty words take a line's sentence away."""
+    now, out = {x for f in new for x in f["at"]}, []
+    for f in had:
+        left = [x for x in f["at"] if x not in now]
+        out += [{**f, "at": left}] if left else []
+    for f in new:
+        same = next((x for x in out if x["says"] == f["says"]), None)
+        if same:
+            same["at"] = same["at"] + f["at"]
+        elif f["says"]:
+            out.append(dict(f))
     return out
 
 
@@ -140,13 +181,10 @@ def cmd_tell(a, w: Work):
         blk = next((x for x in (board or {"blocks": []})["blocks"] if x["id"] == k), None)
         if not blk:
             die(f"no block {ref} yet")
-        same = {f["says"]: f for f in copy.deepcopy(blk.get("forks", []))}
-        now = {x for f in forks for x in f["at"]}
-        for f in same.values():
-            f["at"] = [x for x in f["at"] if x not in now]  # the newer words win
-        for f in forks:
-            same.setdefault(f["says"], {"says": f["says"], "at": []})["at"] += f["at"]
-        blk["forks"] = [f for f in same.values() if f["at"]]
+        if any(not isinstance(f, dict) or not isinstance(f.get("says"), str) or not isinstance(f.get("at"), list) for f in forks):
+            die(f'{ref}: each entry looks like {{"says": "...", "at": ["file.py:12", ...]}}')
+        blk["forks"] = merge(blk.get("forks", []), forks)
+        blk["forks_whole"] = True
         todo[b] = board
     put(a, w, [{k: v for k, v in board.items() if not k.startswith("_")} for board in todo.values()])
 
@@ -163,11 +201,21 @@ def put(a, w, boards):
     if not ids <= {b["id"] for b in w.spec["plan"]} or len(ids) != len(boards):
         die(f"board id must be in the plan: {[b['id'] for b in w.spec['plan']]}")
     who, olds = ", ".join(sorted(ids)), {b["id"]: b for b in w.spec["boards"]}
-    for b in boards:  # words given with `tell` stay, unless the new board brings its own
+    lost_words = []
+    for b in boards:  # words given earlier stay, except about lines that the new board has its own words for
         had = {k["id"]: k["forks"] for k in olds.get(b["id"], {"blocks": []})["blocks"] if k.get("forks")}
         for k in b.get("blocks", []):
-            if "forks" not in k and k.get("id") in had:
-                k["forks"] = had[k["id"]]
+            if k.pop("forks_whole", False) or k.get("id") not in had:
+                continue
+            fits = Checker(w.index, {"boards": []})
+            scope = [fits.scope({"code": k.get(x) or []})[1] for x in ("code", "covers")]
+            kept = []
+            for f in had[k["id"]]:
+                at = [x for x in f["at"] if any(own(*fits.cite(x)) for own in scope)]
+                lost_words += [x for x in f["at"] if x not in at]
+                kept += [{**f, "at": at}] if at else []
+            if isinstance(k.get("forks", []), list) and all(isinstance(f, dict) and f.get("says") and isinstance(f.get("at"), list) for f in k.get("forks", [])):
+                k["forks"] = merge(kept, k.get("forks", []))
     new = copy.deepcopy(w.spec)
     order = [b["id"] for b in new["plan"]]
     new["boards"] = sorted([b for b in new["boards"] if b["id"] not in ids] + boards, key=lambda b: order.index(b["id"]))
@@ -190,7 +238,7 @@ def put(a, w, boards):
     todo = [b for b in new["boards"] if b["id"] in ids or was_drawn.get(b["id"]) != json.dumps(drawn[b["id"]])]
     for b, (p, m) in zip(todo, place([drawn[b["id"]] for b in todo])):
         note = "" if b["id"] in ids else " (your change put a signpost on this other picture; end the path with 'end' or link a different block)"
-        problems += [f"[{b['id']}] {x}{note}" for x in budget(m, len(b["blocks"]))]
+        problems += [f"[{b['id']}] {x}{note}" for x in budget(m, len(b["blocks"]), signs=signposts(p))]
         b["_m"] = {k: m[k] for k in ("hard", "cost", "w", "h", "bends")} | {"cross": len(m["crossings"])}
     if problems:
         w.note(event="rejected", board=who, why="layout", problems=problems)
@@ -226,6 +274,8 @@ def put(a, w, boards):
             if p["status"] == "proven" and p.get("through"):
                 ar = mine["arrows"][p["arrow"]]
                 print(f"   {ar['from']} -> {ar['to']} goes through {', '.join(p['through'])}" + (" (starting or ending in a covered helper)" if p.get("helper") else ""))
+    if lost_words:
+        print(f"   note: words about {', '.join(lost_words[:6])} are gone, those lines are no longer in their block")
     for x in warns:
         print("   note:", x)
     untold = [r for r in Forks(w.index, new).report()[1] if r["state"] == "open"]
@@ -240,15 +290,25 @@ def cmd_gaps(a, w: Work):
               f"skipped {c['skipped']}%, missing {c['missing']}%")
         for g in c["gaps"][:a.limit]:
             print(f"  {g['lines']:4} lines  {g['code']}  (used by {', '.join(g['used_by']) or 'code not drawn yet'})")
+        if len(c["gaps"]) > a.limit:
+            print(f"  ... and {len(c['gaps']) - a.limit} more, see them with --limit {len(c['gaps'])}")
+        if c["gaps"]:
+            print("  This looks one call beyond the code that is drawn, so the list can grow with a new picture.")
     n, rows = Forks(w.index, w.spec).report()
     print(splits(n))
     full = lambda b, x: x if "." in x else f"{b['id']}.{x}"
     links = {(full(b, x["from"]), full(b, x["to"])) for b in w.spec["boards"] for x in b.get("arrows", [])}
     left = sorted((r for r in rows if r["state"] == "open" and (not a.board or r["block"].split(".")[0] == a.board)), key=lambda r: (r["block"], r["at"]))
     for r in left[:a.limit]:
-        print(f"  {r['block']}  {r['at']}  {r['what']}: {', '.join(t + ('' if (r['block'], t) in links else ' (no arrow yet)') for t in r['to'][:3])}\n      {r['code']}")
+        what = r["what"] + (", so it never gets to" if re.search("stops|fails", r["what"]) else ", past" if re.search("leaves|skips", r["what"]) else ":" if r["to"] else "")
+        where = ", ".join(t + (" (has an arrow)" if (r["block"], t) in links else "") for t in r["to"][:3])
+        print(f"  {r['block']}  {r['at']}  {what + ' ' + where if where else r['what']}\n      {r['code']}")
     if len(left) > a.limit:
-        print(f"  ... and {len(left) - a.limit} more")
+        print(f"  ... and {len(left) - a.limit} more, see them with --limit {len(left)}")
+    if left:
+        print("  For each: draw it if a reader would end up somewhere else, or say it in words with 'tell'. The block named is where the code leads, not an arrow you must add.")
+    for x in alone(w.spec) if not a.board else ():
+        print("  " + x)
     for x in loose(w.spec):
         if not a.board or x.startswith((a.board + ".", "the main path")):
             print("  " + x)
@@ -259,6 +319,17 @@ def splits(n):
             f"{n['left out']} left out with a reason, {n['listed']} in helpers (listed for readers, without words), {n['open']} not shown. "
             f"{n['inside']} only choose a helper and {n['small']} only a value."
             + (f" {n['in groups']} more sit in 'group' blocks and are not judged." if n["in groups"] else ""))
+
+
+def alone(spec):
+    """Pictures that no other picture leads to: on the map and the board a reader finds no way in."""
+    ids = [b["id"] for b in spec["boards"]]
+    into = {a["to"].split(".")[0] if "." in a["to"] else b["id"] for b in spec["boards"] for a in b.get("arrows", [])
+            if ("." in a["to"] and a["to"].split(".")[0] != b["id"]) or ("." in a["from"] and a["from"].split(".")[0] != b["id"])}
+    start = (spec.get("path") or {}).get("from", "").split(".")[0]
+    first = (spec.get("plan") or [{}])[0].get("id")
+    return [f"note: no other picture leads to '{x}', so readers find no way into it. Add an arrow from where it begins, unless it really starts by itself" for x in ids
+            if x not in into | {start, first}] if len(ids) > 2 else []
 
 
 def loose(spec):
@@ -284,9 +355,9 @@ def loose(spec):
     for b in spec["boards"]:
         for k in b["blocks"]:
             ref, kind = f"{b['id']}.{k['id']}", k.get("kind", "step")
-            if ref not in out and kind not in OUTSIDE | KEEPS and ref != path.get("to"):
+            if ref not in out and not outside(k) and kind not in KEEPS and ref != path.get("to"):
                 bad.append(f"{ref}: nothing says where the path goes from here. Add an arrow, or one to \"end\"")
-            if ref not in inn and kind not in OUTSIDE | KEEPS | {"timer"} and ref != path.get("from") and not k.get("start"):
+            if ref not in inn and not outside(k) and kind not in KEEPS | {"timer"} and ref != path.get("from") and not k.get("start"):
                 bad.append(f"{ref}: nothing leads here. Add the arrow, or \"start\": true if work begins here by itself")
     return bad
 
@@ -304,7 +375,7 @@ def cmd_skip(a, w: Work):
     for code in a.code.split(","):
         spot = Checker(w.index, w.spec).cite(code)
         if spot and spot[1] not in w.index.branches.get(spot[0], ()):
-            die(f"{code} is not the first line of a branch")
+            die(f"{code} is not the first line of a branch{w.index.near_branch(*spot)}")
         if not spot and not w.index.find(code):
             die(f"no '{code}' in the repo")
         s["skip"] = [x for x in s.get("skip", []) if x["code"] != code] + [{"code": code, "why": a.why}]
@@ -317,19 +388,21 @@ def cmd_render(a, w: Work):
         die("nothing drawn yet")
     from .render import everything
     rep = everything(w.spec, w.dir / "out", coverage(w.index, w.spec), w.spec.get("repo_url"), w.index.commit, a.only,
-                     Forks(w.index, w.spec).report(), a.landscape, a.canvas)
-    each = len(w.spec["boards"]) + 1
+                     Forks(w.index, w.spec).report(), a.landscape, a.canvas, w.index.name)
+    name, each = w.index.name, len(w.spec["boards"]) + 1
+    no = {"overview": 0} | {b["id"]: n for n, b in enumerate(w.spec["plan"], 1)}
     for n, (b, p, m) in enumerate(rep):
         if b["id"] == "canvas":
             hard = [f"{k.replace('_', ' ')}: {'; '.join(m[k][:5])}" for k in HARD if m[k]]
-            print(f"canvas.html  {m['w']}x{m['h']}  lines that cross {len(m['crossings'])}" + (f"  PROBLEM {hard}" if hard else ""))
+            print(f"{name}-board.html  {m['w']}x{m['h']}  lines that cross {len(m['crossings'])}" + (f"  PROBLEM {hard}" if hard else ""))
             continue
-        bad = budget(m, 0, n >= each)
-        print(f"{'landscape/' if n >= each else ''}{n % each}-{b['id']}.png  {m['w']}x{m['h']}  crossings {len(m['crossings'])}  labels crossed {len(m['label_struck'])}"
-              + (f"  PROBLEM {bad}" if bad else ""))
-    print("page:", w.dir / "out/diagram.html")
+        bad = budget(m, 0, n >= each, MANY_SIGNS if b["id"] == "overview" else signposts(p))
+        print(f"{'landscape/' if n >= each else ''}{name}-{no[b['id']]}-{b['id']}.png  {m['w']}x{m['h']}  crossings {len(m['crossings'])}  labels crossed {len(m['label_struck'])}"
+              + (f"  {'NOTE, does not stop you' if b['id'] == 'overview' else 'PROBLEM'} {bad}" if bad else ""))
+    print(f"{name}-0-overview.png is made for you from the arrows between the pictures.")
+    print("page:", w.dir / f"out/{name}-diagram.html")
     if a.canvas:
-        print("canvas:", w.dir / "out/canvas.html")
+        print("board:", w.dir / f"out/{name}-board.html")
 
 
 def cmd_recheck(a, w: Work):
@@ -361,6 +434,8 @@ def cmd_finish(a, w: Work):
     bad += loose(w.spec)
     cmd_render(argparse.Namespace(only=None, landscape=a.landscape, canvas=a.canvas), w)
     print(splits(n))
+    for x in alone(w.spec):
+        print(x)
     if bad:
         die("NOT FINISHED\n - " + "\n - ".join(bad))
     n = [p["status"] for b in w.spec["boards"] for p in b["_proofs"]]
@@ -374,26 +449,27 @@ def cmd_finish(a, w: Work):
 
 def extras(x):
     x.add_argument("--landscape", action="store_true", help="also write every picture with the flow from left to right, in out/landscape/")
-    x.add_argument("--canvas", action="store_true", help="also write out/canvas.html: all pictures on one board that you can drag and zoom")
+    x.add_argument("--canvas", action="store_true", help="also write out/REPO-board.html: all pictures on one board that you can drag and zoom")
 
 
 def main():
     if hasattr(signal, "SIGPIPE"):
         signal.signal(signal.SIGPIPE, signal.SIG_DFL)  # so `show X | head` ends quietly
     p = argparse.ArgumentParser(prog="truearrow", description=__doc__)
-    p.add_argument("-w", "--work", default="truearrow-work", help="folder for the index, the diagram and its history")
+    p.add_argument("-w", "--work", default="truearrow-work", help="folder for the index, the diagram and its history (truearrow-work)")
     s = p.add_subparsers(dest="cmd", required=True)
     s.add_parser("setup", help="install the layout engine and font (npm)")
     x = s.add_parser("index", help="read a repo into a code graph")
     x.add_argument("repo"); x.add_argument("--include", nargs="*", help="only paths starting with these"); x.add_argument("--tests", action="store_true")
     x.add_argument("--graph", default="auto", help="auto (scip-python for Python, the TypeScript compiler for TypeScript and JavaScript, codegraph for the rest), any of those by name, graphify, or a JSON file of links")
-    x = s.add_parser("find", help="search functions and classes by name"); x.add_argument("name"); x.add_argument("--limit", type=int, default=25)
+    x = s.add_parser("find", help="search functions and classes by name; @name lists all with that decorator"); x.add_argument("name"); x.add_argument("--limit", type=int, default=25, help="how many to list (25)")
     x = s.add_parser("show", help="what a function uses and what uses it"); x.add_argument("name"); x.add_argument("-s", "--source", action="store_true")
+    s.add_parser("services", help="outside services the code sets up: storage, databases, queues, logins and so on")
     x = s.add_parser("trace", help="chain of calls from A to B"); x.add_argument("a"); x.add_argument("b"); x.add_argument("--hops", type=int, default=12)
     x = s.add_parser("plan", help="save title, entries and list of boards"); x.add_argument("file")
     x = s.add_parser("put", help="add or replace one board, if it passes"); x.add_argument("file"); x.add_argument("--force", metavar="REASON")
     x = s.add_parser("tell", help="say in words what smaller branches inside a block do"); x.add_argument("file"); x.add_argument("--force", metavar="REASON")
-    x = s.add_parser("gaps", help="what the flow uses that is not drawn"); x.add_argument("--limit", type=int, default=30); x.add_argument("--board", help="only this picture's branches")
+    x = s.add_parser("gaps", help="what the flow uses that is not drawn"); x.add_argument("--limit", type=int, default=30, help="how many to list of each (30)"); x.add_argument("--board", help="only this picture's branches")
     x = s.add_parser("skip", help="leave code or one branch (FILE:LINE) out, with a reason"); x.add_argument("code"); x.add_argument("why", nargs="?", default=""); x.add_argument("--undo", action="store_true")
     x = s.add_parser("render", help="write the pictures"); x.add_argument("--only", nargs="*"); extras(x)
     s.add_parser("recheck", help="test the saved diagram again, after the code changed")

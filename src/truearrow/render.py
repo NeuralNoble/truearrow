@@ -14,10 +14,10 @@ from .kinds import ICONS, KINDS, look, outline
 from .layout import B, C, L, T, place, route, scene
 
 LIGHT = dict(paper="#fbfaf7", card="#ffffff", ink="#1c2430", soft="#566070", faint="#7b8494", line="#aab1bc", edge="#d9dce1",
-             dec="#fdf3dc", decline="#d8ae55", store="#e6f0f7", storeline="#7fa9c6", ext="#1c2430", exttext="#ffffff",
+             dec="#fdf3dc", decline="#d8ae55", store="#e6f0f7", storeline="#7fa9c6", storeink="#2f6388", ext="#1c2430", exttext="#ffffff",
              group="#eef3ea", groupline="#9db58a", guess="#b4540a", accent="#0f6b57")
 DARK = dict(paper="#14181d", card="#1e242b", ink="#e9ecef", soft="#aeb6c0", faint="#8b95a1", line="#5d6875", edge="#36404b",
-            dec="#33290f", decline="#a5822f", store="#152a38", storeline="#4b7d9e", ext="#e9ecef", exttext="#14181d",
+            dec="#33290f", decline="#a5822f", store="#152a38", storeline="#4b7d9e", storeink="#9cc8e3", ext="#e9ecef", exttext="#14181d",
             group="#202b1b", groupline="#617a4f", guess="#f0a05a", accent="#5cc5aa")
 
 
@@ -31,7 +31,8 @@ def css(value):
 .external .box{{fill:{v('ext')};stroke:{v('ext')}}} .external .t,.external .b{{fill:{v('exttext')}}}
 .group .box{{fill:{v('group')};stroke:{v('groupline')}}} .portal .box{{fill:none;stroke:{v('line')};stroke-dasharray:3 3}}
 .portal .t,.end .t{{font-size:{L}px;fill:{v('soft')}}} .end .box{{fill:{v('edge')};stroke:{v('line')}}} .end .t{{fill:{v('ink')}}}
-.i{{fill:none;stroke:{v('soft')};stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}} .external .i{{stroke:{v('exttext')}}} .store .i{{stroke:{v('storeline')}}}
+.i{{fill:{v('edge')};fill-opacity:.55;stroke:{v('ink')};stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}} .store .i,.database .i,.file .i{{fill:{v('storeline')};fill-opacity:.25;stroke:{v('storeink')}}}
+.external .i{{fill:{v('exttext')};fill-opacity:.16;stroke:{v('exttext')}}} .external .lid{{stroke:{v('exttext')};stroke-opacity:.55}} .external .c{{fill:{v('exttext')};fill-opacity:.8}}
 .no{{fill:{v('accent')}}} .nt{{font-size:10px;font-weight:600;fill:{v('card')}}} .k{{font-size:10px;fill:{v('soft')}}}
 .e{{fill:none;stroke:{v('faint')};stroke-width:1.3}} .main .e{{stroke:{v('ink')};stroke-width:2.4}}
 .inferred .e{{stroke:{v('guess')};stroke-dasharray:2 4;stroke-linecap:round;stroke-width:1.8}}
@@ -60,7 +61,7 @@ const branches=f=>{if(!f)return'';const g=new Map();f.forEach(r=>{const k=r.stat
  return'<h4>Where the path splits in here</h4>'+[...g].map(([k,v])=>`<details><summary>${k}${v.length>1?' ('+v.length+')':''}</summary><ul>`+v.map(r=>`<li>${where(r.at)} <code>${h(r.code)}</code><br>${h(r.what)}${r.to.length?': '+h(r.to.join(', ')):''}</li>`).join('')+'</ul></details>').join('')};
 let on;function pick(el){if(on)on.classList.remove('on');on=el;if(el)el.classList.add('on')}
 function show(x){S.innerHTML='<div><button aria-label="Close">×</button>'+x+'</div>';S.hidden=false;S.scrollTop=0;S.querySelector('button').onclick=()=>{S.hidden=true;pick()}}
-const about=n=>`<h3>${h(n.title)}</h3><p>${h(n.text)}</p>`+(n.code.length?'<ul>'+n.code.map((c,i)=>{const[f,q]=c.split(':');return`<li>${src(f)} ${q?'<code>'+h(q)+'</code>':''}${n.lines&&i<n.own?' lines '+n.lines.join(' to '):''}</li>`}).join('')+'</ul>':'<p>This stands outside the code.</p>')+branches(n.forks);
+const about=n=>`<h3>${h(n.title)}</h3><p>${h(n.text)}</p>`+(n.code.length?'<ul>'+n.code.map((c,i)=>{const[f,q]=c.split(':');return`<li>${src(f)} ${q?'<code>'+h(q)+'</code>':''}${n.lines&&i<n.own?' lines '+n.lines.join(' to '):''}</li>`}).join('')+'</ul>':'<p>'+(n.name?h(n.name)+'. ':'')+'This stands outside the code.</p>')+branches(n.forks);
 const proof=e=>`<h3>${h(e.title)}</h3><p><span class="tag ${e.status}">${e.status==='inferred'?'Inferred':'Found in the code'}</span>${e.label?' · '+h(e.label):''}</p>`+(e.why?`<p>${h(e.why)}</p>`:'')+(e.through.length&&e.kind!=='shares'?`<p>Passes through ${e.through.map(t=>'<code>'+h(t)+'</code>').join(', ')}.</p>`:'')+e.ev.map(v=>`${src(v.file,v.line)} ${h(v.note)}<pre>${h(v.code)}</pre>`).join('');
 """
 SHEET_CSS = """#sheet{position:fixed;left:0;right:0;bottom:0;max-height:46vh;overflow:auto;background:var(--card);border-top:1px solid var(--line);padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px));z-index:3}
@@ -98,7 +99,7 @@ def _node(n, name):
     icon = KINDS[k][2] if k in KINDS else None
     ty, cx = (4 if k == "end" else 6) if small else 11 + n["top"], w / 2
     if icon:
-        o.append(f'<g class="i" transform="translate({cx - 8:.1f} {n["top"] - 9:.1f})">{ICONS[icon]}</g>')
+        o.append(f'<g class="i" transform="translate({cx - 12:.1f} {n["top"] - 18:.1f})">{ICONS[icon]}</g>')
     for lines, cls, step in ((n["title"], "t", 15 if small else 18), (n["text"], "b", 16), (n["code"], "c", 13)):
         if not lines:
             continue
@@ -123,10 +124,11 @@ def key(p, wide, whole=False):
     if any(e["status"] == "inferred" for e in es):
         items.append((line("inferred"), "inferred, the code can't show it"))
     for k, (words, shape, icon, _) in KINDS.items():
-        if any(n["kind"] == k for n in ns):
-            pic = f'<g class="node {shape}"><g transform="scale(.5)">{outline(k, 48, 28)}</g>'
-            pic += f'<g class="i" transform="translate(6.5 1.5) scale(.69)">{ICONS[icon]}</g>' if icon else ""
-            items.append((pic + "</g>", "one picture" if whole else words))
+        shapes = sorted({n["shape"] for n in ns if n["kind"] == k}, key=len)
+        for s in shapes:
+            pic = f'<g class="node {s}"><g transform="scale(.5)">{outline(k, 48, 28)}</g>' if not icon else f'<g class="node {s}">{outline("step", 24, 16)}'
+            pic += f'<g class="i" transform="translate(5 1) scale(.58)">{ICONS[icon]}</g>' if icon else ""
+            items.append((pic + "</g>", "one picture" if whole else words + (", outside the program" if len(shapes) > 1 and "external" in s else "")))
     if any(n["kind"] == "portal" for n in ns):
         items.append(('<g class="node portal"><rect class="box" x=".5" y=".5" width="23" height="13" rx="3"/></g>', "goes on in another picture"))
     if any(n["kind"] == "end" for n in ns):
@@ -176,6 +178,12 @@ def draw(p, name):
     return "".join(o)
 
 
+def numbered(spec):
+    """Every drawn picture with its place in the plan, which stays the same while others are still missing."""
+    order = [b["id"] for b in spec.get("plan", [])]
+    return [(order.index(b["id"]) + 1 if b["id"] in order else n, b) for n, b in enumerate(spec["boards"], 1)]
+
+
 def overview(spec):
     """One block per board. Its arrows are read off the proven arrows between boards, never written by hand."""
     ids = [b["id"] for b in spec["boards"]]
@@ -190,10 +198,10 @@ def overview(spec):
                 l["main"] |= bool(a.get("main"))
                 l["status"] = "proven" if st.get(i) == "proven" else l["status"]
     board = {"id": "overview", "title": "How the pictures connect", "says": "One block per picture. Tap one to jump to it.", "blocks": [], "arrows": []}
-    linked = {x for k in links for x in k}
-    for n, b in enumerate(spec["boards"], 1):
-        if b["id"] not in linked and linked:
-            continue  # a summary picture stands on its own
+    linked, first = {x for k in links for x in k}, (spec.get("plan") or [{}])[0].get("id")
+    for n, b in numbered(spec):
+        if b["id"] not in linked and linked and b["id"] == first:
+            continue  # the summary of the whole trip stands on its own
         board["blocks"].append({"id": b["id"], "title": f"{n}. {b['title']}", "text": b["says"]})
     fake = {"boards": [board]}
     sc = scene(fake, board, [])
@@ -216,36 +224,41 @@ def png(svg_text, out, scale=2):
     Path(f.name).unlink()
 
 
-def everything(spec, out, cov, repo_url=None, commit=None, only=None, forks=None, landscape=False, canvas=False):
+def everything(spec, out, cov, repo_url=None, commit=None, only=None, forks=None, landscape=False, canvas=False, name="repo"):
+    """Write all files, each with the name of the repo in front. Returns what was drawn and measured."""
     out, forks = Path(out), forks or (Counter(), [])
-    report = pictures(spec, out, only)
-    (out / "diagram.html").write_text(page(spec, report, cov, repo_url, commit, forks))
+    if name.lower() not in spec["title"].lower():
+        spec = {**spec, "title": f"{name}: {spec['title']}"}
+    report = pictures(spec, out, name, only)
+    (out / "diagram.html").unlink(missing_ok=True)  # its name before the repo's was put in front
+    (out / f"{name}-diagram.html").write_text(page(spec, report, cov, repo_url, commit, forks))
     if landscape:
-        report += pictures(spec, out / "landscape", only, True)
+        report += pictures(spec, out / "landscape", name, only, True)
     if canvas:
         from .canvas import canvas_page
         text, m = canvas_page(spec, repo_url, commit, forks, landscape)
-        (out / "canvas.html").write_text(text)
+        (out / "canvas.html").unlink(missing_ok=True)
+        (out / f"{name}-board.html").write_text(text)
         report.append(({"id": "canvas"}, None, m))
     return report
 
 
-def pictures(spec, out, only=None, across=False):
+def pictures(spec, out, name, only=None, across=False):
     out.mkdir(parents=True, exist_ok=True)
     ov, ovs = overview(spec)
-    boards = [ov] + spec["boards"]
+    boards, no = [ov] + spec["boards"], [0] + [n for n, _ in numbered(spec)]
     placed = place([ovs] + [scene(spec, b, b.get("_proofs", [])) for b in spec["boards"]], across)
     plain = css(lambda k: LIGHT[k])
     report = []
-    names = {f"{n}-{b['id']}" for n, b in enumerate(boards)}
+    names = {f"{name}-{n}-{b['id']}" for n, b in zip(no, boards)}
     for f in [*out.glob("*.svg"), *out.glob("*.png")]:  # pictures from before a board was added or renamed
-        if re.fullmatch(r"\d+-[\w-]+", f.stem) and f.stem not in names:
+        if re.fullmatch(rf"({re.escape(name)}-)?\d+-[\w-]+", f.stem) and f.stem not in names:
             f.unlink()
-    for n, (b, (p, m)) in enumerate(zip(boards, placed)):
+    for n, b, (p, m) in zip(no, boards, placed):
         s = svg(p, b, plain, css_faces(), True)
-        (out / f"{n}-{b['id']}.svg").write_text(s)
+        (out / f"{name}-{n}-{b['id']}.svg").write_text(s)
         if only is None or b["id"] in only:
-            png(svg(p, b, plain, legend=True), out / f"{n}-{b['id']}.png")
+            png(svg(p, b, plain, legend=True), out / f"{name}-{n}-{b['id']}.png")
         report.append((b, p, m))
     return report
 
@@ -255,7 +268,7 @@ def _detail(spec, rows=()):
     for b in spec["boards"]:
         for k in b["blocks"]:
             d[f"{b['id']}.{k['id']}"] = {"title": k["title"], "text": k.get("text", ""), "code": k.get("code", []) + k.get("covers", []),
-                                         "lines": k.get("lines"), "own": len(k.get("code", [])), "kind": k.get("kind", "step"), "board": b["id"]}
+                                         "lines": k.get("lines"), "name": k.get("name", ""), "own": len(k.get("code", [])), "kind": k.get("kind", "step"), "board": b["id"]}
     e = {}
     names = {k: v["title"] for k, v in d.items()}
     for b in spec["boards"]:
@@ -293,7 +306,7 @@ def page(spec, report, cov, repo_url, commit, forks):
     c = Counter(e["status"] for e in det["e"].values())
     var = css(lambda k: f"var(--{k})")
     secs, nav = [], []
-    for n, (b, p, m) in enumerate(report):
+    for n, (b, p, m) in zip([0] + [n for n, _ in numbered(spec)], report):
         nav.append(f'<a href="#{b["id"]}">{n or "All"}</a>')
         secs.append(f'<section id="{b["id"]}"><h2>{f"{n}. " if n else ""}{esc(b["title"])}</h2><p>{esc(b["says"])}</p>'
                     f'<div class="fig" style="max-width:{p["w"]:.0f}px">{svg(p, b)}</div>{inside(b, rows)}</section>')

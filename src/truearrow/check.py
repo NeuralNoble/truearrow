@@ -8,14 +8,15 @@ from __future__ import annotations
 
 import re
 
-from .index import WEAK
-from .kinds import KINDS, LEAVES, OUTSIDE, shown
+from .index import WEAK, hide
+from .kinds import EITHER, KINDS, LEAVES, OUTSIDE, outside, shown
+from .services import named
 
-ARROWS = {"call", "return", "next", "shares", "outside", "inferred", "end"}
+ARROWS = {"call", "return", "next", "shares", "registry", "outside", "inferred", "end"}
 HOW = {"call": "called directly", "call-by-receiver": "called on an object whose type was worked out",
        "call-by-unique-name": "called by a name only one function has", "passed-as-value": "handed over as a callback"}
 MAX_HOPS = 6
-LIMITS = {"title": 34, "text": 110, "label": 30, "board": 40, "says": 120, "ends": 40, "forks": 90}
+LIMITS = {"title": 34, "text": 110, "label": 30, "board": 40, "says": 120, "ends": 40, "forks": 90, "name": 40}
 
 
 class Checker:
@@ -30,7 +31,7 @@ class Checker:
             hit = self.ix.find(ref)
             if not hit:
                 bad.append(f"'{ref}' does not exist in the repo{self._near(ref)}")
-            elif len(hit) > 1 and ":" not in ref and "/" not in ref:
+            elif len(hit) > 1 and not re.search("[:/@]", ref):
                 bad.append(f"'{ref}' is ambiguous: {', '.join(hit[:5])}")
             else:
                 for h in hit:
@@ -41,7 +42,7 @@ class Checker:
         def owns(rel, line):
             if rng:
                 return rel in files and rng[0] <= line <= rng[1]
-            return any(self.ix.sym[s]["file"] == rel and self.ix.sym[s]["a"] <= line <= self.ix.sym[s]["b"] for s in syms)
+            return any(self.ix.sym[s]["file"] == rel and self.ix.sym[s].get("d", self.ix.sym[s]["a"]) <= line <= self.ix.sym[s]["b"] for s in syms)
         if rng and syms:
             f = next(iter(files))
             if len(files) != 1 or not any(self.ix.sym[s]["a"] <= rng[0] <= rng[1] <= self.ix.sym[s]["b"] for s in syms):
@@ -74,14 +75,18 @@ class Checker:
             w = f"block {b['id']}"
             if b.get("kind", "step") not in KINDS:
                 err.append(f"{w}: kind must be one of {sorted(KINDS)}")
-            for k in ("title", "text"):
+            for k in ("title", "text", "name"):
                 if len(b.get(k, "")) > LIMITS[k]:
                     err.append(f"{w}: {k} is {len(b[k])} characters, limit {LIMITS[k]}")
             if not b.get("title"):
                 err.append(f"{w}: needs a title")
-            if b.get("kind") in OUTSIDE:
+            if b.get("name") and b.get("code"):
+                err.append(f"{w}: 'name' is for a service outside the code; a block with 'code' shows the name of that code")
+            if outside(b):
                 if b.get("code"):
                     err.append(f"{w}: a block of kind '{b['kind']}' stands outside the code, so it has no 'code'")
+                if b["kind"] in EITHER and not b.get("name"):
+                    err.append(f"{w}: name the code it stands for in 'code'. If it is a service outside the code, give its real name: \"name\": \"S3: uploads\"")
                 continue
             if not b.get("code"):
                 err.append(f"{w}: name the code it stands for in 'code', or make it kind 'external'")
@@ -106,7 +111,7 @@ class Checker:
                 for at in f["at"]:
                     c = self.cite(at)
                     if not c or c[1] not in self.ix.branches.get(c[0], ()):
-                        err.append(f"{w}: forks: {at} is not the first line of a branch")
+                        err.append(f"{w}: forks: {at} is not the first line of a branch" + (self.ix.near_branch(*c) if c else ""))
                     elif not any(self.ix.sym[x]["file"] == c[0] and self.ix.sym[x]["a"] <= c[1] <= self.ix.sym[x]["b"]
                                  for x in syms | self.scope({"code": b.get("covers", [])})[0]):
                         err.append(f"{w}: forks: {at} is not in the block's code")
@@ -186,15 +191,15 @@ class Checker:
         return out
 
     def _ev(self, rel, line, note):
-        return {"file": rel, "line": line, "code": self.ix.line(rel, line).strip()[:160], "note": note}
+        return {"file": rel, "line": line, "code": hide(self.ix.line(rel, line).strip())[:160], "note": note}
 
     def arrow(self, a, A, B):
         kind = a.get("kind")
         if kind not in ARROWS:
             return None, f"kind must be one of {sorted(ARROWS)}"
-        ea, eb = A.get("kind") in OUTSIDE, bool(B) and B.get("kind") in OUTSIDE
+        ea, eb = outside(A), bool(B) and outside(B)
         if (ea or eb) != (kind == "outside"):
-            return None, f"arrows to or from a block outside the code ({', '.join(sorted(OUTSIDE))}), and only those, are kind 'outside'"
+            return None, f"arrows to or from a block outside the code ({', '.join(sorted(OUTSIDE))}, or a service with 'name' and no 'code'), and only those, are kind 'outside'"
         proof, e = self._try(a, A, B, ea, eb, kind, False)
         if e and any((x or {}).get("covers") for x in (A, B)):  # only fall back on folded-in helpers, and say so
             p2, e2 = self._try(a, A, B, ea, eb, kind, True)
@@ -209,7 +214,7 @@ class Checker:
             if not c:
                 return None, "when_at must look like path/file.py:123"
             if c[1] not in self.ix.branches.get(c[0], ()):
-                return None, f"when_at {at} is not the first line of a branch: {self.ix.line(*c).strip()[:80]!r}"
+                return None, f"when_at {at} is not the first line of a branch: {self.ix.line(*c).strip()[:80]!r}{self.ix.near_branch(*c)}"
             when.append(self._ev(*c, "the condition"))
         if a.get("when") and not when:
             return None, "'when' needs 'when_at' (the line of the if / while / except that decides it)"
@@ -242,7 +247,8 @@ class Checker:
 
     def _call(self, a, A, B, fs, fown, ts, town):
         if fs & ts and not A.get("lines") and not B.get("lines"):
-            return None, "both blocks stand for the same code"
+            return None, ("both blocks stand for the same code. Link the block that goes into detail from where this one is reached, "
+                          "or narrow one of the two with 'lines'")
         at = self.cite(a.get("at"))
         if B.get("lines"):  # a piece of a function is reached when the function is
             inner = self.ix.owner(self.ix.sym[next(iter(ts))]["file"], B["lines"][0])
@@ -276,7 +282,7 @@ class Checker:
                       + (" The call runs the other way: use kind 'return' or swap the ends." if back else "")
                       + f" {B['id']} is used by: {', '.join(frm) or 'nothing the graph can see'}."
                       + f" {A['id']} uses: {', '.join(to) or 'nothing'}."
-                      + " If the link is made at run time (event, registry, queue), use 'shares' or 'inferred' and cite the lines.")
+                      + f" If the code looks {B['id']} up in a table (handlers, tools, plug-ins), use 'registry'. If both name an event, queue or file, use 'shares'. Else 'inferred'.")
 
     def _return(self, a, A, B, fs, fown, ts, town):
         p, e = self._call(a, B, A, ts, town, fs, fown)
@@ -326,16 +332,58 @@ class Checker:
                 return None, f"{c[0]}:{c[1]} does not mention '{v}': {self.ix.line(*c).strip()[:90]!r}"
         return {"evidence": [self._ev(*c1, f"writes {v}"), self._ev(*c2, f"reads {v}")], "through": [v]}, None
 
+    def _registry(self, a, A, B, fs, fown, ts, town):
+        c1, c2, v = self.cite(a.get("at")), self.cite(a.get("to_at")), a.get("via", "")
+        if not c1 or not c2 or not v:
+            return None, ("'registry' needs 'via' (the table's name), 'at' (the line in A that reads it) and 'to_at' (the line that puts B in it: "
+                          "the decorator above B, or the call that registers it)")
+        has = lambda text: re.search(rf"(?<![A-Za-z0-9_]){re.escape(v)}(?![A-Za-z0-9_])", text)
+        if not fown(*c1) or not has(self.ix.line(*c1)):
+            return None, f"{c1[0]}:{c1[1]} is not a line of {A['id']} that reads {v}: {self.ix.line(*c1).strip()[:90]!r}"
+        text, names = self.ix.line(*c2), set(re.findall(r"[A-Za-z_]\w*", self.ix.line(*c2)))
+        above = [s for s in ts if self.ix.sym[s]["file"] == c2[0] and self.ix.sym[s].get("d", 0) <= c2[1] <= self.ix.sym[s]["n"] and "d" in self.ix.sym[s]]
+        mine = above or [s for s in ts if self.ix.sym[s]["qual"].split(".")[-1].split("#")[0] in names]
+        if not mine:
+            return None, f"{c2[0]}:{c2[1]} neither stands above {B['id']} nor names it: {text.strip()[:90]!r}"
+        by, n = None, c2[1]
+        while n > 0 and not has(self.ix.line(c2[0], n)) and self.ix.line(c2[0], n)[:1] in " \t})]":  # an entry of a table written over several lines
+            n -= 1
+        if not has(self.ix.line(c2[0], n)):  # or a helper puts it there
+            by = next((s for x in sorted(names) for s in self.ix.byname.get(x, ()) if s not in ts and
+                       any(has(self.ix.line(self.ix.sym[s]["file"], l)) for l in range(self.ix.sym[s]["a"], self.ix.sym[s]["b"] + 1))), None)
+            if not by:
+                return None, f"nothing on {c2[0]}:{c2[1]} puts anything in {v}: {text.strip()[:90]!r}"
+        ev = [self._ev(*c1, f"looks it up in {v}")] + ([self._ev(self.ix.sym[by]["file"], next(l for l in range(self.ix.sym[by]["a"], self.ix.sym[by]["b"] + 1)
+              if has(self.ix.line(self.ix.sym[by]["file"], l))), f"{self.ix.sym[by]['qual']} fills {v}")] if by else [])
+        return {"evidence": ev + [self._ev(*c2, f"puts {self.ix.sym[sorted(mine)[0]]['qual']} in {v}")], "through": [v]}, None
+
     def _outside(self, a, A, B, fs, fown, ts, town):
         c = self.cite(a.get("at"))
         own = fown or town
+        if not own:
+            return None, "both ends stand outside the code, so nothing here can prove it. Start from the block that the code talks to"
         if not c or not own(*c):
             return None, "'outside' needs 'at': the line, inside the code end, where data leaves or enters the program"
-        kind = (B if B.get("kind") in OUTSIDE else A)["kind"]
+        far = B if outside(B) else A
+        kind, words = far["kind"], far.get("name", "")
+        ev = [self._ev(*c, "where it leaves or enters the program")]
+        if words:
+            hit = named(self.ix, words, kind)
+            here = [x for x in hit[1] if x[0] == c[0]] if hit else []
+            near = kind not in EITHER or any(self.ix.line(c[0], n) and re.search(KINDS[kind][3], self.ix.line(c[0], n), re.I) for n in range(max(1, c[1] - 6), c[1] + 7))
+            if hit and (here or near):  # the service is set up in this file, or elsewhere and this line shows one of its kind
+                ev.append(self._ev(*(here or hit[1])[0], f"{hit[0]} is set up here"))
+            elif not any(re.search(rf"(?<![A-Za-z0-9]){re.escape(x)}(?![A-Za-z0-9])", "\n".join(self.ix.text(c[0])), re.I)
+                         for x in re.findall(r"\w{2,}", words.split(":")[0])):
+                return None, (f"nothing in {c[0]} speaks of '{words.split(':')[0]}'. Run 'services' to see which ones the code sets up, "
+                              "or use kind 'service' without 'name'")
+            elif not near:
+                return None, f"nothing near {a['at']} shows that '{words}' is a {kind}: cite the line that does, or use kind 'service'"
+            return {"evidence": ev, "through": []}, None
         near = [i for i in self.ix.byfile.get(c[0], ()) if self.ix.sym[i]["a"] <= c[1] <= self.ix.sym[i]["b"]]
         if KINDS[kind][3] and not shown(self.ix, near[:1], [max(1, c[1] - 6), c[1] + 6], kind):
             return None, f"nothing near {a['at']} shows a {kind}: cite the line that does, or use kind 'service' or 'external'"
-        return {"evidence": [self._ev(*c, "where it leaves or enters the program")], "through": []}, None
+        return {"evidence": ev, "through": []}, None
 
     def _end(self, a, A, B, fs, fown, ts, town):
         c = self.cite(a.get("at"))

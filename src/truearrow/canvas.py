@@ -12,7 +12,7 @@ from math import log
 from .fonts import css_faces, width, wrap
 from .layout import place, route, scene
 from .lint import _cross, _segs, measure
-from .render import LOOK, SHEET, SHEET_CSS, _detail, css, draw, esc, key, looks
+from .render import LOOK, SHEET, SHEET_CSS, _detail, css, draw, esc, key, looks, numbered
 
 RIM, BAND, TRACK, EDGE = 14, 46, 13, 26      # space inside a frame, its title strip, between two lines, beside a frame
 
@@ -22,7 +22,7 @@ def canvas(spec, across=False):
     boards = spec["boards"]
     placed = [p for p, _ in place([scene(spec, b, b.get("_proofs", [])) for b in boards], across, pin=True)]
     frames = [{"id": b["id"], "n": n, "title": f"{n}. {b['title']}", "p": p, "w": p["w"] + 2 * RIM, "h": p["h"] + 2 * RIM + BAND, "tx": RIM + 6}
-              for n, (b, p) in enumerate(zip(boards, placed), 1)]
+              for (n, b), p in zip(numbered(spec), placed)]
     joins = _joins(spec, frames, across)
     if not across:
         _titles(frames, joins)
@@ -99,7 +99,7 @@ def _arrange(frames, joins, across):
         rows = [frames[i:i + n] for i in range(0, len(frames), n)]
         a = sum(max(r[i][u] for r in rows if i < len(r)) + 90 for i in range(n))
         b = sum(max(f[v] for f in r) + 160 for r in rows)
-        return abs(log((b / a if across else a / b) / 1.6))
+        return abs(log((b / a if across else a / b) / 1.6)) + (len(rows) * n - len(frames)) / (len(rows) * n)  # screen shape, and few empty places
     per = min(range(1, len(frames) + 1), key=shape)
     for i, f in enumerate(frames):
         f["row"], f["col"] = divmod(i, per)
@@ -243,7 +243,7 @@ PAGE = r"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name
 #walk{left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));white-space:nowrap} #walk span{min-width:104px;text-align:center;font-size:14px;color:var(--soft)}
 #key{left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:block} #key summary{list-style:none;display:grid;place-items:center} #key summary::-webkit-details-marker{display:none} #key svg{display:block;width:300px;height:auto}
 #mini{position:fixed;right:12px;top:12px;z-index:1;width:190px;background:var(--card);border:1px solid var(--edge);border-radius:10px;padding:6px;cursor:pointer} #mini svg{display:block;width:100%;height:auto;max-height:190px}
-#mini rect{fill:var(--edge)} #mini #seen{fill:var(--accent);fill-opacity:.14;stroke:var(--accent);stroke-width:26}
+#mini[hidden]{display:none} #mini rect{fill:var(--edge)} #mini #seen{fill:var(--accent);fill-opacity:.14;stroke:var(--accent);stroke-width:26}
 @@SHEETCSS@@
 #sheet{z-index:4} h4{margin:12px 0 2px} li{margin:6px 0;color:var(--soft)} ul{padding-left:18px} p{margin:4px 0 12px;color:var(--soft)} summary{cursor:pointer} code{font-family:ui-monospace,Menlo,monospace;font-size:.82em;overflow-wrap:anywhere;color:var(--ink)}
 @media(min-width:800px){#sheet{left:auto;top:0;bottom:0;width:390px;max-height:none;border-top:0;border-left:1px solid var(--line)} .open #zoom{right:402px} .open #mini{display:none}}
@@ -261,7 +261,7 @@ PAGE = r"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],map=$('#map'),world=$('#world'),seen=$('#seen'),body=document.body;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,[W,H]=D.size;let x=0,y=0,k=1,run=0;
 const low=()=>Math.min(innerWidth/W,innerHeight/H)*.6;
-function paint(){world.setAttribute('transform',`translate(${x} ${y}) scale(${k})`);map.classList.toggle('away',k<.34);
+function paint(){world.setAttribute('transform',`translate(${x} ${y}) scale(${k})`);map.classList.toggle('away',k<.34);$('#mini').hidden=x>=0&&y>=0&&x+W*k<=innerWidth&&y+H*k<=innerHeight;
  for(const[a,v]of[['x',-x/k],['y',-y/k],['width',innerWidth/k],['height',innerHeight/k]])seen.setAttribute(a,v)}
 function hold(){const m=80;x=Math.min(innerWidth-m,Math.max(m-W*k,x));y=Math.min(innerHeight-m,Math.max(m-H*k,y))}
 function zoom(f,px=innerWidth/2,py=innerHeight/2){cancelAnimationFrame(run);const n=Math.min(3,Math.max(low(),k*f));x=px-(px-x)*n/k;y=py-(py-y)*n/k;k=n;hold();paint()}

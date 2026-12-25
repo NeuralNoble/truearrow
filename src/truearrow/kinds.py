@@ -10,17 +10,32 @@ KINDS = {
     "tool": ("tool", "step", "tool", r"tool"),
     "timer": ("runs on a clock", "step", "timer", r"cron|sched|timer|timeout|interval|sleep|heartbeat|every_|next_run|nextRun"),
     "group": ("several similar things", "group", None, None),
-    "database": ("database", "database", None, r"sqlite|\bsql\b|\bselect\b.+\bfrom\b|insert\s+into|\bdb\b|_db\b|\bDb\b|database|postgres|mysql|mongo|redis|prisma|kysely"),
-    "file": ("file", "file", None, r"\bopen\(|read_text|write_text|read_bytes|write_bytes|\bfs\b|readFile|writeFile|appendFile|\.jsonl?\b|\.md\b|\.ya?ml\b|\.toml\b|atomic_write"),
-    "queue": ("queue", "store", "queue", r"queue|mailbox|deque|enqueue|put_nowait"),
+    "function": ("cloud function", "step", "function", r"lambda_handler|functions_framework|\bon(Request|Call|Schedule|ObjectFinalized|DocumentCreated)\b|APIGateway\w*(Event|Handler)|\bhandler\b.*\bevent\b|\bevent, ?context\b"),
+    "server": ("server or container", "step", "server", r"\blisten\(|\bserve\b|serve_forever|uvicorn|HTTPServer|createServer|\bexpress\(|FastAPI\(|Flask\(|docker|container|kubernetes|\bk8s\b"),
+    "database": ("database", "database", "database", r"sqlite|\bsql\b|\bselect\b.+\bfrom\b|insert\s+into|\bdb\b|_db\b|\bDb\b|database|postgres|mysql|mongo|redis|prisma|kysely|dynamo|\b[Tt]able\b.*\.(get|put|update|delete|query)"),
+    "storage": ("file storage", "store", "storage", r"\bs3\b|\bs3_|bucket|blob|object_?storage|(put|get|upload|download)_?(object|file)"),
+    "file": ("file", "file", "file", r"\bopen\(|read_text|write_text|read_bytes|write_bytes|\bfs\b|readFile|writeFile|appendFile|\.jsonl?\b|\.md\b|\.ya?ml\b|\.toml\b|atomic_write"),
+    "queue": ("queue", "store", "queue", r"queue|mailbox|deque|enqueue|put_nowait|\bsqs\b|\bsns\b|pubsub|kafka"),
     "store": ("kept data", "store", None, None),
+    "api": ("entry for requests (API)", "step", "api", r"\broutes?\b|router|endpoint|\.(get|post|put|delete|patch)\(\s*[\"'`]/|gateway|do_(GET|POST)|requestContext|\bevent(\.|\[[\"'])(body|headers|httpMethod|pathParameters|queryStringParameters)\b"),
+    "login": ("login", "step", "login", r"log_?in|sign_?in|auth(?!or)|oauth|\bjwt\b|password|session_token|cognito"),
+    "secrets": ("secrets", "store", "secrets", r"secret|credential|keyring|key_?vault|\bvault\b|api_?key|parameter_?store"),
     "person": ("person", "external", "person", None),
     "model": ("AI model", "external", "model", r"model|\bllm|_llm|stream|provider|completion|\bchat\b|\binfer(ence)?\b|prompt"),
     "service": ("outside service", "external", "service", None),
     "external": ("outside the program", "external", None, None),
 }
 OUTSIDE = {"external", "person", "model", "service"}      # stands outside the code
-KEEPS = {"store", "database", "file", "queue"}            # holds data, so nothing has to follow it
+# These stand for code of the repo if the block names some, and for a service outside it if not. Such a service needs its real name.
+EITHER = {"function", "server", "database", "storage", "queue", "api", "timer", "login", "secrets"}
+KEEPS = {"store", "database", "file", "queue", "storage", "secrets"}            # holds data, so nothing has to follow it
+
+
+def outside(block):
+    kind = block.get("kind", "step")
+    return kind in OUTSIDE or kind in EITHER and not block.get("code")
+
+
 LEAVES = re.compile(r"\b(return|raise|throw|break|continue|exit|abort|reject)\b")
 
 
@@ -38,7 +53,7 @@ def shown(index, syms, lines, kind):
                   and index.sym[d]["kind"] == "func" and (not lines or any(lines[0] <= l <= lines[1] for l in at)))
     for s in sorted(syms) + near:  # its own lines first, then the functions it calls
         y = index.sym[s]
-        a, b = (lines if s in syms else None) or (y["a"], min(y["b"], y["a"] + 1500))
+        a, b = (lines if s in syms else None) or (y.get("d", y["a"]), min(y["b"], y["a"] + 1500))
         for n in range(a, b + 1):
             t = index.line(y["file"], n)
             if pat.search(t) and not re.match(r"\s*(#|//|\*|/\*)", t):
@@ -50,14 +65,22 @@ def _p(d, **k):
     return f'<path d="{d}" ' + " ".join(f'{a.replace("_", "-")}="{v}"' for a, v in k.items()) + "/>"
 
 
-# drawn for this project on a 16 x 16 grid, plain outlines
+# drawn for this project on a 24 x 24 grid: plain signs for a kind of thing, never the logo of a company
 ICONS = {
-    "person": _p("M8 8a3 3 0 1 0 0-6a3 3 0 0 0 0 6zM2.5 14.5c0-3 2.4-5 5.5-5s5.5 2 5.5 5"),
-    "model": _p("M4 4h8v8H4zM6.5 6.5h3v3h-3zM6 4V1.5M10 4V1.5M6 14.5V12M10 14.5V12M4 6H1.5M4 10H1.5M14.5 6H12M14.5 10H12"),
-    "service": _p("M4.5 12.5h7a2.8 2.8 0 0 0 .5-5.5a4 4 0 0 0-7.7-.6A3.1 3.1 0 0 0 4.5 12.5z"),
-    "tool": _p("M13.8 4.2l-2.3 2.3l-2-2l2.3-2.3a3.8 3.8 0 0 0-5 4.8L2.2 11.6a1.6 1.6 0 0 0 2.2 2.2L9 9.2a3.8 3.8 0 0 0 4.8-5z"),
-    "timer": _p("M8 14.2A6.2 6.2 0 1 0 8 1.8a6.2 6.2 0 0 0 0 12.4zM8 4.6V8l2.4 1.6"),
-    "queue": _p("M1.2 5.5h3.4v5H1.2zM6.3 5.5h3.4v5H6.3zM11.4 5.5h3.4v5h-3.4z"),
+    "function": _p("M13.2 2.8L5 13.6h5.6l-1.2 7.6L18.6 10H12.5z"),
+    "server": _p("M5.5 3.8h13a1.7 1.7 0 0 1 1.7 1.7v3.6a1.7 1.7 0 0 1-1.7 1.7h-13a1.7 1.7 0 0 1-1.7-1.7V5.5a1.7 1.7 0 0 1 1.7-1.7zM5.5 13.2h13a1.7 1.7 0 0 1 1.7 1.7v3.6a1.7 1.7 0 0 1-1.7 1.7h-13a1.7 1.7 0 0 1-1.7-1.7v-3.6a1.7 1.7 0 0 1 1.7-1.7zM7.4 7.3h.01M7.4 16.7h.01M11.5 7.3h5.2M11.5 16.7h5.2"),
+    "storage": _p("M4 6.6l2 12.1c.2 1.2 2.9 2.1 6 2.1s5.8-.9 6-2.1l2-12.1M4 6.4a8 2.8 0 1 0 16 0a8 2.8 0 1 0-16 0z"),
+    "database": _p("M4.8 5.8a7.2 2.8 0 1 0 14.4 0a7.2 2.8 0 1 0-14.4 0V18.2a7.2 2.8 0 0 0 14.4 0V5.8M4.8 12a7.2 2.8 0 0 0 14.4 0"),
+    "file": _p("M6 2.8h8l4.5 4.5v13.9H6zM14 2.8v4.5h4.5M9 12h6.5M9 16h6.5"),
+    "queue": _p("M2.4 8h5v8h-5zM9.5 8h5v8h-5zM16.6 8h5v8h-5z"),
+    "api": _p("M3.6 20.6V11.2a8.4 8.4 0 0 1 16.8 0v9.4M1.8 20.6h20.4M8 14.6h8M12.9 11.4l3.2 3.2l-3.2 3.2"),
+    "timer": _p("M12 21.2a9.2 9.2 0 1 0 0-18.4a9.2 9.2 0 0 0 0 18.4zM12 7v5l3.6 2.3"),
+    "login": _p("M6.8 2.8h10.4a1.8 1.8 0 0 1 1.8 1.8v14.8a1.8 1.8 0 0 1-1.8 1.8H6.8a1.8 1.8 0 0 1-1.8-1.8V4.6a1.8 1.8 0 0 1 1.8-1.8zM10 5.6h4M12 13.2a2.2 2.2 0 1 0 0-4.4a2.2 2.2 0 0 0 0 4.4zM8 18.2c.3-2 1.9-3 4-3s3.7 1 4 3"),
+    "secrets": _p("M7.4 16.2a4.2 4.2 0 1 0 0-8.4a4.2 4.2 0 0 0 0 8.4zM11.6 12h10M17.2 12v3.6M20.8 12v2.6"),
+    "person": _p("M12 11.8a4.4 4.4 0 1 0 0-8.8a4.4 4.4 0 0 0 0 8.8zM3.8 21c0-4.4 3.6-7 8.2-7s8.2 2.6 8.2 7"),
+    "model": _p("M6 6h12v12H6zM9.7 9.7h4.6v4.6H9.7zM9 6V2.6M15 6V2.6M9 21.4V18M15 21.4V18M6 9H2.6M6 15H2.6M21.4 9H18M21.4 15H18"),
+    "service": _p("M7 18.8h10.4a4.2 4.2 0 0 0 .7-8.3a6 6 0 0 0-11.5-.9A4.7 4.7 0 0 0 7 18.8z"),
+    "tool": _p("M20.7 6.3l-3.4 3.4l-3-3l3.4-3.4a5.7 5.7 0 0 0-7.5 7.2L3.3 17.4a2.4 2.4 0 0 0 3.3 3.3l6.9-6.9a5.7 5.7 0 0 0 7.2-7.5z"),
 }
 
 
@@ -81,4 +104,4 @@ def outline(kind, w, h):
 
 def above(kind):
     """Room a shape or its icon needs above the title, and below the last line."""
-    return (18 if KINDS.get(kind, KINDS["step"])[2] else 0) + (8 if kind == "database" else 0), 4 if kind == "database" else 0
+    return (28 if KINDS.get(kind, KINDS["step"])[2] else 0) + (8 if kind == "database" else 0), 4 if kind == "database" else 0

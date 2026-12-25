@@ -20,6 +20,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 from . import graphs
+from .services import scan
 
 GRAMMARS = {
     ".py": ("python", "language"), ".js": ("javascript", "language"), ".jsx": ("javascript", "language"),
@@ -56,6 +57,25 @@ def last(qual):
     return re.sub(r"#\d+$", "", qual).split(".")[-1]
 
 
+KEYED = re.compile(r"""((?:pass(?:word|wd|phrase)?|pwd|secret|token|api_?key|access_?key|private_?key|credentials?)\w*["']?\s*(?::\s*\w+\s*)?[:=]\s*[brfu]{0,2}["'`])([^"'`\s]{6,})(?=["'`])""", re.I)
+SHAPED = re.compile(r"\b(AKIA[0-9A-Z]{12,}|gh[pousr]_\w{20,}|github_pat_\w{20,}|sk-[\w-]{16,}|sk_(live|test)_\w{10,}|xox[abprs]-[\w-]{10,}|AIza[\w-]{30,}|eyJ[\w-]{15,}\.[\w-]{10,}\.[\w-]+)|(?<=://)[^/\s:@\"']+:[^/\s@\"'{}$]+(?=@)")
+
+
+def hide(text):
+    """A line of code without passwords and keys that are written straight into it. Pages are passed on, so none may get in."""
+    return SHAPED.sub("(hidden)", KEYED.sub(lambda m: m[1] + "(hidden)", text))
+
+
+def repo_name(origin, folder):
+    """What the repo is called, safe in a file name: from its git remote, or else its folder."""
+    remote = re.search(r"[/:]([^/:]+?)(\.git)?/*$", origin.strip())
+    for x in (remote[1] if remote else "", Path(folder).name):
+        x = re.sub(r"[^\w.-]+", "-", x).strip("-.")[:60].strip("-.")
+        if x:
+            return x
+    return "repo"
+
+
 def _parser(ext):
     from tree_sitter import Language, Parser
     mod, fn = GRAMMARS[ext]
@@ -71,7 +91,9 @@ class _File:
         self.defs, self.uses, self.branches, self.loops = [], [], set(), []
         self.splits = []                    # places where the path can go two ways, see _split
         self.handed = []                    # functions written straight into an object: (writer, function, line)
+        self.blind = []                     # (scope, line) of calls to something held in a variable or a table
         self.typed = set()                  # (line, name) used only as a type
+        self.brought = {}                   # name -> the module it says it comes from
         self.bases = {}                     # class -> names of its parents
         self.hints = defaultdict(set)       # (scope, variable) -> names of types it was given
         tree = parser.parse(src)
@@ -99,6 +121,12 @@ class _File:
                     self.loops.append((start, node.end_point.row + 1))
                 self._split(node)
             self._hint(node, scope)
+            if t == "import_from_statement" and node.child_by_field_name("module_name") is not None:  # Python
+                for c in node.children_by_field_name("name"):
+                    if c.type == "dotted_name":
+                        self.brought[c.text.decode("utf8", "replace")] = node.child_by_field_name("module_name").text.decode("utf8", "replace")
+            if CALLY.search(t) and node.is_named and (f := node.child_by_field_name("function")) is not None and re.search(r"subscript", f.type):
+                self.blind.append((".".join(scope), start))
             name = None
             if DEF.search(t):
                 name = self._name(node)
@@ -123,7 +151,7 @@ class _File:
                 scope = scope + (text,)
                 self.defs.append((".".join(scope), start, node.end_point.row + 1,
                                   "class" if CLASSY.search(t) and "method" not in t else "func",
-                                  name.start_point.row + 1))
+                                  name.start_point.row + 1, *self._decorators(node)))
                 def_name = name.id
                 if CLASSY.search(t) and "method" not in t:
                     up = [c for c in node.children if re.search(r"superclass|heritage|base|implements|extends|delegation|argument_list", c.type)]
@@ -135,6 +163,20 @@ class _File:
             for c in reversed(node.children):
                 if c.id != def_name:
                     stack.append((c, scope, False))
+
+    @staticmethod
+    def _decorators(node):
+        """First line of what stands above a function (@tool("send") and the like), and the names used there."""
+        up, found = node.parent, [c for c in node.children if c.type == "decorator"]
+        if up is not None and up.type == "decorated_definition":  # Python
+            found += [c for c in up.children if c.type == "decorator"]
+        elif up is not None:  # TypeScript puts them beside a method, or beside `export`
+            c = node.prev_sibling
+            while c is not None and c.type == "decorator":
+                found.append(c)
+                c = c.prev_sibling
+        names = [re.match(r"@\s*([\w.]+)", c.text.decode("utf8", "replace")) for c in found]
+        return min((c.start_point.row + 1 for c in found), default=None), sorted({m[1].split(".")[-1] for m in names if m})
 
     def _split(self, node):
         """One question the code asks: [line, kind, lines if yes, how yes ends, lines if no, how no ends, function lines, loop lines]."""
@@ -251,7 +293,9 @@ def _read(job):
         ext = Path(rel).suffix
         if ext not in _read.parsers:
             _read.parsers[ext] = _parser(ext)
-        f = _File(rel, (Path(root) / rel).read_bytes(), _read.parsers[ext])
+        src = (Path(root) / rel).read_bytes()
+        f = _File(rel, src, _read.parsers[ext])
+        f.services = scan(src.decode("utf8", "replace"))
         f.hints = dict(f.hints)
         return rel, f, None
     except Exception as e:  # a file that cannot be parsed is reported, never hidden
@@ -266,11 +310,14 @@ class Index:
 
     def __init__(self, data):
         self.repo = data["repo"]
+        self.name = data.get("name") or repo_name("", self.repo)  # goes on every file and page
         self.sym = data["symbols"]          # id -> {file, qual, a, b, kind}
         self.edges = data["edges"]          # [src, dst, how, [lines]]
         self.branches = {f: set(v) for f, v in data["branches"].items()}
         self.loops = data["loops"]
         self.splits = data.get("splits", {})
+        self.services = data.get("services")
+        self.blind = data.get("blind", {})  # id -> lines that call something held in a variable or a table
         self.commit = data.get("commit")
         self.stats = data.get("stats", {})
         self.out, self.inn = defaultdict(list), defaultdict(list)
@@ -303,11 +350,13 @@ class Index:
                     parsed[rel] = f
         for rel, f in parsed.items():
             # the longest body keeps the plain name; overload stubs and same-named siblings get a number
-            for qual, a, b, kind, nameline in sorted(f.defs, key=lambda d: d[1] - d[2]):
+            for qual, a, b, kind, nameline, above, deco in sorted(f.defs, key=lambda d: d[1] - d[2]):
                 sid, n = f"{rel}:{qual}", 2
                 while sid in symbols:
                     sid, n = f"{rel}:{qual}#{n}", n + 1
                 symbols[sid] = {"file": rel, "qual": sid[len(rel) + 1:], "a": a, "b": b, "kind": kind, "n": nameline}
+                if deco:
+                    symbols[sid] |= {"d": above, "deco": deco}
         edges = defaultdict(lambda: defaultdict(set))
         byname = defaultdict(list)
         for i, s in symbols.items():
@@ -323,6 +372,8 @@ class Index:
         known, alias = cls._merge(rows, symbols, edges, parsed)
         cls._inherits(parsed, symbols, edges, byname)
         whose = cls._receivers(parsed, symbols, edges, byname)
+        slots = {v for f in parsed.values() for (_, v), t in f.hints.items() if "Callable" in t}
+        blind = {f"{rel}:{scope}": {n for s, n in f.blind if s == scope} for rel, f in parsed.items() for scope, _ in f.blind}
         # second pass: every line a name is used on, plus names handed over as values
         for rel, f in parsed.items():
             for scope, name, line, called, owner in f.uses:
@@ -331,6 +382,8 @@ class Index:
                     src = f"{rel}:"
                     symbols.setdefault(src, {"file": rel, "qual": "", "a": 1, "b": 10 ** 9, "kind": "file", "n": 1})
                 cands = byname.get(name)
+                if called and scope and rel not in closed and (name in slots if owner else not cands and any((n, name) in f.hints for n in cls._scopes(scope))):
+                    blind.setdefault(f"{rel}:{scope}", set()).add(line)
                 if not cands:
                     if not called:  # `import { a as b }`: b handed over is a handed over
                         for h, lines in known.get(src, {}).items():
@@ -367,6 +420,9 @@ class Index:
                         t = f"{rel}:{name}"
                         nested = f"{rel}:{scope}.{name}"
                         hit = [nested] if nested in symbols else [t] if t in symbols else []
+                        if not hit and name in f.brought:  # a path set up at deploy time: go by the name of the module's file
+                            home = [c for c in cands if symbols[c]["file"].rsplit("/", 1)[-1] == f.brought[name].split(".")[-1] + ".py" and symbols[c]["qual"] == name]
+                            hit = home if len(home) == 1 else []
                     if not hit and len(cands) == 1 and len(name) > 5 and owner is not None:
                         hit, how = cands, "call-by-unique-name"
                     if not hit:
@@ -386,11 +442,14 @@ class Index:
                 if a in symbols and b in symbols and a != b:
                     edges[(a, b)]["passed-as-value"].add(line)
         commit = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+        origin = subprocess.run(["git", "-C", str(repo), "remote", "get-url", "origin"], capture_output=True, text=True).stdout
         data = {
-            "repo": str(repo), "commit": commit or None, "symbols": symbols,
+            "repo": str(repo), "name": repo_name(origin, repo), "commit": commit or None, "symbols": symbols,
             "edges": [[s, d, how, sorted(l)] for (s, d), hs in edges.items() for how, l in hs.items() if l],
             "branches": {r: sorted(f.branches) for r, f in parsed.items()},
             "loops": {r: f.loops for r, f in parsed.items()},
+            "services": {r: f.services for r, f in parsed.items() if f.services},
+            "blind": {i: sorted(l) for i, l in blind.items()},
             "splits": {r: f.splits for r, f in parsed.items() if f.splits},
             "stats": {"files": len(files), "failed": failed, "graph": " + ".join(used)},
         }
@@ -517,8 +576,10 @@ class Index:
         return t[n - 1] if 0 < n <= len(t) else ""
 
     def find(self, ref):
-        """Symbols a reference names: file:Qual.name, Qual.name, name, or a file/folder."""
+        """Symbols a reference names: file:Qual.name, Qual.name, name, a file/folder, or @name for all with that decorator."""
         ref = ref.strip()
+        if ref.startswith("@"):
+            return [i for i, s in self.sym.items() if ref[1:] in s.get("deco", ())]
         if ref in self.sym:
             return [ref]
         if ":" in ref:
@@ -532,6 +593,11 @@ class Index:
         if "/" in ref or "." in ref:
             return [i for i, s in self.sym.items() if s["file"] == ref or s["file"].startswith(ref.rstrip("/") + "/")]
         return []
+
+    def near_branch(self, rel, n):
+        """Words that lead from a line which starts no branch to the closest one that does."""
+        b = min(self.branches.get(rel, ()), key=lambda l: (abs(l - n), l), default=None)
+        return f". The closest one starts on line {b}: {self.line(rel, b).strip()[:80]!r}" if b and abs(b - n) <= 12 else ""
 
     def members(self, sid):
         """A symbol plus everything defined inside it."""

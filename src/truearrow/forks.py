@@ -22,6 +22,8 @@ import re
 from collections import Counter, defaultdict
 
 from .check import Checker
+from .index import hide
+from .kinds import KEEPS
 
 SMALL_FUNCTION = 12
 
@@ -33,12 +35,14 @@ class Forks:
         self.blocks = defaultdict(set)      # function -> blocks it belongs to
         self.own = defaultdict(set)         # function -> blocks that name it in `code`
         self.parts = defaultdict(list)      # file -> (block, first line, last line) for blocks that are part of a function
-        self.groups, self.overview = set(), {f"{b['id']}.{k['id']}" for b in spec["boards"] if b["id"] == first for k in b["blocks"]}
+        self.groups, self.quiet, self.overview = set(), set(), {f"{b['id']}.{k['id']}" for b in spec["boards"] if b["id"] == first for k in b["blocks"]}
         for b in spec["boards"]:
             for k in b["blocks"]:
                 name = f"{b['id']}.{k['id']}"
                 if k.get("kind") == "group":
                     self.groups.add(name)
+                if b["id"] == first and k.get("kind") in KEEPS:
+                    self.quiet.add(name)     # a data block on the overview is used by nearly everything, so reaching it says nothing
                 for key in ("code", "covers"):
                     for ref in k.get(key, []):
                         for h in index.find(ref):
@@ -93,7 +97,7 @@ class Forks:
                 for d, how, lines in self.ix.out.get(s, ()):
                     if how not in ("inherits", "unsure") and d != s and (d in self.own or d not in self.skipped) and self.ix.sym[d]["kind"] == "func":
                         for l in lines:
-                            u[l] |= self.reach(d) - self.groups
+                            u[l] |= self.reach(d) - self.groups - self.quiet
             for name, a, _ in self.parts.get(rel, ()):
                 u[a].add(name)
             for l, to in self.leaves.get(rel, ()):
@@ -156,6 +160,7 @@ class Forks:
             if len(t) > 110 or t.count("(") <= t.count(")"):
                 break
             t += " " + self.ix.line(rel, n).strip()
+        t = hide(t)
         return t if len(t) <= 120 else t[:117] + "..."
 
     def report(self):
@@ -189,6 +194,6 @@ class Forks:
                     state = "listed"         # in a helper folded into the block: readers see it listed, without words
                 n[state] += 1
                 rows[at] = {"at": f"{rel}:{line}", "block": self.told[at][0] if state == "told" else mine[0], "state": state, "what": what,
-                            "to": sorted(to - self.overview) or sorted(to), "code": self.asks(*at),
+                            "to": sorted(to - self.overview, key=lambda b: (b.split(".")[0] != mine[0].split(".")[0], b)) or sorted(to), "code": self.asks(*at),
                             "words": self.told.get(at, (0, ""))[1] or self.left.get(at, "") or self.drawn.get(at, "")}
         return n, list(rows.values())
