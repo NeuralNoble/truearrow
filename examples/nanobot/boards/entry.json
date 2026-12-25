@@ -1,0 +1,213 @@
+{
+ "id": "entry",
+ "title": "How a chat message gets in",
+ "says": "From pressing send in your chat app until the agent starts to think.",
+ "blocks": [
+  {
+   "id": "app",
+   "title": "Your chat app",
+   "text": "Telegram, Slack, email, the web page and many more",
+   "kind": "external"
+  },
+  {
+   "id": "check",
+   "title": "Is this person allowed?",
+   "text": "Looks for you on the allow list, or among people already approved",
+   "kind": "decision",
+   "code": [
+    "nanobot/channels/base.py:BaseChannel._handle_message"
+   ],
+   "lines": [
+    253,
+    263
+   ],
+   "covers": [
+    "nanobot/channels/base.py:BaseChannel.is_allowed"
+   ]
+  },
+  {
+   "id": "pair",
+   "title": "Reply with a pairing code",
+   "text": "Private chats only. The owner can use the code to approve you",
+   "kind": "step",
+   "code": [
+    "nanobot/channels/base.py:BaseChannel._send_pairing_reply"
+   ],
+   "covers": [
+    "nanobot/pairing/store.py"
+   ]
+  },
+  {
+   "id": "queue",
+   "title": "Incoming queue",
+   "text": "One waiting list, in memory, shared by every chat app",
+   "kind": "store",
+   "code": [
+    "nanobot/bus/queue.py:MessageBus.publish_inbound",
+    "nanobot/bus/queue.py:MessageBus.consume_inbound"
+   ]
+  },
+  {
+   "id": "sort",
+   "title": "Read and sort",
+   "text": "Takes the next message and spots commands that must not wait, such as /stop",
+   "kind": "step",
+   "code": [
+    "nanobot/agent/loop.py:AgentLoop._dispatch_inbound"
+   ],
+   "covers": [
+    "nanobot/agent/loop.py:AgentLoop.run"
+   ]
+  },
+  {
+   "id": "command",
+   "title": "Run the slash command",
+   "text": "Built-in commands such as /stop, /help or /new. Most reply without asking the model",
+   "kind": "step",
+   "code": [
+    "nanobot/agent/loop.py:AgentLoop._dispatch_command",
+    "nanobot/agent/loop.py:AgentLoop._dispatch_command_inline"
+   ],
+   "covers": [
+    "nanobot/command/router.py:CommandRouter.dispatch",
+    "nanobot/command/router.py:CommandRouter.dispatch_priority",
+    "nanobot/agent/loop.py:AgentLoop._prepare_command_expansion",
+    "nanobot/command/router.py:CommandRouter._invalid_command_response"
+   ]
+  },
+  {
+   "id": "inbox",
+   "title": "This chat's own line",
+   "text": "Each chat has its own queue. The first message starts a worker for that chat",
+   "kind": "store",
+   "code": [
+    "nanobot/agent/session_inbox.py:SessionInboxes.enqueue",
+    "nanobot/agent/session_inbox.py:SessionInbox.next_turn"
+   ],
+   "covers": [
+    "nanobot/agent/session_inbox.py:SessionInboxes._put",
+    "nanobot/agent/loop.py:AgentLoop._enqueue_session_message",
+    "nanobot/agent/loop.py:AgentLoop._start_session_worker",
+    "nanobot/agent/loop.py:AgentLoop._prepare_followup",
+    "nanobot/session/state.py:SessionState.queue_followup"
+   ]
+  },
+  {
+   "id": "worker",
+   "title": "Take one message at a time",
+   "text": "The chat is locked while a message is handled, so two answers never mix",
+   "kind": "step",
+   "code": [
+    "nanobot/agent/loop.py:AgentLoop._run_session_queue",
+    "nanobot/agent/loop.py:AgentLoop._dispatch_one"
+   ],
+   "covers": [
+    "nanobot/agent/loop.py:AgentLoop._process_message",
+    "nanobot/agent/loop.py:AgentLoop._resolve_turn_targets",
+    "nanobot/agent/loop.py:AgentLoop._execute_turn",
+    "nanobot/agent/loop.py:AgentLoop._run_turn_stage",
+    "nanobot/agent/turn_delivery.py:TurnDeliveryFactory.create",
+    "nanobot/agent/loop.py:AgentLoop._cancel_pending_messages",
+    "nanobot/agent/loop.py:AgentLoop._resolve_workspace_scope"
+   ]
+  },
+  {
+   "id": "ready",
+   "title": "Get the chat ready",
+   "text": "Turns attached files into references, and repairs the history if the last turn was cut off",
+   "kind": "step",
+   "code": [
+    "nanobot/agent/loop.py:AgentLoop._restore_turn",
+    "nanobot/agent/loop.py:AgentLoop._compact_session"
+   ],
+   "covers": [
+    "nanobot/session/summary.py:session_summary_from_metadata",
+    "nanobot/agent/autocompact.py:AutoCompact.prepare_session",
+    "nanobot/session/recovery.py:restore_runtime_checkpoint",
+    "nanobot/session/recovery.py:restore_pending_interruption",
+    "nanobot/utils/document.py:reference_non_image_attachments",
+    "nanobot/session/recovery.py",
+    "nanobot/agent/loop.py:AgentLoop._remember_session_route"
+   ]
+  }
+ ],
+ "arrows": [
+  {
+   "from": "app",
+   "to": "check",
+   "kind": "outside",
+   "at": "nanobot/channels/base.py:254",
+   "main": true
+  },
+  {
+   "from": "check",
+   "to": "pair",
+   "kind": "call",
+   "at": "nanobot/channels/base.py:256",
+   "when": "no, private chat",
+   "when_at": "nanobot/channels/base.py:255"
+  },
+  {
+   "from": "check",
+   "to": "queue",
+   "kind": "next",
+   "at": "nanobot/channels/base.py:254",
+   "to_at": "nanobot/channels/base.py:283",
+   "label": "yes",
+   "main": true
+  },
+  {
+   "from": "queue",
+   "to": "sort",
+   "kind": "return",
+   "at": "nanobot/agent/loop.py:587",
+   "main": true
+  },
+  {
+   "from": "sort",
+   "to": "command",
+   "kind": "call",
+   "at": "nanobot/agent/loop.py:631",
+   "when": "urgent command",
+   "when_at": "nanobot/agent/loop.py:630"
+  },
+  {
+   "from": "sort",
+   "to": "inbox",
+   "kind": "call",
+   "at": "nanobot/agent/loop.py:646",
+   "main": true
+  },
+  {
+   "from": "inbox",
+   "to": "worker",
+   "kind": "return",
+   "at": "nanobot/agent/loop.py:811",
+   "main": true
+  },
+  {
+   "from": "worker",
+   "to": "ready",
+   "kind": "call",
+   "main": true,
+   "at": "nanobot/agent/loop.py:1413"
+  },
+  {
+   "from": "ready",
+   "to": "command",
+   "kind": "next",
+   "at": "nanobot/agent/loop.py:1414",
+   "to_at": "nanobot/agent/loop.py:1415",
+   "when": "other slash command",
+   "when_at": "nanobot/agent/loop.py:1415"
+  },
+  {
+   "from": "ready",
+   "to": "context.model",
+   "kind": "next",
+   "at": "nanobot/agent/loop.py:1414",
+   "to_at": "nanobot/agent/loop.py:1424",
+   "main": true
+  }
+ ]
+}

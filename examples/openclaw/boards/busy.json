@@ -1,0 +1,213 @@
+{
+ "id": "busy",
+ "title": "When the agent is already busy",
+ "says": "You can write while the agent is still answering. This is what happens to that second message",
+ "blocks": [
+  {
+   "id": "decide",
+   "title": "Look for a running reply",
+   "text": "Checks if this session is already answering something, and reads the setting for that case",
+   "code": [
+    "src/auto-reply/reply/get-reply-run-admission.ts:prepareReplyRunAdmission"
+   ],
+   "covers": [
+    "src/auto-reply/reply/queue/settings.ts",
+    "src/auto-reply/reply/get-reply-run.ts",
+    "src/auto-reply/reply/get-reply-run-context.ts",
+    "src/auto-reply/reply/get-reply-run-execute.ts"
+   ]
+  },
+  {
+   "id": "stop",
+   "title": "Stop the running reply",
+   "text": "Ends the reply in progress, so that the new message can take its place",
+   "code": [
+    "src/auto-reply/reply/get-reply-run-queue.ts:waitForPreparedReplyQueue"
+   ]
+  },
+  {
+   "id": "choose",
+   "kind": "decision",
+   "title": "Join, wait or start?",
+   "text": "Joining is the default. With nothing running and nobody waiting, the reply starts now",
+   "code": [
+    "src/auto-reply/reply/agent-runner-run.ts:runReplyAgent"
+   ],
+   "lines": [
+    279,
+    615
+   ],
+   "covers": [
+    "src/auto-reply/reply/queue-policy.ts:resolveActiveRunQueueAction"
+   ]
+  },
+  {
+   "id": "join",
+   "title": "Join the running reply",
+   "text": "Hands your message to the reply in progress. If that is refused, the message waits its turn",
+   "code": [
+    "src/auto-reply/reply/agent-runner-steer-adoption.ts:runActiveReplySteer",
+    "src/agents/embedded-agent-runner/run/attempt-queue-message.ts:steerActiveSessionWithOptionalDeliveryWait",
+    "src/agents/sessions/agent-session-prompting.ts:AgentSessionPrompting.steer"
+   ],
+   "covers": [
+    "src/auto-reply/reply/steering-delivery-preparation.ts",
+    "src/agents/embedded-agent-runner/run/attempt-queue-message.ts",
+    "src/sessions/session-controller.message-injection.ts"
+   ]
+  },
+  {
+   "id": "wait",
+   "kind": "store",
+   "title": "Queued messages",
+   "text": "A waiting line per session, 20 long by default. The oldest extras are joined into one, in full",
+   "code": [
+    "src/auto-reply/reply/queue/enqueue.ts:enqueueFollowupRun",
+    "src/auto-reply/reply/queue/enqueue.ts:reserveSteerCandidate"
+   ],
+   "covers": [
+    "src/auto-reply/reply/queue/enqueue.ts",
+    "src/sessions/session-controller.mailbox.ts",
+    "src/auto-reply/reply/queue/state.ts",
+    "src/sessions/session-controller.mailbox-source.ts"
+   ]
+  },
+  {
+   "id": "next",
+   "title": "Take the next in line",
+   "text": "Runs once the reply is over. Messages from people usually go before the agent's own waiting work",
+   "code": [
+    "src/auto-reply/reply/queue/drain.ts:scheduleFollowupDrain",
+    "src/sessions/session-controller.mailbox-dispatch.ts:pumpSessionControllerMailbox"
+   ],
+   "covers": [
+    "src/sessions/session-controller.mailbox-dispatch.ts",
+    "src/sessions/session-controller.mailbox-claim.ts"
+   ]
+  },
+  {
+   "id": "later",
+   "title": "Answer the queued message",
+   "text": "Treats it like a new message. A setting can join several waiting ones into one",
+   "code": [
+    "src/auto-reply/reply/followup-runner.ts:createFollowupRunner",
+    "src/auto-reply/reply/queue/drain.ts:rememberFollowupDrainCallback",
+    "src/auto-reply/reply/queue/drain.ts:executeClaim"
+   ],
+   "covers": [
+    "src/auto-reply/reply/followup-turn-execution.ts",
+    "src/auto-reply/reply/followup-runner.ts",
+    "src/auto-reply/reply/followup-delivery.ts",
+    "src/auto-reply/reply/queue/drain.ts",
+    "src/auto-reply/reply/queue/envelope.ts"
+   ]
+  },
+  {
+   "id": "start",
+   "title": "Start the reply",
+   "text": "Saves your message in the chat history and starts the agent",
+   "code": [
+    "src/auto-reply/reply/agent-runner-execute.ts:executePreparedReplyAgentRun",
+    "src/auto-reply/reply/agent-runner-execution.ts:executeAgentTurn"
+   ],
+   "covers": [
+    "src/auto-reply/reply/agent-runner-execute.ts",
+    "src/auto-reply/reply/agent-runner-execution.ts",
+    "src/auto-reply/reply/reply-agent-turn-preparation.ts",
+    "src/auto-reply/reply/reply-input-admission.ts",
+    "src/sessions/user-turn-transcript.ts",
+    "src/auto-reply/reply/reply-turn-admission.ts"
+   ]
+  }
+ ],
+ "arrows": [
+  {
+   "from": "decide",
+   "to": "stop",
+   "kind": "call",
+   "at": "src/auto-reply/reply/get-reply-run-admission.ts:560",
+   "when": "interrupt mode, or /new + text",
+   "when_at": "src/auto-reply/reply/get-reply-run-admission.ts:559"
+  },
+  {
+   "from": "stop",
+   "to": "choose",
+   "kind": "next",
+   "at": "src/auto-reply/reply/get-reply-run-admission.ts:560",
+   "to_at": "src/auto-reply/reply/get-reply-run-admission.ts:646"
+  },
+  {
+   "from": "decide",
+   "to": "choose",
+   "kind": "call",
+   "main": true
+  },
+  {
+   "from": "choose",
+   "to": "join",
+   "kind": "call",
+   "at": "src/auto-reply/reply/agent-runner-run.ts:286",
+   "label": "",
+   "when": "a reply is running",
+   "when_at": "src/auto-reply/reply/agent-runner-run.ts:279"
+  },
+  {
+   "from": "choose",
+   "to": "wait",
+   "kind": "call",
+   "at": "src/auto-reply/reply/agent-runner-run.ts:336",
+   "when": "it can't join, or is set to wait",
+   "when_at": "src/auto-reply/reply/agent-runner-run.ts:314"
+  },
+  {
+   "from": "choose",
+   "to": "start",
+   "kind": "call",
+   "at": "src/auto-reply/reply/agent-runner-run.ts:603",
+   "label": "nothing running or waiting",
+   "main": true
+  },
+  {
+   "from": "join",
+   "to": "wait",
+   "kind": "call",
+   "at": "src/auto-reply/reply/agent-runner-steer-adoption.ts:166",
+   "label": "kept here in case it fails"
+  },
+  {
+   "from": "join",
+   "to": "loop.listen",
+   "kind": "call",
+   "hops": 5,
+   "label": "your message"
+  },
+  {
+   "from": "wait",
+   "to": "next",
+   "kind": "next",
+   "at": "src/auto-reply/reply/agent-runner-run.ts:336",
+   "to_at": "src/auto-reply/reply/agent-runner-run.ts:412",
+   "label": "when the reply ends"
+  },
+  {
+   "from": "next",
+   "to": "later",
+   "kind": "call",
+   "at": "src/auto-reply/reply/queue/drain.ts:373"
+  },
+  {
+   "from": "later",
+   "to": "start",
+   "kind": "call",
+   "hops": 5
+  },
+  {
+   "from": "start",
+   "to": "trouble.pick",
+   "kind": "call",
+   "hops": 5,
+   "label": "runs the agent",
+   "main": true
+  }
+ ]
+}

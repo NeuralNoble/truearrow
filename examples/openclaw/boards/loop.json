@@ -1,0 +1,193 @@
+{
+ "id": "loop",
+ "title": "The agent loop",
+ "says": "Ask the model, run the tools it wants, show it the results, ask again. It stops when it has nothing left to do",
+ "blocks": [
+  {
+   "id": "start",
+   "title": "Start with the context",
+   "text": "Opens the loop with the instructions, the tool list and all the messages so far",
+   "code": [
+    "packages/agent-core/src/agent.ts:Agent.prompt",
+    "packages/agent-core/src/agent.ts:Agent.runPromptMessages",
+    "packages/agent-core/src/agent-loop.ts:runAgentLoop"
+   ],
+   "covers": [
+    "packages/agent-core/src/agent.ts:Agent.createLoopConfig"
+   ]
+  },
+  {
+   "id": "listen",
+   "title": "Pick up new messages",
+   "text": "Adds anything you wrote in the meantime, so the model reads it with the next question",
+   "code": [
+    "packages/agent-core/src/agent-loop-steering.ts:getSteeringAtCheckpoint",
+    "packages/agent-core/src/agent.ts:Agent.admitSteeringMessage"
+   ],
+   "covers": [
+    "packages/agent-core/src/agent-loop-steering.ts",
+    "packages/agent-core/src/pending-message-queue.ts",
+    "packages/agent-core/src/stream-steering.ts"
+   ]
+  },
+  {
+   "id": "ask",
+   "title": "Ask the model",
+   "text": "Sends the whole context and reads the answer as it streams in",
+   "code": [
+    "packages/agent-core/src/agent-stream-response.ts:streamAgentResponse"
+   ]
+  },
+  {
+   "id": "model",
+   "kind": "external",
+   "title": "AI model",
+   "text": "Answers with text, with tools it wants to use, or both"
+  },
+  {
+   "id": "wants",
+   "kind": "decision",
+   "title": "Does it want tools?",
+   "text": "With no tools to run and no new message from you, the loop ends",
+   "code": [
+    "packages/agent-core/src/agent-loop.ts:runLoop"
+   ],
+   "lines": [
+    298,
+    453
+   ]
+  },
+  {
+   "id": "check",
+   "title": "Check each tool call",
+   "text": "Refuses calls that are malformed or blocked, and stops a model that keeps repeating itself",
+   "code": [
+    "packages/agent-core/src/agent-loop.ts:prepareToolCallEntry",
+    "packages/agent-core/src/agent-loop-repeat-batch.ts:guardToolRepeatBatch"
+   ],
+   "covers": [
+    "packages/agent-core/src/agent-loop.ts:prepareToolCall",
+    "packages/agent-core/src/agent-loop.ts:validateToolCall",
+    "packages/agent-core/src/agent-loop.ts:resolveToolCallTool",
+    "src/agents/agent-tools.before-tool-call.wrapper.ts"
+   ]
+  },
+  {
+   "id": "run",
+   "title": "Run the tools",
+   "text": "Several at once, unless one must run alone or a new message is waiting. Very long results are cut",
+   "code": [
+    "packages/agent-core/src/agent-loop.ts:executeToolCallGroups",
+    "packages/agent-core/src/agent-loop-tool-execution.ts",
+    "packages/agent-core/src/agent-stream-response.ts:emitToolResultMessage"
+   ],
+   "covers": [
+    "packages/agent-core/src/agent-loop.ts:executeToolCalls",
+    "packages/agent-core/src/tool-batch-completion.ts",
+    "packages/agent-core/src/tool-call-outcome.ts",
+    "packages/agent-core/src/tool-interruption.ts",
+    "src/agents/sessions/session-tool-result-preparation.ts",
+    "src/agents/session-tool-result-guard-wrapper.ts",
+    "src/agents/embedded-agent-runner/tool-result-truncation.ts",
+    "src/agents/tool-result-limits.ts",
+    "src/agents/embedded-agent-runner/tool-result-bound.ts"
+   ]
+  },
+  {
+   "id": "save",
+   "kind": "store",
+   "title": "Chat history",
+   "text": "Saves each answer when it is finished, and the results of tools once all that ran together are done",
+   "code": [
+    "src/agents/sessions/agent-session-base.ts:AgentSessionBase.handleAgentEventUnlocked",
+    "src/agents/sessions/agent-session-base.ts:AgentSessionBase.handleAgentEvent"
+   ],
+   "covers": [
+    "packages/agent-core/src/agent.ts:Agent.processEvents"
+   ]
+  }
+ ],
+ "arrows": [
+  {
+   "from": "start",
+   "to": "listen",
+   "kind": "call",
+   "at": "packages/agent-core/src/agent-loop.ts:107",
+   "main": true
+  },
+  {
+   "from": "listen",
+   "to": "ask",
+   "kind": "next",
+   "at": "packages/agent-core/src/agent-loop.ts:251",
+   "to_at": "packages/agent-core/src/agent-loop.ts:272",
+   "main": true
+  },
+  {
+   "from": "ask",
+   "to": "model",
+   "kind": "outside",
+   "at": "packages/agent-core/src/agent-stream-response.ts:320"
+  },
+  {
+   "from": "ask",
+   "to": "wants",
+   "kind": "next",
+   "at": "packages/agent-core/src/agent-loop.ts:272",
+   "to_at": "packages/agent-core/src/agent-loop.ts:299",
+   "main": true
+  },
+  {
+   "from": "wants",
+   "to": "check",
+   "kind": "call",
+   "at": "packages/agent-core/src/agent-loop.ts:309",
+   "label": "yes",
+   "main": true
+  },
+  {
+   "from": "check",
+   "to": "run",
+   "kind": "next",
+   "at": "packages/agent-core/src/agent-loop.ts:580",
+   "to_at": "packages/agent-core/src/agent-loop.ts:606",
+   "label": "allowed",
+   "main": true
+  },
+  {
+   "from": "run",
+   "to": "listen",
+   "kind": "next",
+   "at": "packages/agent-core/src/agent-loop.ts:309",
+   "to_at": "packages/agent-core/src/agent-loop.ts:251",
+   "label": "with the results",
+   "main": true
+  },
+  {
+   "from": "ask",
+   "to": "save",
+   "kind": "shares",
+   "via": "message_end",
+   "at": "packages/agent-core/src/agent-stream-response.ts:353",
+   "to_at": "src/agents/sessions/agent-session-base.ts:352",
+   "label": "the answer"
+  },
+  {
+   "from": "run",
+   "to": "save",
+   "kind": "shares",
+   "via": "message_end",
+   "at": "packages/agent-core/src/agent-stream-response.ts:146",
+   "to_at": "src/agents/sessions/agent-session-base.ts:352",
+   "label": "the tool results"
+  },
+  {
+   "from": "wants",
+   "to": "reply.prepare",
+   "kind": "inferred",
+   "at": "packages/agent-core/src/agent-loop.ts:452",
+   "label": "no: the loop is done",
+   "why": "The loop returns its messages up through the run that started it, and the reply code then reads the last answer from them. No single call goes from one to the other."
+  }
+ ]
+}

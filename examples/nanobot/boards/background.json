@@ -1,0 +1,182 @@
+{
+ "id": "background",
+ "title": "Work that starts without a chat",
+ "says": "The agent is always on. Schedules, scripts and helper agents can start work too.",
+ "blocks": [
+  {
+   "id": "clock",
+   "title": "The schedule",
+   "text": "Wakes up when a job is due, such as a reminder set for 8 every morning",
+   "kind": "step",
+   "code": [
+    "nanobot/cron/service.py:CronService._run_timer",
+    "nanobot/cron/service.py:CronService._execute_job"
+   ],
+   "covers": [
+    "nanobot/cron/service.py:CronService.start",
+    "nanobot/cron/service.py:CronService._arm_timer",
+    "nanobot/cron/service.py:CronService._on_timer",
+    "nanobot/cron/service.py:CronService._start_check",
+    "nanobot/cron/service.py:CronService._load_store",
+    "nanobot/cron/service.py:CronService._save_store_async",
+    "nanobot/cron/service.py:CronService._load_jobs",
+    "nanobot/cron/service.py:CronService._merge_action",
+    "nanobot/cron/service.py:_compute_next_run"
+   ]
+  },
+  {
+   "id": "kind",
+   "title": "What kind of job?",
+   "text": "The agent's own memory job, or something set up from a chat",
+   "kind": "decision",
+   "code": [
+    "nanobot/cli/gateway_runtime.py:_run_claimed_gateway.on_cron_job"
+   ],
+   "lines": [
+    568,
+    583
+   ]
+  },
+  {
+   "id": "check",
+   "title": "Prepare a background check",
+   "text": "Turns the reminder into a task and keeps a record of the run",
+   "kind": "step",
+   "code": [
+    "nanobot/cron/bound_runner.py:run_bound_cron_job"
+   ]
+  },
+  {
+   "id": "ask",
+   "title": "The model wants a helper",
+   "text": "One of its tools hands a side task to a second agent",
+   "kind": "step",
+   "code": [
+    "nanobot/agent/tools/subagent.py:SubagentTool.execute"
+   ],
+   "covers": [
+    "nanobot/agent/tools/subagent.py:SubagentTool._create_task"
+   ]
+  },
+  {
+   "id": "helper",
+   "title": "Start a helper agent",
+   "text": "It gets a chat of its own and goes through the same loop as any message",
+   "kind": "step",
+   "code": [
+    "nanobot/agent/subagent.py:SubagentService._start",
+    "nanobot/agent/subagent.py:SubagentService._run_child"
+   ],
+   "covers": [
+    "nanobot/agent/subagent.py:SubagentService.create",
+    "nanobot/agent/subagent.py:SubagentService.run_scheduled_task",
+    "nanobot/agent/subagent.py:SubagentService._wait_for_run_slot",
+    "nanobot/agent/subagent.py:SubagentService.cancel",
+    "nanobot/agent/subagent.py:SubagentService._cancel_entry"
+   ]
+  },
+  {
+   "id": "report",
+   "title": "Report back",
+   "text": "The result goes to the chat it came from. A check with nothing to say stays silent",
+   "kind": "step",
+   "code": [
+    "nanobot/agent/subagent.py:SubagentService._settle_child",
+    "nanobot/agent/subagent.py:SubagentService._announce_result"
+   ],
+   "covers": [
+    "nanobot/agent/subagent.py:SubagentService.complete_turn",
+    "nanobot/agent/subagent.py:SubagentService._update_task_fields",
+    "nanobot/agent/subagent.py:SubagentService._project_record"
+   ]
+  },
+  {
+   "id": "script",
+   "title": "A script calls in",
+   "text": "Programs on the same computer can leave a message for a chat in a folder",
+   "kind": "step",
+   "code": [
+    "nanobot/triggers/local_runner.py:run_local_trigger_queue",
+    "nanobot/triggers/local_runner.py:_deliver_delivery"
+   ],
+   "covers": [
+    "nanobot/triggers/local_runner.py:_run_delivery",
+    "nanobot/triggers/local_store.py:LocalTriggerStore.claim_deliveries",
+    "nanobot/triggers/local_store.py:LocalTriggerStore.recover_processing_deliveries",
+    "nanobot/triggers/local_store.py",
+    "nanobot/agent/loop.py:AgentLoop.submit_automation_turn",
+    "nanobot/agent/automation_turns.py",
+    "nanobot/triggers/local_runner.py:_delivery_metadata",
+    "nanobot/triggers/local_runner.py:_write_delivery_run_record"
+   ]
+  }
+ ],
+ "arrows": [
+  {
+   "from": "clock",
+   "to": "kind",
+   "kind": "inferred",
+   "at": "nanobot/cron/service.py:617",
+   "why": "The schedule only calls on_job. The program sets on_job to this function when it starts (gateway_runtime.py line 594).",
+   "main": true
+  },
+  {
+   "from": "kind",
+   "to": "memory.dream",
+   "kind": "call",
+   "at": "nanobot/cli/gateway_runtime.py:571",
+   "when": "memory job",
+   "when_at": "nanobot/cli/gateway_runtime.py:568"
+  },
+  {
+   "from": "kind",
+   "to": "check",
+   "kind": "call",
+   "at": "nanobot/cli/gateway_runtime.py:583",
+   "when": "set up from a chat",
+   "when_at": "nanobot/cli/gateway_runtime.py:582",
+   "main": true
+  },
+  {
+   "from": "check",
+   "to": "helper",
+   "kind": "call",
+   "at": "nanobot/cron/bound_runner.py:63",
+   "main": true
+  },
+  {
+   "from": "ask",
+   "to": "helper",
+   "kind": "call"
+  },
+  {
+   "from": "helper",
+   "to": "entry.inbox",
+   "kind": "inferred",
+   "at": "nanobot/agent/subagent.py:591",
+   "why": "The helper service is handed its way in when the program starts: enqueue_turn is AgentLoop._submit_subagent_turn (loop.py line 304), which puts the task in the helper's own line."
+  },
+  {
+   "from": "helper",
+   "to": "report",
+   "kind": "call",
+   "at": "nanobot/agent/subagent.py:611",
+   "main": true,
+   "label": "when done"
+  },
+  {
+   "from": "report",
+   "to": "entry.queue",
+   "kind": "call",
+   "at": "nanobot/agent/subagent.py:752",
+   "main": true
+  },
+  {
+   "from": "script",
+   "to": "entry.inbox",
+   "kind": "inferred",
+   "at": "nanobot/triggers/local_runner.py:137",
+   "why": "submit_turn is handed in when the program starts. It is AgentLoop.submit_automation_turn (gateway_runtime.py line 852), which puts the message in that chat's line."
+  }
+ ]
+}

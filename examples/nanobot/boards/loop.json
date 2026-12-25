@@ -1,0 +1,264 @@
+{
+ "id": "loop",
+ "title": "The agent loop",
+ "says": "It goes round and round, asking the model and running tools, until there is an answer.",
+ "blocks": [
+  {
+   "id": "round",
+   "title": "Start a round",
+   "text": "Adds anything you sent while it was working, then checks the list still fits the model",
+   "kind": "step",
+   "code": [
+    "nanobot/agent/runner.py:AgentRunner._prepare_iteration"
+   ],
+   "covers": [
+    "nanobot/agent/runner.py:AgentRunner._drain_session_inputs",
+    "nanobot/agent/runner.py:AgentRunner._drain_injections",
+    "nanobot/agent/pending_inputs.py:PendingInputs.drain",
+    "nanobot/agent/loop.py:AgentLoop._prepare_injected_input",
+    "nanobot/agent/runner.py:AgentRunner._create_run_session",
+    "nanobot/agent/context_governance.py:ContextGovernor.prepare_request",
+    "nanobot/agent/context_governance.py:ContextGovernor.prepare_messages_for_model",
+    "nanobot/agent/context_governance.py:ContextGovernor.request_pressure",
+    "nanobot/agent/runner.py:AgentRunner.run",
+    "nanobot/agent/loop.py:AgentLoop._attach_injected_runtime_context",
+    "nanobot/agent/runner.py:AgentRunner._response_input_ids",
+    "nanobot/agent/runner.py:_AgentRunSession.end_length_segment",
+    "nanobot/agent/loop.py:AgentLoop._resolve_compatible_injection_route"
+   ]
+  },
+  {
+   "id": "fit",
+   "title": "Shorten the list",
+   "text": "Replaces the older parts with a summary written by the model",
+   "kind": "step",
+   "code": [
+    "nanobot/agent/context_governance.py:ContextGovernor._compact_request_history"
+   ],
+   "covers": [
+    "nanobot/agent/runner.py:AgentRunner._prepare_model_request",
+    "nanobot/agent/context_governance.py:ContextGovernor._fit_pending_file_reads",
+    "nanobot/agent/context_governance.py:ContextGovernor.summarize_provider_compaction",
+    "nanobot/agent/context_governance.py:ContextGovernor.merge_adjacent_users",
+    "nanobot/agent/context_governance.py:ContextGovernor._archive_rows",
+    "nanobot/agent/context_governance.py:ContextGovernor.ensure_request_fits",
+    "nanobot/agent/context_governance.py:ContextGovernor.input_budget"
+   ]
+  },
+  {
+   "id": "ask",
+   "title": "Ask the model",
+   "text": "Sends the list and the tools on offer. The answer comes back piece by piece",
+   "kind": "step",
+   "code": [
+    "nanobot/agent/runner.py:AgentRunner._invoke_model"
+   ],
+   "covers": [
+    "nanobot/agent/runner.py:AgentRunner._request_model",
+    "nanobot/agent/runner.py:AgentRunner._dispatch_streamed_request",
+    "nanobot/providers/base.py:LLMProvider.chat_stream_with_retry",
+    "nanobot/agent/runner.py:AgentRunner._drop_malformed_tool_calls",
+    "nanobot/providers/base.py:LLMProvider._run_chat_with_retry",
+    "nanobot/providers/base.py:LLMProvider._retry_notifications",
+    "nanobot/agent/runner.py:AgentRunner._malformed_tool_call_retry_messages",
+    "nanobot/agent/runner.py:_ModelStreamSession"
+   ]
+  },
+  {
+   "id": "wants",
+   "title": "Does it want tools?",
+   "text": "The model either answers or asks for one or more tools",
+   "kind": "decision",
+   "code": [
+    "nanobot/agent/runner.py:AgentRunner._run_core"
+   ],
+   "lines": [
+    667,
+    669
+   ]
+  },
+  {
+   "id": "tools",
+   "title": "Run the tools",
+   "text": "The results are added to the list, so the model can read them",
+   "kind": "step",
+   "code": [
+    "nanobot/agent/runner.py:AgentRunner._execute_tool_round"
+   ],
+   "covers": [
+    "nanobot/agent/runner.py:AgentRunner._settle_tool_results"
+   ]
+  },
+  {
+   "id": "more",
+   "title": "Does it need another go?",
+   "text": "Yes if the answer was empty or cut off, you sent something new, or a goal is unfinished",
+   "kind": "decision",
+   "code": [
+    "nanobot/agent/runner.py:AgentRunner._resolve_post_response_continuation"
+   ],
+   "lines": [
+    1572,
+    1603
+   ],
+   "covers": [
+    "nanobot/agent/runner.py:AgentRunner._continuation_prompt",
+    "nanobot/agent/runner.py:AgentRunner._recover_empty_response",
+    "nanobot/agent/runner.py:_LengthRecoveryState.record_truncation",
+    "nanobot/agent/runner.py:AgentRunner._request_finalization_retry",
+    "nanobot/agent/runner.py:AgentRunner._try_recover_after_failure"
+   ]
+  },
+  {
+   "id": "left",
+   "title": "Any rounds left?",
+   "text": "200 rounds for one message, unless you change it. An unfinished goal can go past that",
+   "kind": "decision",
+   "code": [
+    "nanobot/agent/runner.py:AgentRunner._run_core"
+   ],
+   "lines": [
+    627,
+    631
+   ]
+  },
+  {
+   "id": "limit",
+   "title": "Out of rounds",
+   "text": "Asks for one last answer, this time without tools",
+   "kind": "step",
+   "code": [
+    "nanobot/agent/runner.py:AgentRunner._finalize_budget_exhausted"
+   ],
+   "covers": [
+    "nanobot/agent/runner.py:AgentRunner._try_finalize_after_max_iterations",
+    "nanobot/agent/runner.py:AgentRunner._request_no_tools",
+    "nanobot/agent/runner.py:AgentRunner._append_final_message"
+   ]
+  },
+  {
+   "id": "done",
+   "title": "The answer is ready",
+   "text": "The final text, plus everything that happened on the way",
+   "kind": "step",
+   "code": [
+    "nanobot/agent/runner.py:_AgentRunSession.build_result",
+    "nanobot/agent/loop.py:AgentLoop._run_turn"
+   ],
+   "covers": [
+    "nanobot/agent/loop.py:AgentLoop._run_agent_loop",
+    "nanobot/agent/loop.py:AgentLoop._finalize_run_result",
+    "nanobot/agent/loop.py:AgentLoop._normalize_run_request_context",
+    "nanobot/agent/loop.py:AgentLoop._enter_turn_execution_scopes"
+   ]
+  }
+ ],
+ "arrows": [
+  {
+   "from": "round",
+   "to": "ask",
+   "kind": "next",
+   "at": "nanobot/agent/runner.py:632",
+   "to_at": "nanobot/agent/runner.py:636",
+   "label": "it fits",
+   "main": true
+  },
+  {
+   "from": "round",
+   "to": "fit",
+   "kind": "next",
+   "at": "nanobot/agent/runner.py:632",
+   "to_at": "nanobot/agent/runner.py:636",
+   "when": "too long",
+   "when_at": "nanobot/agent/context_governance.py:808"
+  },
+  {
+   "from": "fit",
+   "to": "ask",
+   "kind": "next",
+   "at": "nanobot/agent/runner.py:1113",
+   "to_at": "nanobot/agent/runner.py:1123"
+  },
+  {
+   "from": "ask",
+   "to": "wants",
+   "kind": "next",
+   "at": "nanobot/agent/runner.py:636",
+   "to_at": "nanobot/agent/runner.py:667",
+   "main": true
+  },
+  {
+   "from": "wants",
+   "to": "tools",
+   "kind": "call",
+   "at": "nanobot/agent/runner.py:668",
+   "when": "yes",
+   "when_at": "nanobot/agent/runner.py:667"
+  },
+  {
+   "from": "wants",
+   "to": "more",
+   "kind": "next",
+   "at": "nanobot/agent/runner.py:667",
+   "to_at": "nanobot/agent/runner.py:767",
+   "label": "no, it answered",
+   "main": true
+  },
+  {
+   "from": "tools",
+   "to": "left",
+   "kind": "next",
+   "at": "nanobot/agent/runner.py:668",
+   "to_at": "nanobot/agent/runner.py:627"
+  },
+  {
+   "from": "more",
+   "to": "left",
+   "kind": "next",
+   "at": "nanobot/agent/runner.py:767",
+   "to_at": "nanobot/agent/runner.py:627",
+   "when": "yes",
+   "when_at": "nanobot/agent/runner.py:775"
+  },
+  {
+   "from": "more",
+   "to": "done",
+   "kind": "next",
+   "at": "nanobot/agent/runner.py:767",
+   "to_at": "nanobot/agent/runner.py:817",
+   "label": "no",
+   "main": true
+  },
+  {
+   "from": "left",
+   "to": "round",
+   "kind": "next",
+   "at": "nanobot/agent/runner.py:627",
+   "to_at": "nanobot/agent/runner.py:632",
+   "label": "yes, next round"
+  },
+  {
+   "from": "left",
+   "to": "limit",
+   "kind": "next",
+   "at": "nanobot/agent/runner.py:627",
+   "to_at": "nanobot/agent/runner.py:819",
+   "label": "no"
+  },
+  {
+   "from": "limit",
+   "to": "done",
+   "kind": "next",
+   "at": "nanobot/agent/runner.py:819",
+   "to_at": "nanobot/agent/runner.py:820"
+  },
+  {
+   "from": "entry.inbox",
+   "to": "round",
+   "kind": "inferred",
+   "at": "nanobot/agent/session_inbox.py:68",
+   "why": "The loop is handed this chat's line when the turn starts (loop.py line 1007) and empties it at the start of each round (pending_inputs.py line 20).",
+   "label": "sent while it works"
+  }
+ ]
+}

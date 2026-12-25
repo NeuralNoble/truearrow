@@ -1,0 +1,201 @@
+{
+ "id": "trip",
+ "title": "The whole trip",
+ "says": "One Telegram message, from the moment you send it to the moment the answer lands in your chat",
+ "blocks": [
+  {
+   "id": "you",
+   "kind": "external",
+   "title": "You, in Telegram",
+   "text": "You write to the agent in a direct chat or a group"
+  },
+  {
+   "id": "in",
+   "title": "Fetch and save the message",
+   "text": "The Gateway asks Telegram for new messages and stores them on disk before working on them",
+   "code": [
+    "extensions/telegram/src/telegram-ingress-worker.runtime.ts:runTelegramIngressWorkerRuntime",
+    "extensions/telegram/src/polling-session.ts:TelegramPollingSession.#runPollingCycle",
+    "extensions/telegram/src/telegram-ingress-drain-factory.ts:createTelegramTransportIngressMonitor"
+   ]
+  },
+  {
+   "id": "check",
+   "title": "Check it and tidy it up",
+   "text": "Drops duplicates and people without access, and joins quick bursts into one message",
+   "code": [
+    "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:createTelegramInboundPipeline.handleMessage",
+    "extensions/telegram/src/bot-handlers.message-pipeline.ts:createTelegramMessagePipeline"
+   ]
+  },
+  {
+   "id": "match",
+   "title": "Find the agent and the session",
+   "text": "Picks which agent answers, and which session holds the history of this chat",
+   "code": [
+    "extensions/telegram/src/bot-message.ts:createTelegramMessageProcessor",
+    "src/auto-reply/dispatch.ts:dispatchInboundMessage",
+    "src/auto-reply/reply/get-reply.ts:getReplyFromConfig"
+   ]
+  },
+  {
+   "id": "busy",
+   "kind": "decision",
+   "title": "Is the agent busy in this session?",
+   "text": "If a reply is running, the new message joins it or waits. With nothing running or waiting, it starts now",
+   "code": [
+    "src/auto-reply/reply/agent-runner-run.ts:runReplyAgent"
+   ],
+   "lines": [
+    300,
+    615
+   ]
+  },
+  {
+   "id": "pick",
+   "title": "Pick a model and start the run",
+   "text": "Uses the model set for this session, and tries again or switches to a backup if it fails",
+   "code": [
+    "src/auto-reply/reply/agent-runner-fallback-candidate.ts:runAgentFallbackCandidates",
+    "src/agents/embedded-agent-runner/run-loop.ts:runPreparedEmbeddedLoop"
+   ]
+  },
+  {
+   "id": "context",
+   "title": "Build the context",
+   "text": "Gathers instructions, workspace files, skills, tools and the chat history for the model",
+   "code": [
+    "src/agents/embedded-agent-runner/run/attempt.ts:runEmbeddedAttemptOwned",
+    "src/agents/embedded-agent-runner/run/attempt-execution-phase.ts:runEmbeddedAttemptExecutionPhase"
+   ]
+  },
+  {
+   "id": "loop",
+   "title": "The agent loop",
+   "text": "Asks the model, runs the tools it picks, shows it the results, and repeats until it is done",
+   "code": [
+    "packages/agent-core/src/agent-loop.ts:runLoop",
+    "packages/agent-core/src/agent-stream-response.ts:streamAgentResponse"
+   ]
+  },
+  {
+   "id": "model",
+   "kind": "external",
+   "title": "AI model",
+   "text": "Writes the answer, or asks for tools to be run"
+  },
+  {
+   "id": "reply",
+   "title": "Send the reply",
+   "text": "Turns the answer into Telegram messages and sends them, in order",
+   "code": [
+    "extensions/telegram/src/bot-message-dispatch-reply.ts:deliverReply",
+    "extensions/telegram/src/send-message.ts:sendMessageTelegram",
+    "extensions/telegram/src/send-prepared.ts:createTelegramPreparedSender"
+   ]
+  },
+  {
+   "id": "clock",
+   "title": "An automation comes due",
+   "text": "A saved job reaches its time and starts work, with no message from anyone",
+   "code": [
+    "src/cron/service/scheduler-actor.ts:runCronSchedulerTick",
+    "src/auto-reply/reply/session-event-handoff.ts:enqueueSessionEventForHost"
+   ]
+  }
+ ],
+ "arrows": [
+  {
+   "from": "you",
+   "to": "in",
+   "kind": "outside",
+   "at": "extensions/telegram/src/telegram-ingress-worker.runtime.ts:131",
+   "main": true
+  },
+  {
+   "from": "in",
+   "to": "check",
+   "kind": "inferred",
+   "at": "extensions/telegram/src/telegram-ingress-drain-factory.ts:73",
+   "label": "one at a time per chat",
+   "why": "The saved message is handed to the grammY Telegram library, which then calls the handler registered for it. That call happens inside the library.",
+   "main": true
+  },
+  {
+   "from": "check",
+   "to": "match",
+   "kind": "shares",
+   "via": "processMessage",
+   "at": "extensions/telegram/src/bot-handlers.message-pipeline.ts:736",
+   "to_at": "extensions/telegram/src/bot-message.ts:123",
+   "label": "passes the message on",
+   "main": true
+  },
+  {
+   "from": "match",
+   "to": "busy",
+   "kind": "call",
+   "main": true,
+   "through": [
+    "src/auto-reply/reply/get-reply-run.ts:runPreparedReplyWithOwner"
+   ]
+  },
+  {
+   "from": "busy",
+   "to": "pick",
+   "kind": "call",
+   "hops": 6,
+   "label": "starts now",
+   "main": true
+  },
+  {
+   "from": "pick",
+   "to": "context",
+   "kind": "call",
+   "at": "src/agents/embedded-agent-runner/run-loop.ts:349",
+   "main": true,
+   "through": [
+    "src/agents/embedded-agent-runner/run/backend.ts:runEmbeddedAttemptWithBackend",
+    "src/agents/embedded-agent-runner/run/attempt.ts:runEmbeddedAttempt"
+   ]
+  },
+  {
+   "from": "context",
+   "to": "loop",
+   "kind": "call",
+   "at": "src/agents/embedded-agent-runner/run/attempt-execution-phase.ts:148",
+   "hops": 6,
+   "main": true
+  },
+  {
+   "from": "loop",
+   "to": "model",
+   "kind": "outside",
+   "at": "packages/agent-core/src/agent-stream-response.ts:320",
+   "label": "asks, and gets an answer"
+  },
+  {
+   "from": "loop",
+   "to": "reply",
+   "kind": "inferred",
+   "at": "packages/agent-core/src/agent-loop.ts:453",
+   "label": "the answer",
+   "why": "The answer goes back up as a return value and is given to the send function Telegram handed in when the message arrived, so no direct call links the two.",
+   "main": true
+  },
+  {
+   "from": "reply",
+   "to": "you",
+   "kind": "outside",
+   "at": "extensions/telegram/src/send-prepared.ts:228",
+   "main": true
+  },
+  {
+   "from": "clock",
+   "to": "match",
+   "kind": "call",
+   "hops": 5,
+   "label": "if it uses a chat's session"
+  }
+ ]
+}

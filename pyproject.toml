@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "truearrow"
+version = "1.0.0"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+description = "Draw a codebase as small pictures whose arrows are checked against the code"
+requires-python = ">=3.12"
+dependencies = [
+  "tree-sitter>=0.25", "fonttools", "brotli", "protobuf",
+  "tree-sitter-python", "tree-sitter-javascript", "tree-sitter-typescript", "tree-sitter-go", "tree-sitter-rust",
+  "tree-sitter-java", "tree-sitter-ruby", "tree-sitter-php", "tree-sitter-c-sharp", "tree-sitter-kotlin",
+  "tree-sitter-swift", "tree-sitter-scala", "tree-sitter-c", "tree-sitter-cpp", "tree-sitter-lua", "tree-sitter-elixir",
+]
+optional-dependencies = { graphify = ["graphifyy>=0.9"] }
+
+[project.scripts]
+truearrow = "truearrow.cli:main"
+
+[tool.setuptools]
+packages = ["truearrow"]
+package-dir = { "" = "src" }
+package-data = { truearrow = ["node/*.cjs", "node/*.mjs", "node/package.json", "node/package-lock.json"] }

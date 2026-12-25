@@ -1,0 +1,225 @@
+{
+ "id": "trouble",
+ "title": "When the model fails or the chat is long",
+ "says": "Models get overloaded, and long chats stop fitting. OpenClaw tries several fixes before it gives up",
+ "blocks": [
+  {
+   "id": "pick",
+   "title": "Pick a model",
+   "text": "Starts with the session's own model. If that fails, it tries the backup models in order",
+   "code": [
+    "src/agents/model-fallback-runner.ts:runWithModelFallback",
+    "src/agents/model-fallback-runner.ts:runWithModelFallbackInternal",
+    "src/auto-reply/reply/agent-runner-fallback-candidate.ts:runAgentFallbackCandidates",
+    "src/agents/embedded-agent-runner/run-orchestrator.ts:runEmbeddedAgentForSession"
+   ],
+   "covers": [
+    "src/agents/model-fallback-runner.ts",
+    "src/agents/embedded-agent-runner/run-entry.ts",
+    "src/auto-reply/reply/agent-runner-embedded-candidate.ts",
+    "src/agents/model-fallback-attempt.ts",
+    "src/agents/model-fallback-candidates.ts",
+    "src/agents/model-fallback-cooldown.ts",
+    "src/agents/model-fallback-plan.ts",
+    "src/agents/embedded-agent-runner/run-entry-runtime.ts",
+    "src/agents/embedded-agent-runner/run-entry-terminal.ts",
+    "src/auto-reply/reply/agent-runner-fallback-settlement.ts",
+    "src/agents/model-fallback-sticky.ts"
+   ]
+  },
+  {
+   "id": "tell",
+   "title": "Explain the failure",
+   "text": "When nothing works, you usually get a short message. It names the cause if that is known",
+   "code": [
+    "src/auto-reply/reply/agent-runner-error-handler.ts:handleAgentExecutionError",
+    "src/auto-reply/reply/agent-runner-failure-reply.ts:resolveTerminalAgentRunFailurePayload"
+   ],
+   "covers": [
+    "src/auto-reply/reply/agent-runner-failure-reply.ts",
+    "src/auto-reply/reply/agent-runner-failure-audience.ts",
+    "src/agents/failover/user-copy.ts",
+    "src/agents/failover/assistant-request-failure-copy.ts",
+    "src/agents/failover/request-error-facts.ts"
+   ]
+  },
+  {
+   "id": "go",
+   "title": "Make one attempt",
+   "text": "Builds the context and runs the agent loop. The number of attempts has a limit",
+   "code": [
+    "src/agents/embedded-agent-runner/run-loop.ts:runPreparedEmbeddedLoop"
+   ],
+   "covers": [
+    "src/agents/embedded-agent-runner/run/run-attempt-dispatch.ts:prepareAndDispatchEmbeddedRunAttempt",
+    "src/agents/embedded-agent-runner/run/attempt-normalization.ts",
+    "src/agents/embedded-agent-runner/run/terminal-resolution.ts",
+    "src/agents/embedded-agent-runner/run/lane-controller.ts",
+    "src/agents/embedded-agent-runner/run/retry-budget.ts",
+    "src/agents/embedded-agent-runner/run/retry-limit.ts"
+   ]
+  },
+  {
+   "id": "recover",
+   "title": "See how it went",
+   "text": "If all went well, the answer goes out. If not, it picks a fix that suits the problem",
+   "code": [
+    "src/agents/embedded-agent-runner/run/attempt-recovery.ts:recoverEmbeddedRunAttempt",
+    "src/agents/embedded-agent-runner/run/overflow-context-recovery.ts:recoverEmbeddedRunOverflow"
+   ],
+   "covers": [
+    "src/agents/embedded-agent-runner/run/overflow-context-recovery.ts",
+    "src/agents/embedded-agent-runner/run/prompt-failure.ts",
+    "src/agents/embedded-agent-runner/run/incomplete-turn-recovery.ts",
+    "src/agents/embedded-agent-runner/run/attempt-continuation-retry.ts",
+    "src/agents/embedded-agent-runner/run/context-recovery-state.ts",
+    "src/agents/embedded-agent-runner/run/incomplete-turn-resolution.ts"
+   ]
+  },
+  {
+   "id": "fix",
+   "title": "Wait, or switch account",
+   "text": "Waits out overloads and lost connections, or uses another account saved for the same provider",
+   "code": [
+    "src/agents/embedded-agent-runner/run/failover-retry-controller.ts:createEmbeddedRunFailoverRetryController.maybeRetryTransient",
+    "src/agents/embedded-agent-runner/run/assistant-failure.ts:handleEmbeddedAssistantFailure"
+   ],
+   "covers": [
+    "src/agents/embedded-agent-runner/run/failover-policy.ts",
+    "src/agents/embedded-agent-runner/run/failover-retry-controller.ts",
+    "src/agents/auth-profiles/order.ts"
+   ]
+  },
+  {
+   "id": "size",
+   "kind": "step",
+   "title": "Check the length of the chat",
+   "text": "Measured before each question to the model. If there is room left, the question just goes out",
+   "code": [
+    "src/agents/embedded-agent-runner/run/request-boundary-compaction.ts:createRequestBoundaryCompaction",
+    "src/agents/embedded-agent-runner/run/attempt-prompt-submit.ts:submitEmbeddedAttemptPrompt"
+   ]
+  },
+  {
+   "id": "note",
+   "title": "Save notes first",
+   "text": "Gives the agent a chance to write what matters into its memory files",
+   "code": [
+    "src/agents/embedded-agent-runner/run/memory-checkpoint.ts:runCompactionMemoryCheckpoint"
+   ],
+   "covers": [
+    "src/auto-reply/reply/agent-runner-memory.ts:runMemoryFlushIfNeeded",
+    "src/auto-reply/reply/memory-flush-prepare.ts",
+    "src/auto-reply/reply/memory-flush-plan.ts",
+    "src/auto-reply/reply/memory-flush.ts"
+   ]
+  },
+  {
+   "id": "shrink",
+   "title": "Summarize the older part",
+   "text": "A summary takes the place of older messages. The chat then goes on from there",
+   "code": [
+    "src/agents/embedded-agent-runner/run/request-boundary-compaction.ts:createRequestBoundaryCompaction.compact",
+    "src/agents/sessions/agent-session-compaction.ts:AgentSessionCompaction.[agentSessionRunWarmCompaction]",
+    "src/agents/embedded-agent-runner/run/compaction-runtime.ts:compactEmbeddedRunForRecovery"
+   ],
+   "covers": [
+    "src/agents/sessions/agent-session-compaction.ts",
+    "src/agents/sessions/compaction",
+    "src/agents/embedded-agent-runner/run/compaction-runtime.ts",
+    "src/agents/embedded-agent-runner/compaction-successor.ts",
+    "src/agents/embedded-agent-runner/compaction-safety-timeout.ts"
+   ]
+  }
+ ],
+ "arrows": [
+  {
+   "from": "pick",
+   "to": "go",
+   "kind": "call",
+   "main": true
+  },
+  {
+   "from": "pick",
+   "to": "tell",
+   "kind": "next",
+   "at": "src/auto-reply/reply/agent-runner-execution.ts:458",
+   "to_at": "src/auto-reply/reply/agent-runner-execution.ts:473",
+   "label": "no model worked"
+  },
+  {
+   "from": "go",
+   "to": "context.skills",
+   "kind": "call",
+   "at": "src/agents/embedded-agent-runner/run-loop.ts:349",
+   "main": true,
+   "through": [
+    "src/agents/embedded-agent-runner/run/backend.ts:runEmbeddedAttemptWithBackend",
+    "src/agents/embedded-agent-runner/run/attempt.ts:runEmbeddedAttempt"
+   ]
+  },
+  {
+   "from": "go",
+   "to": "recover",
+   "kind": "next",
+   "at": "src/agents/embedded-agent-runner/run-loop.ts:349",
+   "to_at": "src/agents/embedded-agent-runner/run-loop.ts:527",
+   "label": "the attempt ended"
+  },
+  {
+   "from": "recover",
+   "to": "fix",
+   "kind": "call",
+   "at": "src/agents/embedded-agent-runner/run/attempt-recovery.ts:594",
+   "label": "a model or network problem"
+  },
+  {
+   "from": "fix",
+   "to": "go",
+   "kind": "next",
+   "at": "src/agents/embedded-agent-runner/run-loop.ts:596",
+   "to_at": "src/agents/embedded-agent-runner/run-loop.ts:349",
+   "label": "try again"
+  },
+  {
+   "from": "fix",
+   "to": "pick",
+   "kind": "return",
+   "label": "next model"
+  },
+  {
+   "from": "go",
+   "to": "size",
+   "kind": "call",
+   "at": "src/agents/embedded-agent-runner/run-loop.ts:349",
+   "label": "before each question",
+   "through": [
+    "src/agents/embedded-agent-runner/run/backend.ts:runEmbeddedAttemptWithBackend",
+    "src/agents/embedded-agent-runner/run/attempt.ts:runEmbeddedAttempt",
+    "src/agents/embedded-agent-runner/run/attempt-execution-phase.ts:runEmbeddedAttemptExecutionPhase",
+    "src/agents/embedded-agent-runner/run/attempt-prompt-phase.ts:runEmbeddedAttemptPromptPhase"
+   ]
+  },
+  {
+   "from": "size",
+   "to": "note",
+   "kind": "call",
+   "at": "src/agents/embedded-agent-runner/run/request-boundary-compaction.ts:545",
+   "label": "too long"
+  },
+  {
+   "from": "note",
+   "to": "shrink",
+   "kind": "next",
+   "at": "src/agents/embedded-agent-runner/run/request-boundary-compaction.ts:545",
+   "to_at": "src/agents/embedded-agent-runner/run/request-boundary-compaction.ts:561"
+  },
+  {
+   "from": "recover",
+   "to": "shrink",
+   "kind": "call",
+   "at": "src/agents/embedded-agent-runner/run/overflow-context-recovery.ts:360",
+   "label": "chat too long"
+  }
+ ]
+}

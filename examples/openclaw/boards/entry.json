@@ -1,0 +1,295 @@
+{
+ "id": "entry",
+ "title": "How a message gets in",
+ "says": "From Telegram's servers to the right agent and session, saved on the way in case the Gateway restarts",
+ "blocks": [
+  {
+   "id": "tg",
+   "kind": "external",
+   "title": "Telegram",
+   "text": "Holds new messages until the Gateway asks for them"
+  },
+  {
+   "id": "fetch",
+   "title": "Ask for new messages",
+   "text": "A separate worker keeps asking, and only moves on once each batch has been saved",
+   "code": [
+    "extensions/telegram/src/telegram-ingress-worker.runtime.ts:runTelegramIngressWorkerRuntime",
+    "extensions/telegram/src/polling-session.ts:TelegramPollingSession.#runPollingCycle"
+   ],
+   "covers": [
+    "extensions/telegram/src/telegram-ingress-worker.ts"
+   ]
+  },
+  {
+   "id": "store",
+   "kind": "store",
+   "title": "Saved messages",
+   "text": "A list kept in the database, so a message that arrived survives a restart",
+   "code": [
+    "src/channels/message/ingress-queue.ts:createChannelIngressQueue"
+   ],
+   "covers": [
+    "src/channels/message/ingress-monitor-admission.ts",
+    "src/channels/message/ingress-queue.codec.ts",
+    "src/channels/message/ingress-claim-writes.ts"
+   ]
+  },
+  {
+   "id": "drain",
+   "title": "Take the next message",
+   "text": "One at a time per chat or topic, while other chats carry on. Failed messages are tried again",
+   "code": [
+    "src/channels/message/ingress-drain.ts:createChannelIngressDrainOwner",
+    "extensions/telegram/src/telegram-ingress-drain-factory.ts:createTelegramTransportIngressMonitor"
+   ],
+   "covers": [
+    "extensions/telegram/src/telegram-ingress-drain.ts",
+    "src/channels/message/ingress-monitor.ts",
+    "extensions/telegram/src/sequential-key.ts",
+    "src/channels/message/ingress-drain-state.ts",
+    "src/channels/message/ingress-monitor-owner.ts",
+    "src/channels/message/ingress-monitor-tasks.ts",
+    "src/channels/message/ingress-retry-policy.ts"
+   ]
+  },
+  {
+   "id": "check",
+   "title": "Check who sent it",
+   "text": "Stops messages from people or groups without access, and messages already handled",
+   "code": [
+    "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:createTelegramInboundPipeline.handleMessage",
+    "extensions/telegram/src/bot-handlers.inbound-authorization.ts:createTelegramHandlerAuthorization.authorizeInboundMessage",
+    "extensions/telegram/src/dm-access.ts:enforceTelegramDmAccess"
+   ],
+   "covers": [
+    "extensions/telegram/src/bot-handlers.inbound-authorization.ts",
+    "extensions/telegram/src/ingress.ts",
+    "extensions/telegram/src/group-access.ts",
+    "extensions/telegram/src/access-groups.ts",
+    "extensions/telegram/src/message-dispatch-dedupe.ts"
+   ]
+  },
+  {
+   "id": "join",
+   "title": "Join quick bursts",
+   "text": "Texts that one person sends within a moment of each other become one message",
+   "code": [
+    "extensions/telegram/src/bot-handlers.inbound-buffer.ts:createTelegramInboundBuffers",
+    "src/auto-reply/inbound-debounce.ts:createInboundDebouncer"
+   ],
+   "covers": [
+    "extensions/telegram/src/bot-handlers.inbound-media.ts"
+   ]
+  },
+  {
+   "id": "attach",
+   "title": "Add what it replies to",
+   "text": "Collects what you replied to, with files. In a group, up to 50 earlier messages come along",
+   "code": [
+    "extensions/telegram/src/bot-handlers.message-pipeline.ts:createTelegramMessagePipeline.processMessageWithReplyChain"
+   ],
+   "covers": [
+    "extensions/telegram/src/bot-handlers.message-context.ts",
+    "extensions/telegram/src/message-cache.ts",
+    "extensions/telegram/src/bot/delivery.resolve-media.ts",
+    "extensions/telegram/src/history-policy.ts",
+    "extensions/telegram/src/group-history-window.ts"
+   ]
+  },
+  {
+   "id": "route",
+   "title": "Pick the agent and the session",
+   "text": "Direct chats share the main session by default, each group has its own. Groups need a mention or a reply",
+   "code": [
+    "extensions/telegram/src/bot-message.ts:createTelegramMessageProcessor",
+    "extensions/telegram/src/bot-message-context.ts:buildTelegramMessageContext"
+   ],
+   "covers": [
+    "extensions/telegram/src/conversation-route.ts",
+    "src/routing/resolve-route.ts",
+    "src/routing/session-key.ts:buildAgentPeerSessionKey",
+    "extensions/telegram/src/bot-message-context.body.ts",
+    "extensions/telegram/src/bot-message-context.session.ts",
+    "extensions/telegram/src/bot-message-dispatch.ts",
+    "src/channels/turn/execution.ts",
+    "src/channels/mention-gating.ts",
+    "src/channels/plugins/binding-routing.ts",
+    "extensions/telegram/src/group-policy.ts",
+    "src/auto-reply/reply/mentions.ts"
+   ]
+  },
+  {
+   "id": "stop",
+   "title": "Handle stop at once",
+   "text": "A stop command ends the running work right here, without waiting in line or asking the model",
+   "code": [
+    "src/auto-reply/dispatch.ts:dispatchInboundMessage",
+    "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:prepareDispatchOperation",
+    "src/auto-reply/reply/dispatch-from-config.ts"
+   ],
+   "covers": [
+    "src/auto-reply/reply/dispatch-from-config.gather.ts",
+    "src/auto-reply/reply/dispatch-from-config.prepare-context.ts",
+    "src/auto-reply/reply/abort.ts",
+    "src/auto-reply/reply/abort-operation.ts"
+   ]
+  },
+  {
+   "id": "session",
+   "title": "Open the session",
+   "text": "Carries on the saved session, or starts a new one after /new or when settings say it is too old",
+   "code": [
+    "src/auto-reply/reply/session.ts:initSessionState"
+   ],
+   "covers": [
+    "src/auto-reply/reply/session.ts",
+    "src/auto-reply/reply/session-initialization-admission.ts",
+    "src/auto-reply/reply/session-rollover-state.ts",
+    "src/auto-reply/reply/session-rollover-mutation.ts",
+    "src/config/sessions/session-accessor.reset.ts"
+   ]
+  },
+  {
+   "id": "commands",
+   "title": "Answer simple commands",
+   "text": "Commands such as a status check or a model change are answered without the agent",
+   "code": [
+    "src/auto-reply/reply/get-reply-inline-actions.ts:handleInlineActions",
+    "src/auto-reply/reply/get-reply-directives.ts:resolveReplyDirectives"
+   ],
+   "covers": [
+    "src/auto-reply/reply/get-reply.ts",
+    "src/auto-reply/reply/commands-core.ts",
+    "src/auto-reply/reply/commands-status.ts"
+   ]
+  },
+  {
+   "id": "who",
+   "title": "Say who wrote it",
+   "text": "Puts next to your message who wrote it, when and in which chat",
+   "kind": "step",
+   "code": [
+    "src/auto-reply/reply/get-reply-run-context.ts:prepareReplyRunContext.buildInboundContextState",
+    "src/auto-reply/reply/inbound-meta.ts:buildInboundUserContext"
+   ],
+   "covers": [
+    "src/auto-reply/reply/inbound-meta.ts",
+    "src/auto-reply/reply/get-reply-run-context.ts"
+   ]
+  }
+ ],
+ "arrows": [
+  {
+   "from": "tg",
+   "to": "fetch",
+   "kind": "outside",
+   "at": "extensions/telegram/src/telegram-ingress-worker.runtime.ts:131",
+   "main": true
+  },
+  {
+   "from": "fetch",
+   "to": "store",
+   "kind": "call",
+   "at": "extensions/telegram/src/polling-session.ts:301",
+   "hops": 5,
+   "label": "saves each batch",
+   "main": true
+  },
+  {
+   "from": "store",
+   "to": "drain",
+   "kind": "return",
+   "hops": 5,
+   "label": "next one waiting",
+   "main": true
+  },
+  {
+   "from": "drain",
+   "to": "check",
+   "kind": "inferred",
+   "at": "extensions/telegram/src/telegram-ingress-drain-factory.ts:73",
+   "why": "The message is handed to the grammY Telegram library, which calls the handler registered for it. That call happens inside the library, not in this code.",
+   "main": true
+  },
+  {
+   "from": "check",
+   "to": "tg",
+   "kind": "outside",
+   "at": "extensions/telegram/src/dm-access.ts:123",
+   "label": "strangers get a pairing code"
+  },
+  {
+   "from": "check",
+   "to": "join",
+   "kind": "next",
+   "at": "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:161",
+   "to_at": "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:449",
+   "label": "allowed",
+   "main": true
+  },
+  {
+   "from": "join",
+   "to": "attach",
+   "kind": "call",
+   "at": "extensions/telegram/src/bot-handlers.inbound-buffer.ts:242",
+   "main": true
+  },
+  {
+   "from": "attach",
+   "to": "route",
+   "kind": "shares",
+   "via": "processMessage",
+   "at": "extensions/telegram/src/bot-handlers.message-pipeline.ts:736",
+   "to_at": "extensions/telegram/src/bot-message.ts:123",
+   "label": "passes the message on",
+   "main": true
+  },
+  {
+   "from": "route",
+   "to": "stop",
+   "kind": "call",
+   "main": true,
+   "through": [
+    "extensions/telegram/src/bot-message-dispatch-turn.ts:runTelegramDispatchTurn",
+    "src/channels/turn/execution.ts:runPreparedChannelTurnCore",
+    "src/auto-reply/dispatch.ts:dispatchInboundMessageWithRoutedChannelDispatcher"
+   ]
+  },
+  {
+   "from": "stop",
+   "to": "session",
+   "kind": "call",
+   "label": "not a stop command",
+   "main": true,
+   "through": [
+    "src/auto-reply/reply/get-reply.ts:getReplyFromConfig"
+   ]
+  },
+  {
+   "from": "session",
+   "to": "commands",
+   "kind": "next",
+   "at": "src/auto-reply/reply/get-reply.ts:468",
+   "to_at": "src/auto-reply/reply/get-reply.ts:763",
+   "main": true
+  },
+  {
+   "from": "commands",
+   "to": "who",
+   "kind": "next",
+   "at": "src/auto-reply/reply/get-reply.ts:763",
+   "to_at": "src/auto-reply/reply/get-reply.ts:1063",
+   "label": "everything else",
+   "main": true
+  },
+  {
+   "from": "who",
+   "to": "busy.decide",
+   "kind": "next",
+   "at": "src/auto-reply/reply/get-reply-run.ts:53",
+   "to_at": "src/auto-reply/reply/get-reply-run.ts:60",
+   "main": true
+  }
+ ]
+}

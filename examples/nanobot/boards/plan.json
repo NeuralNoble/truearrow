@@ -1,0 +1,54 @@
+{
+ "title": "How nanobot answers a chat message",
+ "says": "Follow one message from a chat app, through the agent, and back out as a reply.",
+ "entries": [
+  "nanobot/channels/base.py:BaseChannel._handle_message",
+  "nanobot/agent/loop.py:AgentLoop.run",
+  "nanobot/agent/loop.py:AgentLoop._run_session_queue",
+  "nanobot/channels/manager.py:ChannelManager._dispatch_outbound",
+  "nanobot/agent/tools/registry.py:ToolRegistry.execute",
+  "nanobot/agent/tools/message.py:MessageTool.execute",
+  "nanobot/agent/tools/subagent.py:SubagentTool.execute",
+  "nanobot/agent/memory.py:Consolidator.summarize_history",
+  "nanobot/agent/dream.py:run_dream",
+  "nanobot/cron/service.py:CronService.start",
+  "nanobot/cron/bound_runner.py:run_bound_cron_job",
+  "nanobot/triggers/local_runner.py:run_local_trigger_queue",
+  "nanobot/agent/loop.py:AgentLoop.submit_automation_turn"
+ ],
+ "plan": [
+  {
+   "id": "trip",
+   "title": "The whole trip"
+  },
+  {
+   "id": "entry",
+   "title": "How a chat message gets in"
+  },
+  {
+   "id": "context",
+   "title": "How the context is built"
+  },
+  {
+   "id": "loop",
+   "title": "The agent loop"
+  },
+  {
+   "id": "tools",
+   "title": "How a tool call runs"
+  },
+  {
+   "id": "memory",
+   "title": "How memory works"
+  },
+  {
+   "id": "reply",
+   "title": "How the reply goes out"
+  },
+  {
+   "id": "background",
+   "title": "Work that starts without a chat"
+  }
+ ],
+ "repo_url": "https://github.com/HKUDS/nanobot"
+}

@@ -1,0 +1,4362 @@
+[
+ {
+  "code": "src/sessions/session-controller.operation.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/sessions/session-controller.watchdog.ts",
+  "why": "Stops work that hangs, is cancelled or was replaced, and cleans up after it"
+ },
+ {
+  "code": "src/auto-reply/reply/dispatch-from-config.lifecycle.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/auto-reply/reply/get-reply-directives.ts",
+  "why": "Settles this turn's settings, such as model and thinking level, and reads settings typed in the message. A detail of boards 1 and 2"
+ },
+ {
+  "code": "src/auto-reply/reply/model-selection.ts",
+  "why": "Looking up model names, accounts and limits in the settings"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/attempt-stream-settle.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/auto-reply/reply/agent-runner-cli-candidate.ts",
+  "why": "Other ways to run the agent (command-line engines, code mode, git worktrees), not used by a plain chat reply"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/attempt-stream.ts",
+  "why": "Wiring around one attempt at an answer (set-up, listeners, limits, packing the result). It adds no step of its own"
+ },
+ {
+  "code": "src/auto-reply/reply/agent-runner-result-accounting.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "extensions/telegram/src/fetch-transport.ts",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "src/config/sessions/session-accessor.sqlite-projection.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/auto-reply/reply/get-reply-native-slash-fast-path.ts",
+  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+ },
+ {
+  "code": "src/auto-reply/reply/progress-narrator.ts",
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/session-prompt-state.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/cli-backend-dispatch.ts",
+  "why": "Other ways to run the agent (command-line engines, code mode, git worktrees), not used by a plain chat reply"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/pre-persisted-user-turn.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/config/sessions/session-accessor.sqlite-entry-admission.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/attempt-result.ts",
+  "why": "Wiring around one attempt at an answer (set-up, listeners, limits, packing the result). It adds no step of its own"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/plugin-runtime-refresh.ts",
+  "why": "Plugin hooks, optional add-ons and one-provider special cases. With none installed the path is as drawn"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/runtime.ts",
+  "why": "Wiring around one attempt at an answer (set-up, listeners, limits, packing the result). It adds no step of its own"
+ },
+ {
+  "code": "src/auto-reply/reply/agent-runner-result-diagnostics.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/attempt-setup.ts",
+  "why": "Wiring around one attempt at an answer (set-up, listeners, limits, packing the result). It adds no step of its own"
+ },
+ {
+  "code": "src/channels/status-reactions.ts",
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+ },
+ {
+  "code": "src/sessions/session-controller.lifecycle.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/auto-reply/reply/agent-lifecycle-terminal.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/config/sessions/session-accessor.sqlite-maintenance-kick.ts",
+  "why": "Background tidying of the stored session, done apart from the reply"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/images.ts",
+  "why": "Pictures, files and voice. Text messages do not need it"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/settled-turn-finalization.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/cron/persisted-shape.ts",
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+ },
+ {
+  "code": "src/agents/run-session-target.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/google-prompt-cache.ts",
+  "why": "Plugin hooks, optional add-ons and one-provider special cases. With none installed the path is as drawn"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/attempt-finalize.ts",
+  "why": "Wiring around one attempt at an answer (set-up, listeners, limits, packing the result). It adds no step of its own"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/attempt-transcript-lifecycle-prepare.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/agents/session-maintenance/run.ts",
+  "why": "Background tidying of the stored session, done apart from the reply"
+ },
+ {
+  "code": "src/agents/session-model-auto-revert.ts",
+  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+ },
+ {
+  "code": "src/agents/mcp-task-background.ts",
+  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on board 4"
+ },
+ {
+  "code": "src/auto-reply/reply/dispatch-from-config.block-reply.ts",
+  "why": "Wiring between the steps: passing on settings, picking wording and sending small notices. It adds no step of its own"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/provider-review-run.ts",
+  "why": "Plugin hooks, optional add-ons and one-provider special cases. With none installed the path is as drawn"
+ },
+ {
+  "code": "src/skills/runtime/session-snapshot.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/session-prompt-state.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/cron/normalize.ts",
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/attempt-decision-prefilter.ts",
+  "why": "Plugin hooks, optional add-ons and one-provider special cases. With none installed the path is as drawn"
+ },
+ {
+  "code": "src/config/sessions/session-actor-transcript-anchors.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/auto-reply/reply/session-reset-model.ts",
+  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+ },
+ {
+  "code": "src/auto-reply/reply/reply-turn-admission-lifecycle.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/config/sessions/session-entry-source-authority.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/auto-reply/reply/agent-runner-completion.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/skills/runtime/tool-dispatch.ts",
+  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+ },
+ {
+  "code": "src/cron/service/agent-watchdog.ts",
+  "why": "Stops work that hangs, is cancelled or was replaced, and cleans up after it"
+ },
+ {
+  "code": "src/agents/knowledge-memory-scribe.ts",
+  "why": "Optional background note-taking and memory privacy rules, separate from answering this message"
+ },
+ {
+  "code": "src/agents/sessions/session-manager-write-admission.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/cron/service/failure-alerts.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/agents/embedded-agent-helpers/error-text.ts",
+  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+ },
+ {
+  "code": "extensions/telegram/src/send-special.ts",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "src/auto-reply/reply/agent-runner-presentation.ts",
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+ },
+ {
+  "code": "src/gateway/mcp-app-operations.ts",
+  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on board 4"
+ },
+ {
+  "code": "src/channels/message/live.ts",
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+ },
+ {
+  "code": "src/agents/failover/classify-core.ts",
+  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/attempt-session-settle.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/attempt-permission-prompt.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/channels/inbound-event/session-transcript-context.runtime.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "extensions/telegram/src/send-edit.ts",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "src/auto-reply/reply/group-participation.ts",
+  "why": "Extra rules for groups, topics and conversations with several bots. The trip shows the plain case"
+ },
+ {
+  "code": "src/agents/mcp-ui-resource.ts",
+  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on board 4"
+ },
+ {
+  "code": "src/channels/progress-draft-tool-runs.ts",
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+ },
+ {
+  "code": "src/cron/isolated-agent/helpers.ts",
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+ },
+ {
+  "code": "src/agents/subagents/registry/subagent-control-scope.ts",
+  "why": "Subagents and side sessions: work the agent hands to helpers, outside this trip"
+ },
+ {
+  "code": "src/auto-reply/reply/agent-runner-question-input.ts",
+  "why": "When the agent asked you something, your next message is its answer. A rare side path, not drawn"
+ },
+ {
+  "code": "src/agents/sessions/sdk.ts",
+  "why": "Builds the agent for one attempt. Drawn as the hand-over to the agent loop on boards 4 and 5"
+ },
+ {
+  "code": "src/auto-reply/reply/get-reply-fast-path.ts",
+  "why": "Wiring between the steps: passing on settings, picking wording and sending small notices. It adds no step of its own"
+ },
+ {
+  "code": "extensions/telegram/src/interactive-fallback.ts",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "src/agents/tool-terminal-outcome.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/cron/isolated-agent/model-selection.ts",
+  "why": "Looking up model names, accounts and limits in the settings"
+ },
+ {
+  "code": "src/config/sessions/session-transcript-read-cohort.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/cron/service/timer-execution-script.ts",
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+ },
+ {
+  "code": "src/cron/run-admission.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/config/sessions/session-accessor.entry-mutation.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/sessions/user-turn-transcript-processing.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/auto-reply/reply/commands-reset.ts",
+  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+ },
+ {
+  "code": "src/auto-reply/reply/agent-runner-execution-outcome.ts",
+  "why": "Wraps the whole run: claims the message, and can hold back a failure notice or deliver a resumed answer later"
+ },
+ {
+  "code": "src/auto-reply/reply/agent-runner-admission.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/attempt-timeout-prepare.ts",
+  "why": "Stops work that hangs, is cancelled or was replaced, and cleans up after it"
+ },
+ {
+  "code": "src/sessions/session-run-error.ts",
+  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+ },
+ {
+  "code": "src/cron/service/store.ts",
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+ },
+ {
+  "code": "extensions/telegram/src/bot-message-dispatch-context.ts",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/progress-controller.ts",
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/terminal-timeout.ts",
+  "why": "Stops work that hangs, is cancelled or was replaced, and cleans up after it"
+ },
+ {
+  "code": "src/sessions/session-controller.mailbox-cleanup.ts",
+  "why": "Stops work that hangs, is cancelled or was replaced, and cleans up after it"
+ },
+ {
+  "code": "src/agents/tool-usage-recorder.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "packages/ai/src/utils/provider-failure.ts",
+  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/tool-media-payloads.ts",
+  "why": "Pictures, files and voice. Text messages do not need it"
+ },
+ {
+  "code": "src/cron/store/scheduler-state.worker.ts",
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/attempt-shell-call.ts",
+  "why": "Other ways to run the agent (command-line engines, code mode, git worktrees), not used by a plain chat reply"
+ },
+ {
+  "code": "src/agents/worktrees/session-lifecycle.ts",
+  "why": "Other ways to run the agent (command-line engines, code mode, git worktrees), not used by a plain chat reply"
+ },
+ {
+  "code": "src/auto-reply/reply/reply-turn-rotation.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/auto-reply/reply/source-reply-delivery-runtime.ts",
+  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+ },
+ {
+  "code": "src/sessions/session-controller.message-injection-backend.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/infra/outbound/delivery-queue-media-spool.ts",
+  "why": "Pictures, files and voice. Text messages do not need it"
+ },
+ {
+  "code": "src/gateway/mcp-app-form-resources.ts",
+  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on board 4"
+ },
+ {
+  "code": "src/agents/embedded-agent-helpers/provider-runtime-failure.ts",
+  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/deferred-lifecycle-owner.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run-entry-cli.ts",
+  "why": "Other ways to run the agent (command-line engines, code mode, git worktrees), not used by a plain chat reply"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/run-settlement.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/auto-reply/group-thread-dispatch.ts",
+  "why": "Extra rules for groups, topics and conversations with several bots. The trip shows the plain case"
+ },
+ {
+  "code": "src/cron/isolated-agent/subagent-followup.ts",
+  "why": "Subagents and side sessions: work the agent hands to helpers, outside this trip"
+ },
+ {
+  "code": "src/sessions/user-turn-transcript.metadata.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/agents/auth-profiles/source-check.ts",
+  "why": "Looking up model names, accounts and limits in the settings"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/extensions.ts",
+  "why": "Plugin hooks, optional add-ons and one-provider special cases. With none installed the path is as drawn"
+ },
+ {
+  "code": "src/skills/discovery/chat-command-invocation.ts",
+  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+ },
+ {
+  "code": "src/channels/progress-draft-gate.ts",
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+ },
+ {
+  "code": "extensions/telegram/src/bot/inbound-text-entities.ts",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "src/agents/tool-search-prepared-catalog.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/sandbox-skills.ts",
+  "why": "Only matters when the agent is set to run inside a sandbox"
+ },
+ {
+  "code": "src/gateway/cron-operator-source.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/infra/outbound/delivery-placement-evidence.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/infra/outbound/delivery-completion.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/model-fallback-transcript.ts",
+  "why": "Looking up model names, accounts and limits in the settings"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/message-tool-terminal.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/auto-reply/reply/commands-reset-hooks.ts",
+  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+ },
+ {
+  "code": "src/infra/outbound/delivery-queue-recovery-params.ts",
+  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+ },
+ {
+  "code": "src/agents/agent-tools.caller.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/auto-reply/reply/session-updates.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/auto-reply/reply/agent-runner-utils.ts",
+  "why": "Wiring between the steps: passing on settings, picking wording and sending small notices. It adds no step of its own"
+ },
+ {
+  "code": "src/sessions/session-controller.admission-rule.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/auto-reply/reply/waiting-status.ts",
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+ },
+ {
+  "code": "src/cron/isolated-agent/run-usage.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/agents/agent-tools.turn-authority.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "extensions/telegram/src/bot-processing-outcome.ts",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "src/gateway/operator-admission.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/cron/service/delivery-attempt-fence.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "extensions/telegram/src/bot/helpers.ts",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "src/agents/tool-policy-pipeline.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/auth-profile-success.ts",
+  "why": "Looking up model names, accounts and limits in the settings"
+ },
+ {
+  "code": "src/agents/cache-trace.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/auto-reply/reply/queued-message-refresh.ts",
+  "why": "Wiring between the steps: passing on settings, picking wording and sending small notices. It adds no step of its own"
+ },
+ {
+  "code": "extensions/telegram/src/progress-draft-preview.ts",
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+ },
+ {
+  "code": "src/agents/tool-policy-declared-context.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/attempt-tool-run-context.ts",
+  "why": "Set-up around single tools. The loop treats every tool the same way"
+ },
+ {
+  "code": "src/auto-reply/reply/queue/delivery-context.ts",
+  "why": "Decides which waiting messages can be answered together. A detail of answering the queued message on board 3"
+ },
+ {
+  "code": "src/auto-reply/reply/followup-delivery-payloads.ts",
+  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+ },
+ {
+  "code": "src/auto-reply/reply/prompt-session-context.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/agents/auth-profiles/usage.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/agents/failover-error.ts",
+  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+ },
+ {
+  "code": "src/agents/model-fallback-observation.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "extensions/telegram/src/bot-message-avatar.ts",
+  "why": "Pictures, files and voice. Text messages do not need it"
+ },
+ {
+  "code": "src/agents/code-mode.ts",
+  "why": "Other ways to run the agent (command-line engines, code mode, git worktrees), not used by a plain chat reply"
+ },
+ {
+  "code": "src/agents/watched-sessions-prompt.ts",
+  "why": "Subagents and side sessions: work the agent hands to helpers, outside this trip"
+ },
+ {
+  "code": "src/channels/message/receipt.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/skills/runtime/embedded-run-entries.ts",
+  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+ },
+ {
+  "code": "src/config/sessions/store-entry.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/auto-reply/chunk.ts",
+  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+ },
+ {
+  "code": "src/channels/progress-draft-diffstat.ts",
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+ },
+ {
+  "code": "src/cron/run-continuation-cleanup.ts",
+  "why": "Stops work that hangs, is cancelled or was replaced, and cleans up after it"
+ },
+ {
+  "code": "src/agents/agent-tools.finalize.ts",
+  "why": "Set-up around single tools. The loop treats every tool the same way"
+ },
+ {
+  "code": "src/auto-reply/reply/get-reply-preprocessing.ts",
+  "why": "Wiring between the steps: passing on settings, picking wording and sending small notices. It adds no step of its own"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/permission-change.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/auto-reply/reply/startup-context.ts",
+  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+ },
+ {
+  "code": "src/auto-reply/reply/queue/lifecycle.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/compaction-hooks.ts",
+  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on board 6"
+ },
+ {
+  "code": "src/agents/conversation-capability-profile.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/sessions/session-controller.message-injection-failure.ts",
+  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+ },
+ {
+  "code": "src/auto-reply/reply/stage-reply-media.ts",
+  "why": "Pictures, files and voice. Text messages do not need it"
+ },
+ {
+  "code": "src/auto-reply/reply/dispatch-from-config.reply-dispatch-hook.ts",
+  "why": "Plugin hooks, optional add-ons and one-provider special cases. With none installed the path is as drawn"
+ },
+ {
+  "code": "src/agents/model-input.ts",
+  "why": "Looking up model names, accounts and limits in the settings"
+ },
+ {
+  "code": "src/cron/run-workspace.ts",
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/memory-flush-prefix.ts",
+  "why": "Wiring around one attempt at an answer (set-up, listeners, limits, packing the result). It adds no step of its own"
+ },
+ {
+  "code": "extensions/telegram/src/outbound-message-context.ts",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "src/infra/outbound/delivery-queue-preparation.ts",
+  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+ },
+ {
+  "code": "src/agents/subagents/registry/subagent-control-kill.ts",
+  "why": "Subagents and side sessions: work the agent hands to helpers, outside this trip"
+ },
+ {
+  "code": "src/sessions/confirmed-visible-message.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/auto-reply/reply/agent-runner-run-params.ts",
+  "why": "Wiring between the steps: passing on settings, picking wording and sending small notices. It adds no step of its own"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/session-bootstrap.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/sessions/send-policy.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/auto-reply/reply/reply-source-admission.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/agents/embedded-agent-helpers/images.ts",
+  "why": "Pictures, files and voice. Text messages do not need it"
+ },
+ {
+  "code": "src/agents/auth-profiles/session-override.ts",
+  "why": "Looking up model names, accounts and limits in the settings"
+ },
+ {
+  "code": "extensions/telegram/src/send-location.ts",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "src/agents/model-fallback-routes.ts",
+  "why": "Looking up model names, accounts and limits in the settings"
+ },
+ {
+  "code": "src/agents/agent-tools.abort.ts",
+  "why": "Stops work that hangs, is cancelled or was replaced, and cleans up after it"
+ },
+ {
+  "code": "src/agents/model-routing-decision.ts",
+  "why": "Looking up model names, accounts and limits in the settings"
+ },
+ {
+  "code": "src/agents/requester-run-settlement.ts",
+  "why": "Subagents and side sessions: work the agent hands to helpers, outside this trip"
+ },
+ {
+  "code": "src/auto-reply/reply/queue/ambient-context.ts",
+  "why": "Extra rules for groups, topics and conversations with several bots. The trip shows the plain case"
+ },
+ {
+  "code": "src/auto-reply/reply/agent-runner-subagent.ts",
+  "why": "Subagents and side sessions: work the agent hands to helpers, outside this trip"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/attempt-session-target.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/config/sessions/session-actor-transcript-replica.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/auto-reply/reply/current-turn-images.ts",
+  "why": "Pictures, files and voice. Text messages do not need it"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/compaction-runtime-context.ts",
+  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on board 6"
+ },
+ {
+  "code": "src/cron/isolated-agent/run-delivery-trace.ts",
+  "why": "Works out which chat an automation reports to. A detail of the last step on board 8"
+ },
+ {
+  "code": "src/agents/anthropic-payload-log.ts",
+  "why": "Plugin hooks, optional add-ons and one-provider special cases. With none installed the path is as drawn"
+ },
+ {
+  "code": "src/cron/service/run-owner.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/infra/outbound/deliver-hooks.ts",
+  "why": "Plugin hooks, optional add-ons and one-provider special cases. With none installed the path is as drawn"
+ },
+ {
+  "code": "src/agents/agent-tools.inheritance.ts",
+  "why": "Set-up around single tools. The loop treats every tool the same way"
+ },
+ {
+  "code": "src/config/sessions/session-work-start.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/agents/auth-profiles/usage-state.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/sessions/session-controller.message-join.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/auto-reply/reply/source-reply-delivery-mode.ts",
+  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+ },
+ {
+  "code": "src/config/sessions/session-accessor.pending-inputs.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "extensions/telegram/src/send-context.ts",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "src/auto-reply/reply/reply-timing-tracker.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/auto-reply/reply/stranded-reply-recovery.ts",
+  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+ },
+ {
+  "code": "src/auto-reply/reply/agent-runner-auto-fallback.ts",
+  "why": "Looking up model names, accounts and limits in the settings"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/superseded-runtime-recovery.ts",
+  "why": "Stops work that hangs, is cancelled or was replaced, and cleans up after it"
+ },
+ {
+  "code": "src/cron/service/timer-trigger.ts",
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+ },
+ {
+  "code": "src/agents/prepared-reply-dispatch-runtime.ts",
+  "why": "Small general helper with no step of its own"
+ },
+ {
+  "code": "src/auto-reply/reply/reply-elevated.ts",
+  "why": "Wiring between the steps: passing on settings, picking wording and sending small notices. It adds no step of its own"
+ },
+ {
+  "code": "src/agents/tools/user-message-excerpt.ts",
+  "why": "Inside of single tools. The loop treats every tool the same way"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/project-move-replay.ts",
+  "why": "Other ways to run the agent (command-line engines, code mode, git worktrees), not used by a plain chat reply"
+ },
+ {
+  "code": "src/auto-reply/reply/acp-reset-target.ts",
+  "why": "Other ways to run the agent (command-line engines, code mode, git worktrees), not used by a plain chat reply"
+ },
+ {
+  "code": "src/config/sessions/session-entry-read-ordered.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/usage-accumulator.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/attempt-gateway-tools.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "packages/markdown-core/src/markdown-code-regions.ts",
+  "why": "Small general helper with no step of its own"
+ },
+ {
+  "code": "src/agents/agent-tools.execution-policy.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/auto-reply/reply/agent-runner-turn-timing.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/failover-observation.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/agents/live-model-switch.ts",
+  "why": "Looking up model names, accounts and limits in the settings"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/attempt-prompt-preflight.ts",
+  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+ },
+ {
+  "code": "src/agents/sessions/session-manager-core.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/auto-reply/reply/memory-flush-outcome.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/cron/isolated-agent/run-workspace.ts",
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+ },
+ {
+  "code": "src/cron/store/job-config-codec.ts",
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+ },
+ {
+  "code": "src/auto-reply/fallback-state.ts",
+  "why": "Looking up model names, accounts and limits in the settings"
+ },
+ {
+  "code": "src/auto-reply/reply/reply-payloads-dedupe.ts",
+  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+ },
+ {
+  "code": "src/auto-reply/reply/reply-tool-authority-inbound.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/session-fork-request.ts",
+  "why": "Subagents and side sessions: work the agent hands to helpers, outside this trip"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/attempt-history.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/auto-reply/reply/effective-reply-route.ts",
+  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+ },
+ {
+  "code": "src/sessions/session-controller.mailbox-task.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/cron/store/run-history.kernel.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "extensions/telegram/src/telegram-ingress-non-retryable.ts",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "src/auto-reply/reply/provider-failure-payload.ts",
+  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+ },
+ {
+  "code": "src/context-engine/runtime-settings.ts",
+  "why": "Plugin hooks, optional add-ons and one-provider special cases. With none installed the path is as drawn"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/attempt-session-projection-recovery.ts",
+  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+ },
+ {
+  "code": "src/auto-reply/reply/dispatch-native-subagent.ts",
+  "why": "Subagents and side sessions: work the agent hands to helpers, outside this trip"
+ },
+ {
+  "code": "src/context-engine/delegate.ts",
+  "why": "Plugin hooks, optional add-ons and one-provider special cases. With none installed the path is as drawn"
+ },
+ {
+  "code": "src/agents/model-selection-config.ts",
+  "why": "Looking up model names, accounts and limits in the settings"
+ },
+ {
+  "code": "src/agents/agent-run-terminal-outcome.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/agents/plugin-turn-context.ts",
+  "why": "Plugin hooks, optional add-ons and one-provider special cases. With none installed the path is as drawn"
+ },
+ {
+  "code": "src/skills/library/selection.ts",
+  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+ },
+ {
+  "code": "src/config/sessions/group.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/participation-tool-series.ts",
+  "why": "Extra rules for groups, topics and conversations with several bots. The trip shows the plain case"
+ },
+ {
+  "code": "src/auto-reply/reply/reply-turn-admission-wait.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/auto-reply/reply/agent-runner-core.ts",
+  "why": "Wiring between the steps: passing on settings, picking wording and sending small notices. It adds no step of its own"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/attempt-prompt-submit.ts:handleEmbeddedAttemptPromptError",
+  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+ },
+ {
+  "code": "packages/normalization-core/src/cjk-chars.ts",
+  "why": "Small general helper with no step of its own"
+ },
+ {
+  "code": "src/agents/tools/cron-tool-creator-cap.ts",
+  "why": "Inside of single tools. The loop treats every tool the same way"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/final-presentation.ts",
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+ },
+ {
+  "code": "src/agents/computer-use-node-capabilities.ts",
+  "why": "Other ways to run the agent (command-line engines, code mode, git worktrees), not used by a plain chat reply"
+ },
+ {
+  "code": "extensions/telegram/src/outbound-media.ts",
+  "why": "Pictures, files and voice. Text messages do not need it"
+ },
+ {
+  "code": "src/infra/outbound/delivery-queue-lease.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/auto-reply/reply/session-parent-fork-prepare.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/channels/session.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/gateway/operator-run-recovery-source.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/infra/outbound/message-sent-hook.ts",
+  "why": "Plugin hooks, optional add-ons and one-provider special cases. With none installed the path is as drawn"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/execution-capacity.ts",
+  "why": "Wiring around one attempt at an answer (set-up, listeners, limits, packing the result). It adds no step of its own"
+ },
+ {
+  "code": "src/auto-reply/reply/automation-reply-payloads.ts",
+  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/context-engine-admission.ts",
+  "why": "Plugin hooks, optional add-ons and one-provider special cases. With none installed the path is as drawn"
+ },
+ {
+  "code": "src/auto-reply/media-note.ts",
+  "why": "Pictures, files and voice. Text messages do not need it"
+ },
+ {
+  "code": "src/auto-reply/reply/dispatch-from-config.context.ts",
+  "why": "Wiring between the steps: passing on settings, picking wording and sending small notices. It adds no step of its own"
+ },
+ {
+  "code": "src/channels/progress-draft-events.ts",
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+ },
+ {
+  "code": "src/agents/agent-tools.execution-preparer.ts",
+  "why": "Set-up around single tools. The loop treats every tool the same way"
+ },
+ {
+  "code": "packages/agent-core/src/assistant-repetition-guard.ts",
+  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+ },
+ {
+  "code": "src/channels/progress-draft-work-status.ts",
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+ },
+ {
+  "code": "src/agents/session-placement-admission.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/agents/provider-model-route.ts",
+  "why": "Looking up model names, accounts and limits in the settings"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/incomplete-turn-classification.ts",
+  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+ },
+ {
+  "code": "src/agents/session-project-guidance.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/agents/agent-project-settings.ts",
+  "why": "Small general helper with no step of its own"
+ },
+ {
+  "code": "src/auto-reply/inbound-debounce.ts:createInboundDebounceFlush",
+  "why": "Wiring between the steps: passing on settings, picking wording and sending small notices. It adds no step of its own"
+ },
+ {
+  "code": "src/cron/isolated-agent/session-key.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/config/sessions/session-transcript-match.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/cron/store/runtime-maintenance.worker.ts",
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+ },
+ {
+  "code": "src/auto-reply/reply/session-writer-delivery-authority.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/auto-reply/reply/agent-runner-memory-runtime.ts",
+  "why": "Wiring between the steps: passing on settings, picking wording and sending small notices. It adds no step of its own"
+ },
+ {
+  "code": "src/config/sessions/conversation-identity-inbound.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/auto-reply/reply/session-reset-cleanup.ts",
+  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+ },
+ {
+  "code": "src/agents/agent-tools.before-tool-call.diagnostics.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/agents/agent-bundle-mcp-run-view.ts",
+  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on board 4"
+ },
+ {
+  "code": "src/cron/store/paths.ts",
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+ },
+ {
+  "code": "extensions/telegram/src/send-outbound.ts",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "src/infra/outbound/message-plan.ts",
+  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+ },
+ {
+  "code": "src/auto-reply/reply/dispatch-from-config.commentary.ts",
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+ },
+ {
+  "code": "packages/ai/src/providers/tool-schema-json-projection.ts",
+  "why": "Set-up around single tools. The loop treats every tool the same way"
+ },
+ {
+  "code": "src/sessions/session-controller.tool-authority.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/auto-reply/reply/agent-runner-usage-line.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/agents/model-auth-provider-config.ts",
+  "why": "Looking up model names, accounts and limits in the settings"
+ },
+ {
+  "code": "src/agents/replay-provenance.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/cron/service/runtime-publication.ts",
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+ },
+ {
+  "code": "src/cron/run-diagnostics.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/gateway/operator-run-authority.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/infra/outbound/delivery-queue-transcript.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/agents/internal-run-usage.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/agents/tools/session-portal-target.ts",
+  "why": "Inside of single tools. The loop treats every tool the same way"
+ },
+ {
+  "code": "extensions/telegram/src/message-cache-codec.ts",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/context-engine-maintenance.ts",
+  "why": "Plugin hooks, optional add-ons and one-provider special cases. With none installed the path is as drawn"
+ },
+ {
+  "code": "src/agents/sessions/session-manager-entries.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/cron/service/scheduler-maintenance.ts",
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+ },
+ {
+  "code": "src/cron/store/run-queue.worker.ts",
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+ },
+ {
+  "code": "src/channels/plugins/outbound/presentation-delivery.ts",
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+ },
+ {
+  "code": "src/sessions/session-controller.stop-capture.ts",
+  "why": "Stops work that hangs, is cancelled or was replaced, and cleans up after it"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run-entry-model-selection.ts",
+  "why": "Looking up model names, accounts and limits in the settings"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/attempt-terminal-evidence.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/agents/system-prompt-report.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/replay-session-state.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/agents/bootstrap-routing.ts",
+  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+ },
+ {
+  "code": "src/agents/conversation-tool-policy-pipeline.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "extensions/telegram/src/bot/body-helpers.ts",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/attempt-subscription-cleanup.ts",
+  "why": "Stops work that hangs, is cancelled or was replaced, and cleans up after it"
+ },
+ {
+  "code": "src/agents/tool-attempt-events.ts",
+  "why": "Set-up around single tools. The loop treats every tool the same way"
+ },
+ {
+  "code": "src/auto-reply/reply/dispatch-from-config.harness-defaults.ts",
+  "why": "Wiring between the steps: passing on settings, picking wording and sending small notices. It adds no step of its own"
+ },
+ {
+  "code": "src/auto-reply/reply/followup-delivery-tts.ts",
+  "why": "Pictures, files and voice. Text messages do not need it"
+ },
+ {
+  "code": "src/auto-reply/reply/reply-delivery.ts",
+  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+ },
+ {
+  "code": "packages/ai/src/utils/provider-error.ts",
+  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+ },
+ {
+  "code": "src/channels/channel-config.ts",
+  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+ },
+ {
+  "code": "src/cron/run-auth-recovery.ts",
+  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+ },
+ {
+  "code": "src/config/sessions/session-source-authority.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/auto-reply/reply/session-diff-baseline.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/sessions/session-created.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/cron/store/runtime-rows.kernel.ts",
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+ },
+ {
+  "code": "src/agents/sessions/agent-session-base.ts:AgentSessionBase.emitExtensionEvent",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/auto-reply/reply/dispatch-from-config.audit.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/auto-reply/reply/channel-link-code.ts",
+  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+ },
+ {
+  "code": "src/auto-reply/reply/reply-threading.ts",
+  "why": "Extra rules for groups, topics and conversations with several bots. The trip shows the plain case"
+ },
+ {
+  "code": "src/agents/auth-profiles/credential-state.ts",
+  "why": "Looking up model names, accounts and limits in the settings"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/blocked-run-result.ts",
+  "why": "Wiring around one attempt at an answer (set-up, listeners, limits, packing the result). It adds no step of its own"
+ },
+ {
+  "code": "extensions/telegram/src/forum-topic-metadata.ts",
+  "why": "Extra rules for groups, topics and conversations with several bots. The trip shows the plain case"
+ },
+ {
+  "code": "src/agents/agent-tools.before-tool-call.decision.ts",
+  "why": "Set-up around single tools. The loop treats every tool the same way"
+ },
+ {
+  "code": "src/auto-reply/reply/preflight-stall.ts",
+  "why": "Stops work that hangs, is cancelled or was replaced, and cleans up after it"
+ },
+ {
+  "code": "src/agents/agent-tools.model-provider-policy.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/auto-reply/reply/session-stable-reply-mode.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/auto-reply/heartbeat.ts",
+  "why": "Stops work that hangs, is cancelled or was replaced, and cleans up after it"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/access-program.ts",
+  "why": "Plugin hooks, optional add-ons and one-provider special cases. With none installed the path is as drawn"
+ },
+ {
+  "code": "src/channels/message/reply-pipeline.ts",
+  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/runs.ts",
+  "why": "Wiring around one attempt at an answer (set-up, listeners, limits, packing the result). It adds no step of its own"
+ },
+ {
+  "code": "src/cron/service/timer-job-runner.interruption.ts",
+  "why": "Stops work that hangs, is cancelled or was replaced, and cleans up after it"
+ },
+ {
+  "code": "src/auto-reply/reply/runtime-policy-session-key.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run-orchestrator.ts:runEmbeddedAgent",
+  "why": "Wiring around one attempt at an answer (set-up, listeners, limits, packing the result). It adds no step of its own"
+ },
+ {
+  "code": "src/auto-reply/reply/get-reply-run-helpers.ts",
+  "why": "Wiring between the steps: passing on settings, picking wording and sending small notices. It adds no step of its own"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/codex-app-server-recovery.ts",
+  "why": "Other ways to run the agent (command-line engines, code mode, git worktrees), not used by a plain chat reply"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/context-engine-capabilities.ts",
+  "why": "Plugin hooks, optional add-ons and one-provider special cases. With none installed the path is as drawn"
+ },
+ {
+  "code": "extensions/telegram/src/prompt-context-projection.ts",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "src/agents/transcript-policy.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/cron/isolated-agent/run-fallback-policy.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/auto-reply/reply/dispatch-from-config.transcript.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/sessions/session-controller.operation-recovery.ts",
+  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+ },
+ {
+  "code": "src/agents/sessions/extensions/runner.ts",
+  "why": "Plugin hooks, optional add-ons and one-provider special cases. With none installed the path is as drawn"
+ },
+ {
+  "code": "src/agents/gateway-tool-policy.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/agents/prepared-tool-surface.ts",
+  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+ },
+ {
+  "code": "src/config/sessions/reset-preserved-selection.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/auto-reply/reply/commentary-progress-owner.ts",
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+ },
+ {
+  "code": "src/auto-reply/reply/agent-runner-execution-mcp-context.ts",
+  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on board 4"
+ },
+ {
+  "code": "src/agents/knowledge-conversation-scribe.ts",
+  "why": "Optional background note-taking and memory privacy rules, separate from answering this message"
+ },
+ {
+  "code": "src/config/sessions/session-model-context-view.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/agents/tool-execution-error.ts",
+  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+ },
+ {
+  "code": "src/cron/service/run-receipts.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/cron/run-history-detail.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/infra/outbound/source-delivery-plan.ts",
+  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+ },
+ {
+  "code": "src/agents/tools/gateway-caller-context.ts",
+  "why": "Inside of single tools. The loop treats every tool the same way"
+ },
+ {
+  "code": "extensions/telegram/src/reply-parameters.ts",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "src/agents/delegation-guidance.ts",
+  "why": "Subagents and side sessions: work the agent hands to helpers, outside this trip"
+ },
+ {
+  "code": "src/agents/sandbox/tool-policy.ts",
+  "why": "Only matters when the agent is set to run inside a sandbox"
+ },
+ {
+  "code": "src/sessions/user-turn-transcript-updates.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/sessions/session-controller.settlement.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/runtime-resolution.ts",
+  "why": "Wiring around one attempt at an answer (set-up, listeners, limits, packing the result). It adds no step of its own"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/attempt-context-summary.ts",
+  "why": "Wiring around one attempt at an answer (set-up, listeners, limits, packing the result). It adds no step of its own"
+ },
+ {
+  "code": "src/sessions/input-provenance.ts",
+  "why": "A label for where an input came from. It only matters when no person typed it"
+ },
+ {
+  "code": "src/agents/sessions/tools/edit.ts",
+  "why": "Inside of single tools. The loop treats every tool the same way"
+ },
+ {
+  "code": "src/cron/service/execution-idle.ts",
+  "why": "Stops work that hangs, is cancelled or was replaced, and cleans up after it"
+ },
+ {
+  "code": "extensions/telegram/src/outbound-media-batches.ts",
+  "why": "Pictures, files and voice. Text messages do not need it"
+ },
+ {
+  "code": "src/agents/compaction-usage.ts",
+  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on board 6"
+ },
+ {
+  "code": "src/auto-reply/reply/commands-handlers.runtime.ts",
+  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+ },
+ {
+  "code": "src/auto-reply/reply/session-delivery.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/auto-reply/reply/history.ts",
+  "why": "Recent group messages kept in memory and formatted as context. An extra for groups"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/attempt-delivery-state.ts",
+  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/attempt-memory-audience.ts",
+  "why": "Optional background note-taking and memory privacy rules, separate from answering this message"
+ },
+ {
+  "code": "src/agents/git-coauthor-prompt.ts",
+  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/request-boundary-compaction.ts:createEngineRequestedCompactionBoundary",
+  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on board 6"
+ },
+ {
+  "code": "src/agents/code-mode-control-tools.ts",
+  "why": "Other ways to run the agent (command-line engines, code mode, git worktrees), not used by a plain chat reply"
+ },
+ {
+  "code": "src/cron/service/schedule-maintenance.ts",
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+ },
+ {
+  "code": "src/cron/service/wake.ts",
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+ },
+ {
+  "code": "src/cron/isolated-agent/run-embedded.runtime.ts",
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+ },
+ {
+  "code": "src/auto-reply/reply/session-event-policy.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/infra/outbound/delivery-queue-ack.ts",
+  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+ },
+ {
+  "code": "extensions/telegram/src/final-delivery-config.ts",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "src/auto-reply/reply/reply-dispatch-before-deliver.ts",
+  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+ },
+ {
+  "code": "src/agents/model-fallback-rate-limit.ts",
+  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+ },
+ {
+  "code": "src/auto-reply/reply/session-event-model-selection.ts",
+  "why": "Looking up model names, accounts and limits in the settings"
+ },
+ {
+  "code": "src/auto-reply/reply/stored-model-override.ts",
+  "why": "Looking up model names, accounts and limits in the settings"
+ },
+ {
+  "code": "src/hooks/message-hook-mappers.ts",
+  "why": "Plugin hooks, optional add-ons and one-provider special cases. With none installed the path is as drawn"
+ },
+ {
+  "code": "packages/ai/src/utils/retryable-network-errors.ts",
+  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+ },
+ {
+  "code": "extensions/telegram/src/bot/delivery.hooks.ts",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "src/agents/tool-search-directory.ts",
+  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+ },
+ {
+  "code": "src/agents/session-permission-policy.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/config/sessions/reset-policy.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/auto-reply/reply/memory-flush-session.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/auto-reply/reply/agent-runner-memory-transcript-context.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/agents/session-runtime-compat.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/agents/sessions/agent-session-prompting.ts:AgentSessionPrompting.createSteeringMessage",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/agents/tool-search-repeat-arguments.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/agents/auth-profiles/oauth-refresh-failure.ts",
+  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+ },
+ {
+  "code": "src/agents/assistant-error-transcript.ts",
+  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+ },
+ {
+  "code": "src/agents/docs-path.ts",
+  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/mcp-diagnostic-prompt.ts",
+  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on board 4"
+ },
+ {
+  "code": "src/sessions/user-turn-transcript.message.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/cron/service/jobs-validation.ts",
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+ },
+ {
+  "code": "src/auto-reply/reply/get-reply-run.cron-requester.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/auto-reply/reply/message-received-hooks.ts",
+  "why": "Plugin hooks, optional add-ons and one-provider special cases. With none installed the path is as drawn"
+ },
+ {
+  "code": "src/agents/native-web-search.ts",
+  "why": "Plugin hooks, optional add-ons and one-provider special cases. With none installed the path is as drawn"
+ },
+ {
+  "code": "extensions/telegram/src/telegram-ingress-supersede.ts",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "src/auto-reply/reply/pending-final-delivery.ts",
+  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+ },
+ {
+  "code": "src/auto-reply/reply/pending-tool-task-drain.ts",
+  "why": "Set-up around single tools. The loop treats every tool the same way"
+ },
+ {
+  "code": "src/agents/system-prompt-params.ts",
+  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+ },
+ {
+  "code": "src/agents/agent-tools.async.ts",
+  "why": "Set-up around single tools. The loop treats every tool the same way"
+ },
+ {
+  "code": "src/config/sessions/session-entry-patch-operation.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/auto-reply/reply/session-event-handoff.ts:wakeRouteMatchesOrigin",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/agents/tools/ask-user-tool.ts",
+  "why": "When the agent asked you something, your next message is its answer. A rare side path, not drawn"
+ },
+ {
+  "code": "src/agents/provider-tool-policy.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "extensions/telegram/src/chunk-delivery.ts",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "extensions/telegram/src/sticker-cache.ts",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/sandbox-info.ts",
+  "why": "Only matters when the agent is set to run inside a sandbox"
+ },
+ {
+  "code": "extensions/telegram/src/bot-message.ts:resolveTelegramMessageTurnSettings",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/attempt-orphan-repair.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/agents/sessions/resource-loader.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/cron/conversation-result.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/sessions/session-key-utils.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/sessions/user-turn-transcript-media.ts",
+  "why": "Pictures, files and voice. Text messages do not need it"
+ },
+ {
+  "code": "src/infra/outbound/markdown-details.ts",
+  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+ },
+ {
+  "code": "src/agents/tool-skill-use-scope.ts",
+  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+ },
+ {
+  "code": "src/auto-reply/reply/session-reset-prompt.ts",
+  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+ },
+ {
+  "code": "src/auto-reply/reply/dispatch-from-config.payloads.ts",
+  "why": "Wiring between the steps: passing on settings, picking wording and sending small notices. It adds no step of its own"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/recovery-message-action-capability.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/channels/message/ingress-drain-supersede.ts",
+  "why": "Stops work that hangs, is cancelled or was replaced, and cleans up after it"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/result-fallback-classifier.ts",
+  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/message-transform-stream-wrapper.ts",
+  "why": "Wiring around one attempt at an answer (set-up, listeners, limits, packing the result). It adds no step of its own"
+ },
+ {
+  "code": "src/skills/runtime/cron-snapshot.ts",
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+ },
+ {
+  "code": "src/cron/owner-transfer-account.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/sessions/user-turn-transcript-admission.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/channels/turn/direct-delivery-custody.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/auto-reply/commands-registry.ts",
+  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+ },
+ {
+  "code": "src/channels/message/ingress-failure-report.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/attempt-trajectory.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/fork-working-context.ts",
+  "why": "Subagents and side sessions: work the agent hands to helpers, outside this trip"
+ },
+ {
+  "code": "src/skills/loading/workspace-skill-prompt.ts",
+  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/attempt-transcript-helpers.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/auto-reply/reply/reply-model-levels.ts",
+  "why": "Looking up model names, accounts and limits in the settings"
+ },
+ {
+  "code": "src/gateway/session-transcript-files.fs.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/run-attempt-result.ts",
+  "why": "Wiring around one attempt at an answer (set-up, listeners, limits, packing the result). It adds no step of its own"
+ },
+ {
+  "code": "src/auto-reply/reply/directive-handling.model-runtime.ts",
+  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+ },
+ {
+  "code": "src/cron/service/runtime-mutation.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "extensions/telegram/src/send-actions.ts",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "extensions/telegram/src/bot-message-dispatch-session.ts",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "src/agents/prompt-cache-idle-compaction.ts",
+  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on board 6"
+ },
+ {
+  "code": "src/agents/bootstrap-prompt.ts",
+  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+ },
+ {
+  "code": "src/auto-reply/reply/dispatch-from-config.timing.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/sessions/session-controller.state.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/agents/failover/provider-access-failure.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/agents/sessions/session-manager.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/abortable.ts",
+  "why": "Stops work that hangs, is cancelled or was replaced, and cleans up after it"
+ },
+ {
+  "code": "src/agents/prompt-cache-idle-summary-store.ts",
+  "why": "Stops work that hangs, is cancelled or was replaced, and cleans up after it"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/tool-result-projection-key.ts",
+  "why": "Cuts very long tool results down before they go to the model. A detail of the context"
+ },
+ {
+  "code": "src/process/owned-stdio.ts",
+  "why": "Small general helper with no step of its own"
+ },
+ {
+  "code": "src/cron/service/active-run-cancellation.ts",
+  "why": "Stops work that hangs, is cancelled or was replaced, and cleans up after it"
+ },
+ {
+  "code": "src/infra/outbound/reply-policy.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/agents/mcp-content.ts",
+  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on board 4"
+ },
+ {
+  "code": "src/agents/subagents/spawn/subagent-capabilities.ts",
+  "why": "Subagents and side sessions: work the agent hands to helpers, outside this trip"
+ },
+ {
+  "code": "src/auto-reply/reply/explicit-steer-routing.ts",
+  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+ },
+ {
+  "code": "src/channels/model-overrides.ts",
+  "why": "Looking up model names, accounts and limits in the settings"
+ },
+ {
+  "code": "src/auto-reply/reply/inbound-dedupe.ts",
+  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/prepared-runtime-context.ts",
+  "why": "Wiring around one attempt at an answer (set-up, listeners, limits, packing the result). It adds no step of its own"
+ },
+ {
+  "code": "src/cron/isolated-agent/run-config.ts",
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+ },
+ {
+  "code": "src/config/sessions/session-accessor.sqlite-entry-cache-publication.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "extensions/telegram/src/polling-liveness.ts",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "src/routing/session-key.ts:resolveLinkedDirectPeerId",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/agents/sessions/agent-session-base.ts:AgentSessionBase.setActiveToolsByName",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/agents/subagents/spawn/subagent-depth-policy.ts",
+  "why": "Subagents and side sessions: work the agent hands to helpers, outside this trip"
+ },
+ {
+  "code": "src/infra/outbound/outbound-audit.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/auto-reply/reply/dispatch-from-config.pending-final.ts",
+  "why": "Wiring between the steps: passing on settings, picking wording and sending small notices. It adds no step of its own"
+ },
+ {
+  "code": "src/agents/model-runtime-aliases.ts",
+  "why": "Looking up model names, accounts and limits in the settings"
+ },
+ {
+  "code": "src/agents/tools/sessions-send-tool.delivery.ts",
+  "why": "Inside of single tools. The loop treats every tool the same way"
+ },
+ {
+  "code": "src/sessions/session-controller.native-runtime.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/sessions/session-state-events.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/auto-reply/reply/fast-approve.ts",
+  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+ },
+ {
+  "code": "src/config/sessions/session-run-lifecycle-projection.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/auto-reply/reply/session-entry-handle.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/compact-reasons.ts",
+  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on board 6"
+ },
+ {
+  "code": "packages/ai/src/internal/retry-after.ts",
+  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+ },
+ {
+  "code": "packages/gateway-protocol/src/schema/logs-chat.ts",
+  "why": "Small general helper with no step of its own"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/thinking.ts",
+  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+ },
+ {
+  "code": "src/agents/model-auth-model.ts",
+  "why": "Looking up model names, accounts and limits in the settings"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/preemptive-compaction.ts",
+  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on board 6"
+ },
+ {
+  "code": "src/agents/run-cleanup-timeout.ts",
+  "why": "Stops work that hangs, is cancelled or was replaced, and cleans up after it"
+ },
+ {
+  "code": "packages/ai/src/utils/system-prompt-cache-boundary.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/gateway/server-cron-targets.ts",
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+ },
+ {
+  "code": "src/cron/scratch-read.ts",
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+ },
+ {
+  "code": "src/cron/run-event-codec.ts",
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+ },
+ {
+  "code": "src/cron/service/state.ts",
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run-entry-goal-usage.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/auto-reply/reply/reply-workspace.ts",
+  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+ },
+ {
+  "code": "src/cron/service/run-history-recovery.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/cron/store/run-receipt-store.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/cache-ttl.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/auto-reply/reply/reply-input-placement.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/helpers.ts",
+  "why": "Wiring around one attempt at an answer (set-up, listeners, limits, packing the result). It adds no step of its own"
+ },
+ {
+  "code": "packages/ai/src/replay-turn-classification.ts",
+  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+ },
+ {
+  "code": "src/agents/delegation-capability.ts",
+  "why": "Subagents and side sessions: work the agent hands to helpers, outside this trip"
+ },
+ {
+  "code": "extensions/telegram/src/reasoning-lane-coordinator.ts",
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/attempt-history-prepare.ts:boundSettledFinalizationMessages",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "extensions/telegram/src/polling-session.ts:TelegramPollingSession.#maybeDrainPendingDeliveries",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "extensions/telegram/src/inline-keyboard.ts",
+  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+ },
+ {
+  "code": "src/auto-reply/reply/groups.ts",
+  "why": "Extra rules for groups, topics and conversations with several bots. The trip shows the plain case"
+ },
+ {
+  "code": "packages/media-understanding-common/src/format.ts",
+  "why": "Pictures, files and voice. Text messages do not need it"
+ },
+ {
+  "code": "src/config/sessions/lifecycle-read.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/config/sessions/conversation-identity.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/sessions/session-controller.diagnostics.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/auto-reply/provider-login-recovery.ts",
+  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+ },
+ {
+  "code": "src/agents/agent-run-terminal-reply.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/agents/provider-auth-recovery-hint.ts",
+  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+ },
+ {
+  "code": "extensions/telegram/src/topic-name-cache.ts",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "src/agents/mcp-stdio.ts",
+  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on board 4"
+ },
+ {
+  "code": "src/agents/mcp-tool-filter.ts",
+  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on board 4"
+ },
+ {
+  "code": "packages/agent-core/src/tool-repeat-guard.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "packages/agent-core/src/agent-loop-repeat-batch.ts:completeToolRepeatStopBatch",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/cron/service/timer-execution-timeout.ts",
+  "why": "Stops work that hangs, is cancelled or was replaced, and cleans up after it"
+ },
+ {
+  "code": "src/auto-reply/reply/session-init-conflict-retry.ts",
+  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+ },
+ {
+  "code": "packages/agent-core/src/harness/compaction/compaction-preparation.ts",
+  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on board 6"
+ },
+ {
+  "code": "packages/agent-core/src/harness/compaction/utils.ts",
+  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on board 6"
+ },
+ {
+  "code": "src/sessions/session-controller.admission.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/auto-reply/reply/dispatch-session-archive.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/auto-reply/reply/agent-runner-compaction-accounting.ts",
+  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on board 6"
+ },
+ {
+  "code": "extensions/telegram/src/callback-query-answer-state.ts",
+  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+ },
+ {
+  "code": "src/auto-reply/reply/reply-turn-admission-target.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "packages/normalization-core/src/format.ts",
+  "why": "Small general helper with no step of its own"
+ },
+ {
+  "code": "src/agents/run-trigger.ts",
+  "why": "Small general helper with no step of its own"
+ },
+ {
+  "code": "packages/ai/src/utils/overflow.ts",
+  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/placement-reply-media.ts",
+  "why": "Pictures, files and voice. Text messages do not need it"
+ },
+ {
+  "code": "extensions/telegram/src/bot-message-dispatch.media-dedup.ts",
+  "why": "Pictures, files and voice. Text messages do not need it"
+ },
+ {
+  "code": "src/auto-reply/envelope.ts",
+  "why": "Wiring between the steps: passing on settings, picking wording and sending small notices. It adds no step of its own"
+ },
+ {
+  "code": "src/agents/agent-tools.memory-flush.ts",
+  "why": "Set-up around single tools. The loop treats every tool the same way"
+ },
+ {
+  "code": "src/agents/embedded-agent-message-tool-source-reply.ts",
+  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/bootstrap-workspace.ts",
+  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+ },
+ {
+  "code": "packages/llm-core/src/validation.ts",
+  "why": "Small general helper with no step of its own"
+ },
+ {
+  "code": "src/cron/service/scheduler-config.ts",
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+ },
+ {
+  "code": "src/cron/service/provider-backoff.ts",
+  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+ },
+ {
+  "code": "src/agents/session-access-program.ts",
+  "why": "Plugin hooks, optional add-ons and one-provider special cases. With none installed the path is as drawn"
+ },
+ {
+  "code": "src/agents/prepared-model-runtime-admission-errors.ts",
+  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+ },
+ {
+  "code": "src/infra/outbound/delivery-queue-reconciliation.ts",
+  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+ },
+ {
+  "code": "src/infra/outbound/delivery-queue-recovery-policy.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/channels/turn/delivery-result.ts",
+  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+ },
+ {
+  "code": "src/channels/progress-draft-snapshot.ts",
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+ },
+ {
+  "code": "src/agents/sessions/agent-session-prompting.ts:AgentSessionPrompting.runAgentPrompt",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/config/sessions/transcript-snapshot.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/auto-reply/reply/directive-parsing.ts",
+  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+ },
+ {
+  "code": "src/agents/subagents/registry/subagent-stop-notice.ts",
+  "why": "Subagents and side sessions: work the agent hands to helpers, outside this trip"
+ },
+ {
+  "code": "src/auto-reply/reply/abort-retirements.ts",
+  "why": "Stops work that hangs, is cancelled or was replaced, and cleans up after it"
+ },
+ {
+  "code": "src/auto-reply/reply/agent-runner-fallback-authority.ts",
+  "why": "Looking up model names, accounts and limits in the settings"
+ },
+ {
+  "code": "src/agents/unchecked-file-changes.ts",
+  "why": "Small general helper with no step of its own"
+ },
+ {
+  "code": "src/agents/session-maintenance/coordinator.ts",
+  "why": "Background tidying of the stored session, done apart from the reply"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/model-admission.ts",
+  "why": "Looking up model names, accounts and limits in the settings"
+ },
+ {
+  "code": "src/agents/failover/request-error-facets.ts",
+  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+ },
+ {
+  "code": "extensions/telegram/src/message-cache-persistence.ts",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "extensions/telegram/src/network-errors.ts",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "src/agents/failover/retry-evidence.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "extensions/telegram/src/question-finalization.ts",
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+ },
+ {
+  "code": "src/channels/draft-streaming-chunking.ts",
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+ },
+ {
+  "code": "src/auto-reply/reply/reply-operation-run-state.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/memory-checkpoint.ts:buildAttemptMemoryCheckpoint",
+  "why": "Wiring around one attempt at an answer (set-up, listeners, limits, packing the result). It adds no step of its own"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/agent-hook-context.ts",
+  "why": "Plugin hooks, optional add-ons and one-provider special cases. With none installed the path is as drawn"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/attempt-deferred-tool-resolver.ts",
+  "why": "Set-up around single tools. The loop treats every tool the same way"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/attempt-tool-grant.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/skills/runtime/discovery-filesystem.ts",
+  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+ },
+ {
+  "code": "src/auto-reply/reply/agent-runner-session-activity.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/agents/tools/plugins-tool.ts",
+  "why": "Inside of single tools. The loop treats every tool the same way"
+ },
+ {
+  "code": "src/cron/operator-source-snapshot.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/auto-reply/reply/dispatch-from-config.session-metadata.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/config/sessions/session-accessor.sqlite-read-scope.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/agents/ui-presentation-prompt.ts",
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+ },
+ {
+  "code": "src/auto-reply/reply/abort-cutoff.runtime.ts",
+  "why": "Stops work that hangs, is cancelled or was replaced, and cleans up after it"
+ },
+ {
+  "code": "src/auto-reply/reply/session-hooks.ts",
+  "why": "Plugin hooks, optional add-ons and one-provider special cases. With none installed the path is as drawn"
+ },
+ {
+  "code": "extensions/telegram/src/bot-handlers.message-pipeline.ts:resolveRetainedTelegramMedia",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "extensions/telegram/src/status-reaction-variants.ts",
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+ },
+ {
+  "code": "extensions/telegram/src/rich-message.ts",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/completed-usage.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/agents/fallback-skip-cache.ts",
+  "why": "Passes over backup models that failed a moment ago. A detail of picking a model, and off by default"
+ },
+ {
+  "code": "extensions/telegram/src/error-policy.ts",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/compaction-live-model-selection.ts",
+  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on board 6"
+ },
+ {
+  "code": "src/agents/workspace-sandbox.ts",
+  "why": "Only matters when the agent is set to run inside a sandbox"
+ },
+ {
+  "code": "extensions/telegram/src/dm-session-key.ts",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/session-boundary-prompt-cache-key.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/agents/tool-policy-match.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/attempt-tool-construction-plan.ts",
+  "why": "Set-up around single tools. The loop treats every tool the same way"
+ },
+ {
+  "code": "packages/agent-core/src/reasoning.ts",
+  "why": "Small general helper with no step of its own"
+ },
+ {
+  "code": "src/cron/scheduled-tool-policy.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/cron/isolated-agent/session-cleanup.ts",
+  "why": "Stops work that hangs, is cancelled or was replaced, and cleans up after it"
+ },
+ {
+  "code": "extensions/telegram/src/rich-plain-fallback.ts",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "src/config/sessions/session-cold-storage-read.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/auto-reply/reply/message-preprocess-hooks.ts",
+  "why": "Plugin hooks, optional add-ons and one-provider special cases. With none installed the path is as drawn"
+ },
+ {
+  "code": "src/auto-reply/reply/abort-cutoff.ts",
+  "why": "Stops work that hangs, is cancelled or was replaced, and cleans up after it"
+ },
+ {
+  "code": "src/auto-reply/reply/origin-routing.ts",
+  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+ },
+ {
+  "code": "src/agents/usage.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/channels/message/capabilities.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/agents/agent-tool-availability.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/agents/subagents/spawn/subagent-session-instructions.ts",
+  "why": "Subagents and side sessions: work the agent hands to helpers, outside this trip"
+ },
+ {
+  "code": "src/context-engine/host-compat.ts",
+  "why": "Plugin hooks, optional add-ons and one-provider special cases. With none installed the path is as drawn"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/turn-delivery-context.ts",
+  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+ },
+ {
+  "code": "src/auto-reply/heartbeat-filter.ts",
+  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+ },
+ {
+  "code": "src/agents/agent-bundle-lsp-env.ts",
+  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on board 4"
+ },
+ {
+  "code": "src/agents/code-mode-skills.ts",
+  "why": "Other ways to run the agent (command-line engines, code mode, git worktrees), not used by a plain chat reply"
+ },
+ {
+  "code": "packages/agent-core/src/turn-interruption.ts",
+  "why": "Stops work that hangs, is cancelled or was replaced, and cleans up after it"
+ },
+ {
+  "code": "src/cron/service/timer-notifications.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/cron/proactive-job-receipt.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/cron/service/auto-disable.ts",
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+ },
+ {
+  "code": "src/config/sessions/session-delivery-generation.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/cron/service/run-queue-requests.ts",
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+ },
+ {
+  "code": "src/channels/streaming-final-text.ts",
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+ },
+ {
+  "code": "src/agents/owner-display.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/agents/tool-search-catalog-visibility.ts",
+  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+ },
+ {
+  "code": "src/auto-reply/reply/model-runtime-normalization.ts",
+  "why": "Looking up model names, accounts and limits in the settings"
+ },
+ {
+  "code": "src/config/sessions/session-key.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/auto-reply/reply/agent-runner-auth-profile.ts",
+  "why": "Looking up model names, accounts and limits in the settings"
+ },
+ {
+  "code": "src/agents/cron-creator-authority-context.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/provider-prompt-state.ts",
+  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/skill-runtime.ts:preparePluginHarnessSkills",
+  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+ },
+ {
+  "code": "extensions/telegram/src/format.ts",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "src/agents/agent-bundle-mcp-operator-connect.ts",
+  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on board 4"
+ },
+ {
+  "code": "src/cron/isolated-agent/session-carried-model.ts",
+  "why": "Looking up model names, accounts and limits in the settings"
+ },
+ {
+  "code": "src/config/sessions/session-entry-provenance.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/cron/run-error-reason.ts",
+  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+ },
+ {
+  "code": "src/infra/outbound/send-deps.ts",
+  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+ },
+ {
+  "code": "src/infra/outbound/sanitize-text.ts",
+  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+ },
+ {
+  "code": "src/channels/message/rendered-batch.ts",
+  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/lanes.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/agents/embedded-agent-subscribe.callback.ts",
+  "why": "Optional background note-taking and memory privacy rules, separate from answering this message"
+ },
+ {
+  "code": "src/auto-reply/reply/block-reply-pipeline.ts",
+  "why": "Wiring between the steps: passing on settings, picking wording and sending small notices. It adds no step of its own"
+ },
+ {
+  "code": "src/agents/failover/context-overflow.ts",
+  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+ },
+ {
+  "code": "src/agents/model-selection-cli.ts",
+  "why": "Other ways to run the agent (command-line engines, code mode, git worktrees), not used by a plain chat reply"
+ },
+ {
+  "code": "src/agents/auth-profiles/runtime-materializations.ts",
+  "why": "Looking up model names, accounts and limits in the settings"
+ },
+ {
+  "code": "packages/memory-host-sdk/src/host/curated-annotations.ts",
+  "why": "Small general helper with no step of its own"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/attempt-preparation.ts",
+  "why": "Wiring around one attempt at an answer (set-up, listeners, limits, packing the result). It adds no step of its own"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/wait-for-idle-before-flush.ts",
+  "why": "Stops work that hangs, is cancelled or was replaced, and cleans up after it"
+ },
+ {
+  "code": "src/agents/tool-policy-scope.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/agents/sender-tool-policy.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/infra/outbound/channel-bootstrap.runtime.ts",
+  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+ },
+ {
+  "code": "src/agents/ultra-orchestration.ts",
+  "why": "Subagents and side sessions: work the agent hands to helpers, outside this trip"
+ },
+ {
+  "code": "src/agents/pr-attribution.ts",
+  "why": "Small general helper with no step of its own"
+ },
+ {
+  "code": "src/auto-reply/reply/stage-remote-inbound-media.ts",
+  "why": "Pictures, files and voice. Text messages do not need it"
+ },
+ {
+  "code": "src/auto-reply/reply/dispatch-acp-command-bypass.ts",
+  "why": "Other ways to run the agent (command-line engines, code mode, git worktrees), not used by a plain chat reply"
+ },
+ {
+  "code": "src/sessions/session-run-stopped.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/auto-reply/reply/message-injection-authority.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/auto-reply/reply/goal-continuation.ts",
+  "why": "Can start another run when the agent has an open goal or plan. Without one it does nothing. Board 3 calls it the agent's own waiting work"
+ },
+ {
+  "code": "src/auto-reply/dispatch-dispatcher.ts",
+  "why": "Wiring between the steps: passing on settings, picking wording and sending small notices. It adds no step of its own"
+ },
+ {
+  "code": "src/auto-reply/reply/agent-runner-reminder-guard.ts",
+  "why": "Wiring between the steps: passing on settings, picking wording and sending small notices. It adds no step of its own"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/auth-profile-failure-policy.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/provider-refusal.ts",
+  "why": "Plugin hooks, optional add-ons and one-provider special cases. With none installed the path is as drawn"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/shared-run-context.ts",
+  "why": "Wiring around one attempt at an answer (set-up, listeners, limits, packing the result). It adds no step of its own"
+ },
+ {
+  "code": "src/sessions/session-controller.lifecycle-diagnostics.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/channels/ack-reactions.ts",
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+ },
+ {
+  "code": "src/config/sessions/context-token-provenance.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/gateway/server-methods/chat-user-turn-recorder.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/agents/sandbox-tool-policy.ts",
+  "why": "Only matters when the agent is set to run inside a sandbox"
+ },
+ {
+  "code": "extensions/telegram/src/sent-message-cache.ts",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "src/auto-reply/reply/dispatch-from-config.dispatch-admission.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/agents/sessions/session-compaction-persistence.ts",
+  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on board 6"
+ },
+ {
+  "code": "src/agents/credential-safety-prompt.ts",
+  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+ },
+ {
+  "code": "src/auto-reply/command-source.ts",
+  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+ },
+ {
+  "code": "src/auto-reply/thinking.ts",
+  "why": "Looks up which thinking levels a model has. A detail of picking a model"
+ },
+ {
+  "code": "src/cron/run-authority.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/auto-reply/reply/skill-command-loaders.ts",
+  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/execution-phase-diagnostics.ts",
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+ },
+ {
+  "code": "src/auto-reply/reply/reply-operation-abort.ts",
+  "why": "Stops work that hangs, is cancelled or was replaced, and cleans up after it"
+ },
+ {
+  "code": "src/agents/embedded-agent-helpers/context-overflow-observation.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/agents/model-catalog-access-programs.ts",
+  "why": "Plugin hooks, optional add-ons and one-provider special cases. With none installed the path is as drawn"
+ },
+ {
+  "code": "src/channels/streaming.ts",
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+ },
+ {
+  "code": "extensions/telegram/src/bot-update-tracker.ts",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "src/cron/service/run-queue-wake.ts",
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+ },
+ {
+  "code": "src/cron/operator-source-error.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/cron/execution-idle.ts",
+  "why": "Stops work that hangs, is cancelled or was replaced, and cleans up after it"
+ },
+ {
+  "code": "src/cron/tools-allow.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/gateway/operator-run-recovery.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/infra/outbound/payloads.ts",
+  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+ },
+ {
+  "code": "src/agents/sessions/manual-compaction-preflight.ts",
+  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on board 6"
+ },
+ {
+  "code": "src/agents/failover/context-overflow-tables.ts",
+  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+ },
+ {
+  "code": "src/agents/agent-hooks/compaction-instructions.ts",
+  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on board 6"
+ },
+ {
+  "code": "src/config/sessions/transcript-write-context.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/cron/execution-context-registry.ts",
+  "why": "Plugin hooks, optional add-ons and one-provider special cases. With none installed the path is as drawn"
+ },
+ {
+  "code": "src/agents/agent-tools.preparation-sync.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/sessions/session-controller.lifecycle-state.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/hooks/bundled/session-memory/capture.ts",
+  "why": "Optional background note-taking and memory privacy rules, separate from answering this message"
+ },
+ {
+  "code": "src/agents/model-catalog-lookup.ts",
+  "why": "Looking up model names, accounts and limits in the settings"
+ },
+ {
+  "code": "src/auto-reply/reply/abort-primitives.ts",
+  "why": "Stops work that hangs, is cancelled or was replaced, and cleans up after it"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/attempt-transcript-policy.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/config/sessions/session-entry-lineage.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/cron/creator-actor.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/cron/store/run-request-id.ts",
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+ },
+ {
+  "code": "src/cron/schedule-identity.ts",
+  "why": "Looking up model names, accounts and limits in the settings"
+ },
+ {
+  "code": "src/infra/outbound/prepared-batch.ts",
+  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+ },
+ {
+  "code": "src/agents/sessions/agent-session-prompting.ts:AgentSessionPrompting.tryExecuteExtensionCommand",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/config/sessions/session-transcript-worker-readers.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/agents/knowledge-scribe-scope.ts",
+  "why": "Optional background note-taking and memory privacy rules, separate from answering this message"
+ },
+ {
+  "code": "packages/normalization-core/src/error-coercion.ts",
+  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+ },
+ {
+  "code": "src/auto-reply/reply/mcp-channel-actions.ts",
+  "why": "Adds a button to the finished answer when an outside tool server asks for one"
+ },
+ {
+  "code": "src/agents/failover/billing-error-detail.ts",
+  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+ },
+ {
+  "code": "src/agents/thinking-runtime.ts",
+  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+ },
+ {
+  "code": "extensions/telegram/src/account-throttler.ts",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/attempt-stage-timing.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/terminal-notices.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/agents/agent-harness-completion-scope.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/sessions/session-controller.execution-selection.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/auto-reply/reply/agent-runner-steer-adoption.ts:resolveAcceptedSteerRunId",
+  "why": "Wiring between the steps: passing on settings, picking wording and sending small notices. It adds no step of its own"
+ },
+ {
+  "code": "src/channels/location.ts",
+  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+ },
+ {
+  "code": "src/auto-reply/group-thread-config.ts",
+  "why": "Extra rules for groups, topics and conversations with several bots. The trip shows the plain case"
+ },
+ {
+  "code": "src/agents/tool-schema-quarantine.ts",
+  "why": "Set-up around single tools. The loop treats every tool the same way"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/attempt-tools-allow-gate.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/agents/workspace.ts",
+  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+ },
+ {
+  "code": "src/channels/inbound-debounce-policy.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/auto-reply/commands-registry-list.ts",
+  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+ },
+ {
+  "code": "src/agents/cli-session-store.ts",
+  "why": "Other ways to run the agent (command-line engines, code mode, git worktrees), not used by a plain chat reply"
+ },
+ {
+  "code": "src/channels/progress-draft-status-text.ts",
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+ },
+ {
+  "code": "src/channels/message-access/admission-evidence.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/auto-reply/reply/reply-dispatch-outcome.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/auto-reply/reply/block-reply-delivery.ts",
+  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+ },
+ {
+  "code": "src/auto-reply/reply/stalled-turn-recovery.ts",
+  "why": "Stops work that hangs, is cancelled or was replaced, and cleans up after it"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/embedded-cyber-failover.ts",
+  "why": "Pictures, files and voice. Text messages do not need it"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/attempt-transcript-lifecycle.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "extensions/telegram/src/polling-session.ts:TelegramPollingSession.#waitBeforeRestart",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "extensions/telegram/src/widgets/widget-query-context.ts",
+  "why": "Pictures, files and voice. Text messages do not need it"
+ },
+ {
+  "code": "src/agents/auth-profiles/explicit-order.ts",
+  "why": "Looking up model names, accounts and limits in the settings"
+ },
+ {
+  "code": "src/agents/workspace-run.ts",
+  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+ },
+ {
+  "code": "src/agents/embedded-agent-helpers/assistant-message-failures.ts",
+  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+ },
+ {
+  "code": "src/agents/runtime-capabilities.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/config/sessions/session-entry-read-request.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "extensions/telegram/src/button-types.ts",
+  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+ },
+ {
+  "code": "src/plugin-sdk/access-groups.ts",
+  "why": "Extra rules for groups, topics and conversations with several bots. The trip shows the plain case"
+ },
+ {
+  "code": "src/agents/internal-events.ts",
+  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+ },
+ {
+  "code": "src/agents/tool-usage-ranking.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/agents/mcp-form-resource-upload.ts",
+  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on board 4"
+ },
+ {
+  "code": "src/cron/human-owner.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/agents/scheduled-tool-policy.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/cron/run-telemetry.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/cron/store/runtime-authority-store.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "extensions/telegram/src/bot-loop-protection.ts",
+  "why": "Extra rules for groups, topics and conversations with several bots. The trip shows the plain case"
+ },
+ {
+  "code": "src/agents/agent-tool-metadata.ts",
+  "why": "Set-up around single tools. The loop treats every tool the same way"
+ },
+ {
+  "code": "src/agents/openclaw-tools.client-caps.ts",
+  "why": "Set-up around single tools. The loop treats every tool the same way"
+ },
+ {
+  "code": "src/sessions/user-turn-transcript.persistence.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/auto-reply/reply/source-turn-id.ts",
+  "why": "Wiring between the steps: passing on settings, picking wording and sending small notices. It adds no step of its own"
+ },
+ {
+  "code": "src/auto-reply/reply/routed-delivery-thread.ts",
+  "why": "Extra rules for groups, topics and conversations with several bots. The trip shows the plain case"
+ },
+ {
+  "code": "src/skills/discovery/chat-commands.ts",
+  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+ },
+ {
+  "code": "src/cron/store/run-receipt-trigger-state.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/gateway/server-cron-review.ts",
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+ },
+ {
+  "code": "src/agents/sessions/agent-session-transcript.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/config/sessions/paths.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/auto-reply/reply/agent-runner-media-context.ts",
+  "why": "Pictures, files and voice. Text messages do not need it"
+ },
+ {
+  "code": "src/agents/session-model-ref.ts",
+  "why": "Looking up model names, accounts and limits in the settings"
+ },
+ {
+  "code": "src/agents/model-profile-selection.ts",
+  "why": "Looking up model names, accounts and limits in the settings"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/utils.ts",
+  "why": "Wiring around one attempt at an answer (set-up, listeners, limits, packing the result). It adds no step of its own"
+ },
+ {
+  "code": "src/auto-reply/reply/conversation-label-generator.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "extensions/telegram/src/bot-access.ts",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "src/agents/tools/message-tool-explicit-target.ts",
+  "why": "Inside of single tools. The loop treats every tool the same way"
+ },
+ {
+  "code": "src/cron/service/notification-intents.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/agents/agent-tools.message-provider-policy.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/agents/admitted-run-context.ts",
+  "why": "Small general helper with no step of its own"
+ },
+ {
+  "code": "src/auto-reply/reply/command-turn-completion.ts",
+  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+ },
+ {
+  "code": "src/channels/message/send.ts",
+  "why": "The send call itself. Drawn on board 7 as saving and sending the answer"
+ },
+ {
+  "code": "src/infra/outbound/delivery-queue-projection.ts",
+  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+ },
+ {
+  "code": "src/auto-reply/reply-payload.ts",
+  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+ },
+ {
+  "code": "src/auto-reply/agent-run-start.ts",
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+ },
+ {
+  "code": "src/agents/model-profile-size.ts",
+  "why": "Looking up model names, accounts and limits in the settings"
+ },
+ {
+  "code": "src/agents/failover/local-preparation-error.ts",
+  "why": "Other ways to run the agent (command-line engines, code mode, git worktrees), not used by a plain chat reply"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/turn-taint-state.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "packages/agent-core/src/harness/compaction/compaction-details.ts",
+  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on board 6"
+ },
+ {
+  "code": "src/sessions/session-controller.session-reader.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/legacy-compaction-session-key.ts",
+  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on board 6"
+ },
+ {
+  "code": "src/channels/inbound-event/classification.ts",
+  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+ },
+ {
+  "code": "src/routing/session-key.ts:resolveThreadSessionKeys",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/agents/embedded-agent-subscribe.ts",
+  "why": "Optional background note-taking and memory privacy rules, separate from answering this message"
+ },
+ {
+  "code": "src/sessions/user-turn-media.ts",
+  "why": "Pictures, files and voice. Text messages do not need it"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/attempt-tool-catalog.ts:gateToolExecution",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/agents/tool-search-selection.ts",
+  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+ },
+ {
+  "code": "src/agents/local-model-lean.ts",
+  "why": "Other ways to run the agent (command-line engines, code mode, git worktrees), not used by a plain chat reply"
+ },
+ {
+  "code": "src/agents/agent-bundle-mcp-manager-cleanup.ts",
+  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on board 4"
+ },
+ {
+  "code": "src/skills/runtime/skill-read-index.ts",
+  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+ },
+ {
+  "code": "packages/agent-core/src/turn-taint.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/auto-reply/commands-registry-normalize.ts",
+  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+ },
+ {
+  "code": "extensions/telegram/src/telegram-ingress-worker.runtime.ts:postPollError",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "src/cron/event-source.ts",
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+ },
+ {
+  "code": "src/cron/scratch-contract.ts",
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+ },
+ {
+  "code": "src/gateway/server-cron.ts",
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/terminal-tool-failure.ts",
+  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+ },
+ {
+  "code": "src/agents/media-generation-activity.ts",
+  "why": "Pictures, files and voice. Text messages do not need it"
+ },
+ {
+  "code": "src/agents/prepared-model-runtime-generation-scope.ts",
+  "why": "Looking up model names, accounts and limits in the settings"
+ },
+ {
+  "code": "src/cron/store/run-receipt-read.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/infra/outbound/delivery-queue-platform-lease.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/infra/outbound/delivery-generation.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "extensions/telegram/src/text-chunk-limit.ts",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "extensions/telegram/src/lane-delivery-state.ts",
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+ },
+ {
+  "code": "src/auto-reply/reply/directive-handling.directive-only.ts",
+  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+ },
+ {
+  "code": "src/config/sessions/session-reset-entry.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/config/sessions/store-maintenance.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/sessions/session-participant-input.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/auto-reply/command-turn-detection.ts",
+  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+ },
+ {
+  "code": "src/agents/runtime-plugins.ts",
+  "why": "Plugin hooks, optional add-ons and one-provider special cases. With none installed the path is as drawn"
+ },
+ {
+  "code": "src/cron/session-run.ts:sameDeliveryThread",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/lane-runtime.ts",
+  "why": "Wiring around one attempt at an answer (set-up, listeners, limits, packing the result). It adds no step of its own"
+ },
+ {
+  "code": "src/agents/reply-completion.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/compaction-accounting-bridge.ts",
+  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on board 6"
+ },
+ {
+  "code": "src/agents/agent-run-terminal-receipt.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/terminal-retry-state.ts",
+  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+ },
+ {
+  "code": "src/agents/embedded-agent-tool-authored-source-reply.ts",
+  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+ },
+ {
+  "code": "src/agents/model-serving-context.ts",
+  "why": "Looking up model names, accounts and limits in the settings"
+ },
+ {
+  "code": "src/agents/tool-policy-shared.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/attempt-trajectory-flush.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/channels/logging.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/plugin-sdk/channel-pairing.ts",
+  "why": "Extra rules for groups, topics and conversations with several bots. The trip shows the plain case"
+ },
+ {
+  "code": "src/agents/stream-message-shared.ts",
+  "why": "Wiring around one attempt at an answer (set-up, listeners, limits, packing the result). It adds no step of its own"
+ },
+ {
+  "code": "src/agents/tools/cron-tool-canonicalize.ts",
+  "why": "Inside of single tools. The loop treats every tool the same way"
+ },
+ {
+  "code": "src/cron/parse.ts",
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+ },
+ {
+  "code": "src/cron/active-jobs.ts",
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+ },
+ {
+  "code": "src/agents/sessions/agent-session-prompting.ts:AgentSessionPrompting.createUserMessage",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/gateway/server-methods/chat-send-turn-adoption.ts",
+  "why": "Small general helper with no step of its own"
+ },
+ {
+  "code": "src/auto-reply/reply/get-reply.types.ts",
+  "why": "Wiring between the steps: passing on settings, picking wording and sending small notices. It adds no step of its own"
+ },
+ {
+  "code": "extensions/telegram/src/group-config-helpers.ts",
+  "why": "Extra rules for groups, topics and conversations with several bots. The trip shows the plain case"
+ },
+ {
+  "code": "src/cron/session-target.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/agents/agent-scope.ts",
+  "why": "Looking up model names, accounts and limits in the settings"
+ },
+ {
+  "code": "extensions/telegram/src/accounts.ts",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "src/gateway/session-worker-placement-context.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/agents/run-termination.ts",
+  "why": "Stops work that hangs, is cancelled or was replaced, and cleans up after it"
+ },
+ {
+  "code": "src/auto-reply/reply/reply-turn-admission-errors.ts",
+  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+ },
+ {
+  "code": "src/cron/automation-result.ts",
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+ },
+ {
+  "code": "src/agents/sandbox/provisioning-error.ts",
+  "why": "Only matters when the agent is set to run inside a sandbox"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/terminal-tool-presentation.ts",
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+ },
+ {
+  "code": "extensions/telegram/src/bot/native-quote.ts",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "src/sessions/session-controller.steer.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "packages/agent-core/src/runtime-deps.ts",
+  "why": "Small general helper with no step of its own"
+ },
+ {
+  "code": "src/agents/agent-tools.before-tool-call.state.ts",
+  "why": "Set-up around single tools. The loop treats every tool the same way"
+ },
+ {
+  "code": "src/skills/runtime/env-overrides.ts",
+  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+ },
+ {
+  "code": "packages/agent-core/src/agent-stream-response.ts:emitToolExecutionEnd",
+  "why": "Wiring around one attempt at an answer (set-up, listeners, limits, packing the result). It adds no step of its own"
+ },
+ {
+  "code": "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:createTelegramInboundPipeline.normalizeChannelPostMessage",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "src/agents/cli-session.ts",
+  "why": "Other ways to run the agent (command-line engines, code mode, git worktrees), not used by a plain chat reply"
+ },
+ {
+  "code": "src/infra/outbound/delivery-commit-hooks.ts",
+  "why": "Plugin hooks, optional add-ons and one-provider special cases. With none installed the path is as drawn"
+ },
+ {
+  "code": "src/channels/draft-stream-controls.ts",
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+ },
+ {
+  "code": "extensions/telegram/src/sendchataction-401-backoff.ts",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "src/auto-reply/reply/dispatch-from-config.abort.ts",
+  "why": "Stops work that hangs, is cancelled or was replaced, and cleans up after it"
+ },
+ {
+  "code": "src/agents/subagents/swarm/swarm-collector-capability.ts",
+  "why": "Subagents and side sessions: work the agent hands to helpers, outside this trip"
+ },
+ {
+  "code": "src/agents/sessions/steering-message-identity.ts",
+  "why": "Looking up model names, accounts and limits in the settings"
+ },
+ {
+  "code": "src/auto-reply/reply/body.ts",
+  "why": "Wiring between the steps: passing on settings, picking wording and sending small notices. It adds no step of its own"
+ },
+ {
+  "code": "src/auto-reply/reply/session-reset-command.ts",
+  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+ },
+ {
+  "code": "src/config/sessions/reset.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "packages/ai/src/transports/transport-stream-shared.ts",
+  "why": "Wiring around one attempt at an answer (set-up, listeners, limits, packing the result). It adds no step of its own"
+ },
+ {
+  "code": "src/sessions/session-controller.wait.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/sessions/reply-operation-steered-input.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/agents/execution-contract.ts",
+  "why": "Small general helper with no step of its own"
+ },
+ {
+  "code": "src/agents/embedded-agent-helpers/image-errors.ts",
+  "why": "Pictures, files and voice. Text messages do not need it"
+ },
+ {
+  "code": "src/gateway/session-end-transcript-reader.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/idle-timeout-breaker.ts",
+  "why": "Stops work that hangs, is cancelled or was replaced, and cleans up after it"
+ },
+ {
+  "code": "src/channels/inbound-event/media.ts",
+  "why": "Pictures, files and voice. Text messages do not need it"
+ },
+ {
+  "code": "extensions/telegram/src/auto-topic-label-config.ts",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "src/channels/allow-from.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "extensions/telegram/src/dm-access.ts:decideTelegramDmAccess",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "src/agents/sessions/context-token-pressure.ts",
+  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on board 6"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/session-prompt-update.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/agents/tools/computer-tool.ts",
+  "why": "Inside of single tools. The loop treats every tool the same way"
+ },
+ {
+  "code": "extensions/telegram/src/update-offset-persistence.ts",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "src/process/gateway-work-admission.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/cron/service/run-history.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/cron/service/timeout-policy.ts",
+  "why": "Stops work that hangs, is cancelled or was replaced, and cleans up after it"
+ },
+ {
+  "code": "src/cron/service/occurrence-admission.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/cron/service/one-shot-schedule.ts",
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+ },
+ {
+  "code": "src/sessions/session-controller.lifecycle-observation.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/cron/isolated-agent/channel-output-policy.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/cron/isolated-agent/run-admission.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/infra/outbound/deferred-delivery-admission.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/agents/tool-prompt-guidance.ts",
+  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+ },
+ {
+  "code": "src/agents/subagents/spawn/subagent-session-store-legacy.ts",
+  "why": "Subagents and side sessions: work the agent hands to helpers, outside this trip"
+ },
+ {
+  "code": "src/auto-reply/reply/directive-handling.defaults.ts",
+  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+ },
+ {
+  "code": "src/config/sessions/conversation-route-context.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/auto-reply/reply/history-limit.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/cron/delivery-defaults.ts",
+  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+ },
+ {
+  "code": "src/cron/store/run-receipt-delivery.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/config/sessions/tool-usage.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/agents/context-pressure.ts",
+  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on board 6"
+ },
+ {
+  "code": "extensions/telegram/src/poll-answer-context.ts",
+  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+ },
+ {
+  "code": "src/auto-reply/dispatch.ts:installReplyPayloadSendingBeforeDeliver",
+  "why": "Wiring between the steps: passing on settings, picking wording and sending small notices. It adds no step of its own"
+ },
+ {
+  "code": "src/auto-reply/reply/reply-payloads-base.ts",
+  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+ },
+ {
+  "code": "src/agents/auth-profiles/setup-access.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/assistant-failure.ts:buildOutcome",
+  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/session-context-limits.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/interactive/payload.ts",
+  "why": "The data format of buttons, menus and cards in a reply. A plain text answer does not need it"
+ },
+ {
+  "code": "src/auto-reply/reply/queue/types.ts",
+  "why": "Wiring between the steps: passing on settings, picking wording and sending small notices. It adds no step of its own"
+ },
+ {
+  "code": "extensions/telegram/src/forum-service-message.ts",
+  "why": "Extra rules for groups, topics and conversations with several bots. The trip shows the plain case"
+ },
+ {
+  "code": "extensions/telegram/src/prompt-media-path.ts",
+  "why": "Pictures, files and voice. Text messages do not need it"
+ },
+ {
+  "code": "src/agents/model-catalog-route.ts",
+  "why": "Looking up model names, accounts and limits in the settings"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/tool-activity-heartbeat.ts",
+  "why": "Stops work that hangs, is cancelled or was replaced, and cleans up after it"
+ },
+ {
+  "code": "src/agents/agent-tools.before-tool-call.policy.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "extensions/telegram/src/bot-handlers.media.ts",
+  "why": "Pictures, files and voice. Text messages do not need it"
+ },
+ {
+  "code": "src/cron/service/openclaw-id-impact.ts",
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+ },
+ {
+  "code": "src/cron/delivery-target-validation.ts",
+  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+ },
+ {
+  "code": "src/config/sessions/session-transcript-watermark.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/cron/execution-context-admission.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/cron/isolated-agent/run-finalize.ts:resolveCronRecoveryClassification",
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+ },
+ {
+  "code": "src/auto-reply/requester-profile.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/gateway/server-methods/send.ts",
+  "why": "Small general helper with no step of its own"
+ },
+ {
+  "code": "src/agents/identity.ts",
+  "why": "Looking up model names, accounts and limits in the settings"
+ },
+ {
+  "code": "src/auto-reply/reply/response-prefix-template.ts",
+  "why": "Wiring between the steps: passing on settings, picking wording and sending small notices. It adds no step of its own"
+ },
+ {
+  "code": "packages/normalization-core/src/number-coercion.ts",
+  "why": "Small general helper with no step of its own"
+ },
+ {
+  "code": "src/agents/failover/message-patterns.ts",
+  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+ },
+ {
+  "code": "src/agents/participation-access-hold.ts",
+  "why": "Extra rules for groups, topics and conversations with several bots. The trip shows the plain case"
+ },
+ {
+  "code": "src/auto-reply/reply/reply-steering-intent.ts",
+  "why": "Wiring between the steps: passing on settings, picking wording and sending small notices. It adds no step of its own"
+ },
+ {
+  "code": "src/sessions/session-controller.stop-runtime.ts",
+  "why": "Stops work that hangs, is cancelled or was replaced, and cleans up after it"
+ },
+ {
+  "code": "src/config/sessions/store-writer.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/sessions/session-participant-input-recording.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "extensions/telegram/src/polling-session.ts:TelegramPollingSession.#waitBeforeRetryOnRecoverableSetupError",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "src/channels/message/ingress-claim-owner.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/auto-reply/reply/private-message-tool-final.ts",
+  "why": "Set-up around single tools. The loop treats every tool the same way"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/delivery-evidence.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/agents/command/compaction-accounting.ts",
+  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on board 6"
+ },
+ {
+  "code": "src/agents/auth-profiles/external-cli-discovery.ts",
+  "why": "Other ways to run the agent (command-line engines, code mode, git worktrees), not used by a plain chat reply"
+ },
+ {
+  "code": "src/agents/tool-outcome-instructions.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/transcript-conflict.ts",
+  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+ },
+ {
+  "code": "src/agents/accepted-session-spawn.ts",
+  "why": "Subagents and side sessions: work the agent hands to helpers, outside this trip"
+ },
+ {
+  "code": "src/agents/embedded-agent-subscribe.reply-delivery.ts",
+  "why": "Optional background note-taking and memory privacy rules, separate from answering this message"
+ },
+ {
+  "code": "packages/ai/src/transports/model-max-tokens-params.ts",
+  "why": "Looking up model names, accounts and limits in the settings"
+ },
+ {
+  "code": "src/agents/participation-ceiling.ts",
+  "why": "Extra rules for groups, topics and conversations with several bots. The trip shows the plain case"
+ },
+ {
+  "code": "src/agents/code-mode-session-store.ts",
+  "why": "Other ways to run the agent (command-line engines, code mode, git worktrees), not used by a plain chat reply"
+ },
+ {
+  "code": "extensions/telegram/src/dm-access.ts:isTelegramDmAccessAllowed",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "src/cron/active-hours.ts",
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+ },
+ {
+  "code": "src/cron/pacing.ts",
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+ },
+ {
+  "code": "src/cron/rate-limit-reset.ts",
+  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+ },
+ {
+  "code": "src/config/sessions/model-override-provenance.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/cron/tools-allow-provenance.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/infra/outbound/delivery-queue-recovery-coordinator.ts",
+  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+ },
+ {
+  "code": "src/infra/outbound/delivery-queue-media-paths.ts",
+  "why": "Pictures, files and voice. Text messages do not need it"
+ },
+ {
+  "code": "src/infra/outbound/channel-resolution.ts",
+  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+ },
+ {
+  "code": "src/auto-reply/reply/compaction-notice.ts",
+  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on board 6"
+ },
+ {
+  "code": "src/auto-reply/dispatch.ts:dispatchInboundMessageWithRoutedChannelDispatcher",
+  "why": "Wiring between the steps: passing on settings, picking wording and sending small notices. It adds no step of its own"
+ },
+ {
+  "code": "src/channels/message/outbound-echo.ts",
+  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+ },
+ {
+  "code": "src/channels/turn/delivery-owner.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/auto-reply/dispatch.ts:dispatchInboundMessageWithBufferedDispatcherCore.settleDeliveries",
+  "why": "Wiring between the steps: passing on settings, picking wording and sending small notices. It adds no step of its own"
+ },
+ {
+  "code": "src/agents/sessions/agent-session-base.ts:AgentSessionBase.getCompactionRequestAuth",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/agents/session-transcript-repair.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/agents/agent-bundle-mcp-request-context.ts",
+  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on board 4"
+ },
+ {
+  "code": "src/agents/core-tool-facts.ts",
+  "why": "Set-up around single tools. The loop treats every tool the same way"
+ },
+ {
+  "code": "src/sessions/session-controller.execution-custody.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/auto-reply/reply/get-reply-run-queue.ts:prepareQueuedOriginDelivery",
+  "why": "Wiring between the steps: passing on settings, picking wording and sending small notices. It adds no step of its own"
+ },
+ {
+  "code": "src/config/sessions/terminal-status.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "extensions/telegram/src/telegram-ingress-legacy-control.ts",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "src/sessions/session-controller.context.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/auto-reply/reply/followup-presentation.ts",
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+ },
+ {
+  "code": "src/auto-reply/reply/reply-run-typing.ts",
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+ },
+ {
+  "code": "src/agents/provider-reauth-command.ts",
+  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+ },
+ {
+  "code": "src/agents/failover-policy.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/agents/session-suspension.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "extensions/telegram/src/api-root.ts",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "src/agents/tools/sessions-yield-tool.ts",
+  "why": "Inside of single tools. The loop treats every tool the same way"
+ },
+ {
+  "code": "src/agents/sessions/transcript-turn-error.ts",
+  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+ },
+ {
+  "code": "src/agents/plugin-runtime-refresh.ts",
+  "why": "Plugin hooks, optional add-ons and one-provider special cases. With none installed the path is as drawn"
+ },
+ {
+  "code": "src/agents/sessions/system-prompt-pool.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/auto-reply/reply/agent-runner-steer-adoption.ts:yieldPlanFollowupToQueuedInput",
+  "why": "Wiring between the steps: passing on settings, picking wording and sending small notices. It adds no step of its own"
+ },
+ {
+  "code": "src/channels/progress-draft-lines.ts",
+  "why": "Typing signs, status emoji and how progress looks. The live progress message is one block on board 7"
+ },
+ {
+  "code": "packages/ai/src/utils/compaction-threshold.ts",
+  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on board 6"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/attempt-thread-helpers.ts",
+  "why": "Extra rules for groups, topics and conversations with several bots. The trip shows the plain case"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/attempt-compaction-thinking.ts",
+  "why": "Fine detail of summarizing a long chat (size estimates, hooks, which model writes it). Drawn as one step on board 6"
+ },
+ {
+  "code": "src/agents/agent-bundle-mcp-names.ts",
+  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on board 4"
+ },
+ {
+  "code": "packages/agent-core/src/tool-execution-context.ts",
+  "why": "Set-up around single tools. The loop treats every tool the same way"
+ },
+ {
+  "code": "packages/agent-core/src/agent-stream-response.ts:emitToolExecutionStart",
+  "why": "Wiring around one attempt at an answer (set-up, listeners, limits, packing the result). It adds no step of its own"
+ },
+ {
+  "code": "packages/llm-core/src/utils/assistant-message-events.ts",
+  "why": "Small general helper with no step of its own"
+ },
+ {
+  "code": "src/cron/service/execution-errors.ts",
+  "why": "Wording of an automation's own failures. A detail of noting how it went on board 8"
+ },
+ {
+  "code": "src/cron/completion-status.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/config/sessions/session-snapshot-merge.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/infra/outbound/delivery-queue-media-staging.ts",
+  "why": "Pictures, files and voice. Text messages do not need it"
+ },
+ {
+  "code": "src/infra/outbound/deliver-payload-normalize.ts",
+  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+ },
+ {
+  "code": "src/agents/embedded-agent-messaging.ts",
+  "why": "Wiring around one attempt at an answer (set-up, listeners, limits, packing the result). It adds no step of its own"
+ },
+ {
+  "code": "src/channels/turn/bot-loop-protection.ts",
+  "why": "Extra rules for groups, topics and conversations with several bots. The trip shows the plain case"
+ },
+ {
+  "code": "src/channels/turn/dispatch-result.ts",
+  "why": "Small details of addressing, splitting and marking outgoing messages. Board 7 shows the steps"
+ },
+ {
+  "code": "src/config/sessions/command-transcript.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/agents/published-tool-schema-hints.ts",
+  "why": "Set-up around single tools. The loop treats every tool the same way"
+ },
+ {
+  "code": "src/agents/tool-operation-policy.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/sessions/session-controller.source-turn.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/auto-reply/reply/queue/pre-adoption-heartbeat.ts",
+  "why": "Stops work that hangs, is cancelled or was replaced, and cleans up after it"
+ },
+ {
+  "code": "src/agents/spawned-context.ts",
+  "why": "Subagents and side sessions: work the agent hands to helpers, outside this trip"
+ },
+ {
+  "code": "src/auto-reply/reply/skill-filter.ts",
+  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+ },
+ {
+  "code": "src/skills/discovery/agent-filter.ts",
+  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+ },
+ {
+  "code": "src/auto-reply/reply/get-reply-inline-actions.ts:getBuiltinSlashCommands",
+  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+ },
+ {
+  "code": "src/config/sessions/metadata.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "packages/session-url-contract/src/session-key-normalization.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "packages/agent-core/src/operator-messages.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/auto-reply/inbound-debounce.ts:resolveInboundDebounceMs",
+  "why": "Wiring between the steps: passing on settings, picking wording and sending small notices. It adds no step of its own"
+ },
+ {
+  "code": "src/sessions/session-run-error-format.ts",
+  "why": "Telling one kind of failure from another and wording it. Board 6 shows what is done about each kind"
+ },
+ {
+  "code": "src/auto-reply/reply/reply-tool-authority.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/auto-reply/reply/session-event-policy-inheritance.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/auto-reply/thinking.shared.ts",
+  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+ },
+ {
+  "code": "src/auto-reply/reply/reply-message-id.ts",
+  "why": "Wiring between the steps: passing on settings, picking wording and sending small notices. It adds no step of its own"
+ },
+ {
+  "code": "src/auto-reply/reply/reply-media-paths.ts",
+  "why": "Pictures, files and voice. Text messages do not need it"
+ },
+ {
+  "code": "src/agents/model-auth-runtime.ts",
+  "why": "Looking up model names, accounts and limits in the settings"
+ },
+ {
+  "code": "src/agents/auth-profiles/profile-list.ts",
+  "why": "Looking up model names, accounts and limits in the settings"
+ },
+ {
+  "code": "src/agents/agent-scope-config.ts",
+  "why": "Looking up model names, accounts and limits in the settings"
+ },
+ {
+  "code": "src/agents/agent-terminal-snapshot.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/terminal-outcome.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/attempt-sessions-yield.ts",
+  "why": "Subagents and side sessions: work the agent hands to helpers, outside this trip"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/attempt-prompt-submit.ts:saveWithdrawnMail",
+  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/prompt-cache-observability.ts",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/attempt-prompt-submit.ts:resolvePromptSubmissionSkipReason",
+  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+ },
+ {
+  "code": "packages/agent-core/src/harness/messages.ts",
+  "why": "Plugin hooks, optional add-ons and one-provider special cases. With none installed the path is as drawn"
+ },
+ {
+  "code": "src/agents/before-tool-call-metadata.ts",
+  "why": "Set-up around single tools. The loop treats every tool the same way"
+ },
+ {
+  "code": "src/plugin-sdk/windows-spawn.ts",
+  "why": "Subagents and side sessions: work the agent hands to helpers, outside this trip"
+ },
+ {
+  "code": "src/context-engine/registry.ts",
+  "why": "Plugin hooks, optional add-ons and one-provider special cases. With none installed the path is as drawn"
+ },
+ {
+  "code": "extensions/telegram/src/transport-status.ts",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "extensions/telegram/src/request-timeouts.ts",
+  "why": "Small Telegram details (connection, text format, message limits, edits, remembering sent messages)"
+ },
+ {
+  "code": "src/infra/outbound/identity.ts",
+  "why": "Looking up model names, accounts and limits in the settings"
+ },
+ {
+  "code": "src/cron/isolated-agent/run-executor.ts:executeCronRun",
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+ },
+ {
+  "code": "src/cron/mutation-completion.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/cron/store.ts",
+  "why": "Fine detail of automations: checking saved jobs, special schedules and side reports. Board 8 shows the steps"
+ },
+ {
+  "code": "src/agents/sessions/agent-session-prompting.ts:createCustomMessage",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/agents/tool-call-id.ts",
+  "why": "Set-up around single tools. The loop treats every tool the same way"
+ },
+ {
+  "code": "src/agents/automations-run-scope.ts",
+  "why": "Small general helper with no step of its own"
+ },
+ {
+  "code": "src/auto-reply/reply/channel-prompt-context.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/auto-reply/reply/command-gates.ts",
+  "why": "Slash commands, buttons and settings typed in the chat. The boards show only that they are answered on the spot"
+ },
+ {
+  "code": "src/config/sessions/session-entry-selection.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/cron/service/admission-deferred.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/agents/sessions/agent-session-base.ts:AgentSessionBase.emitTerminal",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/gateway/plugin-command-scheduled-run.ts",
+  "why": "Automations that run a plugin command or a script in place of the agent"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/attempt-client-tools.ts",
+  "why": "Tools handed in by another program that calls the agent, which a Telegram chat does not do"
+ },
+ {
+  "code": "src/agents/runtime-plan/build.ts",
+  "why": "Wiring that lets another agent engine be plugged in. The boards show the built-in one"
+ },
+ {
+  "code": "src/agents/harness/context-engine-logical-turn.ts",
+  "why": "Wiring that lets another agent engine be plugged in. The boards show the built-in one"
+ },
+ {
+  "code": "src/auto-reply/reply/reply-source-binding.ts",
+  "why": "Safety bookkeeping: only the current owner of a run or session may act, and it is closed properly at the end"
+ },
+ {
+  "code": "src/agents/harness/prompt-tool-policy.ts",
+  "why": "Wiring that lets another agent engine be plugged in. The boards show the built-in one"
+ },
+ {
+  "code": "src/agents/mcp-client-elicitation.ts",
+  "why": "Details of talking to outside tool servers (forms, background tasks, app views). The step itself is on board 4"
+ },
+ {
+  "code": "src/agents/harness/tool-surface-runtime.ts",
+  "why": "Wiring that lets another agent engine be plugged in. The boards show the built-in one"
+ },
+ {
+  "code": "src/agents/harness/context-engine-turn-attempt.ts",
+  "why": "Wiring that lets another agent engine be plugged in. The boards show the built-in one"
+ },
+ {
+  "code": "src/agents/harness/context-engine-lifecycle.ts",
+  "why": "Wiring that lets another agent engine be plugged in. The boards show the built-in one"
+ },
+ {
+  "code": "src/agents/scheduled-message-invocation.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "packages/agent-core/src/harness/session/tool-pairing-facts.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/agents/bash-process-control.ts",
+  "why": "Long-running shell commands and the approvals they need. A matter of one tool, not of the message's path"
+ },
+ {
+  "code": "src/agents/harness/host-bound-tool.ts",
+  "why": "Wiring that lets another agent engine be plugged in. The boards show the built-in one"
+ },
+ {
+  "code": "src/auto-reply/reply/dispatch-from-config.plugin-binding.ts",
+  "why": "Chats tied to a fixed agent or session in the settings: a variant of picking the session on board 2"
+ },
+ {
+  "code": "src/process/command-queue.ts",
+  "why": "The low-level line that lets a set number of runs work at once. Board 3 shows the waiting that you notice"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/backend.ts",
+  "why": "Wiring that lets another agent engine be plugged in. The boards show the built-in one"
+ },
+ {
+  "code": "src/channels/plugins/configured-binding-registry.ts",
+  "why": "Chats tied to a fixed agent or session in the settings: a variant of picking the session on board 2"
+ },
+ {
+  "code": "src/auto-reply/reply/agent-runner-command-output.ts",
+  "why": "Long-running shell commands and the approvals they need. A matter of one tool, not of the message's path"
+ },
+ {
+  "code": "src/agents/harness/gateway-question.ts",
+  "why": "Wiring that lets another agent engine be plugged in. The boards show the built-in one"
+ },
+ {
+  "code": "src/hooks/session-auto-reset.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/agents/harness/runtime-plugin.ts",
+  "why": "Wiring that lets another agent engine be plugged in. The boards show the built-in one"
+ },
+ {
+  "code": "src/channels/conversation-binding-route-facts.ts",
+  "why": "Chats tied to a fixed agent or session in the settings: a variant of picking the session on board 2"
+ },
+ {
+  "code": "src/channels/plugins/session-conversation.ts",
+  "why": "Chats tied to a fixed agent or session in the settings: a variant of picking the session on board 2"
+ },
+ {
+  "code": "src/auto-reply/command-owner-facts.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/agents/bash-tools.exec-request-preparation.ts",
+  "why": "Long-running shell commands and the approvals they need. A matter of one tool, not of the message's path"
+ },
+ {
+  "code": "src/agents/harness/tool-surface-bridge.ts",
+  "why": "Wiring that lets another agent engine be plugged in. The boards show the built-in one"
+ },
+ {
+  "code": "src/agents/embedded-agent-helpers/openai.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "packages/agent-core/src/harness/session/tool-result-pairing.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "packages/agent-core/src/harness/session/session.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/agents/harness/tool-authority.runtime.ts",
+  "why": "Wiring that lets another agent engine be plugged in. The boards show the built-in one"
+ },
+ {
+  "code": "src/agents/embedded-agent-runner/run/attempt-user-transcript-context-registry.ts",
+  "why": "How sessions and chat history are read, written and repaired in storage. The boards show when that happens"
+ },
+ {
+  "code": "src/agents/harness/registry.ts",
+  "why": "Wiring that lets another agent engine be plugged in. The boards show the built-in one"
+ },
+ {
+  "code": "src/plugin-sdk/channel-replay-guard.ts",
+  "why": "Small general helper with no step of its own"
+ },
+ {
+  "code": "src/agents/runtime-plan/tools.ts",
+  "why": "Wiring that lets another agent engine be plugged in. The boards show the built-in one"
+ },
+ {
+  "code": "src/agents/lazy-exec-tool.ts",
+  "why": "Long-running shell commands and the approvals they need. A matter of one tool, not of the message's path"
+ },
+ {
+  "code": "src/auto-reply/reply/session-conversation-binding.ts",
+  "why": "Chats tied to a fixed agent or session in the settings: a variant of picking the session on board 2"
+ },
+ {
+  "code": "src/plugin-sdk/reply-payload.ts",
+  "why": "Small general helper with no step of its own"
+ },
+ {
+  "code": "src/agents/exec-tool-target-pinning.ts",
+  "why": "Long-running shell commands and the approvals they need. A matter of one tool, not of the message's path"
+ },
+ {
+  "code": "src/infra/outbound/session-binding-service.ts",
+  "why": "Chats tied to a fixed agent or session in the settings: a variant of picking the session on board 2"
+ },
+ {
+  "code": "src/agents/bash-process-references.ts",
+  "why": "Long-running shell commands and the approvals they need. A matter of one tool, not of the message's path"
+ },
+ {
+  "code": "src/agents/internal-runtime-context.ts",
+  "why": "Small pieces of text that go into the context. Board 4 shows the main ones"
+ },
+ {
+  "code": "src/channels/plugins/exec-approval-local.ts",
+  "why": "Long-running shell commands and the approvals they need. A matter of one tool, not of the message's path"
+ },
+ {
+  "code": "src/routing/binding-scope.ts",
+  "why": "Chats tied to a fixed agent or session in the settings: a variant of picking the session on board 2"
+ },
+ {
+  "code": "src/channels/plugins/binding-targets.ts",
+  "why": "Chats tied to a fixed agent or session in the settings: a variant of picking the session on board 2"
+ },
+ {
+  "code": "src/agents/harness/tool-authority-preparation.ts",
+  "why": "Wiring that lets another agent engine be plugged in. The boards show the built-in one"
+ },
+ {
+  "code": "src/agents/bash-process-registry.ts",
+  "why": "Long-running shell commands and the approvals they need. A matter of one tool, not of the message's path"
+ },
+ {
+  "code": "src/cron/isolated-agent/run-command-preflight.ts",
+  "why": "Automations that run a plugin command or a script in place of the agent"
+ },
+ {
+  "code": "src/sessions/session-conversation-scope.ts",
+  "why": "Chats tied to a fixed agent or session in the settings: a variant of picking the session on board 2"
+ },
+ {
+  "code": "src/agents/harness/host-requester.ts",
+  "why": "Wiring that lets another agent engine be plugged in. The boards show the built-in one"
+ },
+ {
+  "code": "src/agents/harness/before-agent-run.ts",
+  "why": "Wiring that lets another agent engine be plugged in. The boards show the built-in one"
+ },
+ {
+  "code": "packages/ai/src/transports/openai-responses-steering.ts",
+  "why": "Small general helper with no step of its own"
+ },
+ {
+  "code": "src/plugin-sdk/persistent-dedupe.ts",
+  "why": "Small general helper with no step of its own"
+ },
+ {
+  "code": "src/agents/bash-tools.exec-approval-output.ts",
+  "why": "Long-running shell commands and the approvals they need. A matter of one tool, not of the message's path"
+ },
+ {
+  "code": "packages/ai/src/transports/anthropic-transport-options.ts",
+  "why": "Small general helper with no step of its own"
+ },
+ {
+  "code": "src/auto-reply/command-owner-authority.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/plugin-sdk/channel-send-result.ts",
+  "why": "Small general helper with no step of its own"
+ },
+ {
+  "code": "extensions/telegram/src/approval-callback-data.ts",
+  "why": "Detailed permission rules: who may use which tool or see which reply. The boards show where the check happens"
+ },
+ {
+  "code": "src/agents/embedded-agent-helpers/turns.ts",
+  "why": "Puts turns in an order the model accepts. A detail of loading the chat history on board 4"
+ },
+ {
+  "code": "packages/ai/src/providers/openai-responses-terminal-usage.ts",
+  "why": "Small general helper with no step of its own"
+ },
+ {
+  "code": "src/plugin-sdk/reply-dispatch-runtime.ts",
+  "why": "Small general helper with no step of its own"
+ },
+ {
+  "code": "src/plugin-sdk/inbound-event-delivery.ts",
+  "why": "Small general helper with no step of its own"
+ },
+ {
+  "code": "src/agents/harness/host-capability-workspace.ts",
+  "why": "Wiring that lets another agent engine be plugged in. The boards show the built-in one"
+ },
+ {
+  "code": "src/agents/bash-process-durable-notify.ts",
+  "why": "Long-running shell commands and the approvals they need. A matter of one tool, not of the message's path"
+ },
+ {
+  "code": "src/agents/bash-process-scope.ts",
+  "why": "Long-running shell commands and the approvals they need. A matter of one tool, not of the message's path"
+ },
+ {
+  "code": "src/agents/harness/host-private-capabilities.ts",
+  "why": "Permission bookkeeping: who a run acts for, and whether that person may still steer it"
+ },
+ {
+  "code": "packages/agent-core/src/internal-hooks.ts",
+  "why": "Small general helper with no step of its own"
+ },
+ {
+  "code": "src/agents/agent-lifecycle-registry.ts",
+  "why": "Small general helper with no step of its own"
+ },
+ {
+  "code": "src/cron/inference-binding.ts",
+  "why": "Chats tied to a fixed agent or session in the settings: a variant of picking the session on board 2"
+ },
+ {
+  "code": "src/agents/stable-skill-authoring.ts:createStableSkillAuthoring",
+  "why": "Lets the agent write new skills while it works. Setting that up is not a step of the reply"
+ },
+ {
+  "code": "src/agents/command/attempt-auth-selection.ts:createCommandSuccessfulAuthProfileCallback",
+  "why": "Remembers which account worked, for next time. It does not change where the message goes"
+ },
+ {
+  "code": "src/agents/embedded-agent-subscribe.run-state.ts:EmbeddedAgentSubscribeState.setTerminalLifecycleMeta",
+  "why": "Counting, logging and record keeping about a run. It watches the work and does not change where the message goes"
+ }
+]

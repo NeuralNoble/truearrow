@@ -1,0 +1,212 @@
+{
+ "id": "context",
+ "title": "How the context is built",
+ "says": "The model remembers nothing by itself. Each time, the agent gathers all it needs into one list.",
+ "blocks": [
+  {
+   "id": "model",
+   "title": "Pick the model",
+   "text": "The one chosen for this chat, or the default",
+   "kind": "step",
+   "code": [
+    "nanobot/agent/loop.py:AgentLoop.runtime_for_session"
+   ],
+   "covers": [
+    "nanobot/agent/loop.py:AgentLoop._resolve_session_runtime",
+    "nanobot/agent/model_runtime.py:ModelRuntimeResolver.resolve_preset",
+    "nanobot/session/model_selection.py"
+   ]
+  },
+  {
+   "id": "history",
+   "title": "Load the past chat",
+   "text": "Your messages, replies and tool results since the last summary",
+   "kind": "step",
+   "code": [
+    "nanobot/agent/loop.py:AgentLoop._build_turn"
+   ],
+   "lines": [
+    1632,
+    1636
+   ]
+  },
+  {
+   "id": "facts",
+   "title": "Collect extra facts",
+   "text": "Such as the working folder, a running goal, or a skill you named with $",
+   "kind": "step",
+   "code": [
+    "nanobot/agent/loop.py:AgentLoop._resolve_runtime_context_for_turn"
+   ],
+   "covers": [
+    "nanobot/agent/loop.py:AgentLoop._resolve_runtime_context_for_request",
+    "nanobot/runtime_context.py:resolve_runtime_context",
+    "nanobot/agent/context.py:ContextBuilder.build_explicit_skill_context",
+    "nanobot/agent/loop.py:AgentLoop._request_context_for_turn",
+    "nanobot/runtime_context.py:normalize_runtime_context_blocks"
+   ]
+  },
+  {
+   "id": "keep",
+   "title": "Save your message now",
+   "text": "Before the model sees it, so a crash cannot lose it",
+   "kind": "step",
+   "code": [
+    "nanobot/agent/loop.py:AgentLoop._persist_user_message_early"
+   ]
+  },
+  {
+   "id": "list",
+   "title": "Start one list for the model",
+   "text": "Its first entry is the standing instructions: rules for tools, plus the next four parts",
+   "kind": "step",
+   "code": [
+    "nanobot/agent/context.py:ContextBuilder.build_transcript",
+    "nanobot/agent/loop.py:AgentLoop._build_runner_transcript_builder"
+   ],
+   "covers": [
+    "nanobot/agent/loop.py:AgentLoop._build_transcript_input"
+   ]
+  },
+  {
+   "id": "who",
+   "title": "Where the agent is running",
+   "text": "The computer it runs on, how to treat outside content, and this app's reply format",
+   "kind": "step",
+   "code": [
+    "nanobot/agent/context.py:ContextBuilder._get_identity"
+   ],
+   "covers": [
+    "nanobot/agent/context.py:ContextBuilder.build_system_prompt"
+   ]
+  },
+  {
+   "id": "files",
+   "title": "Your own files",
+   "text": "AGENTS.md (project rules), SOUL.md (personality) and USER.md (about you)",
+   "kind": "store",
+   "code": [
+    "nanobot/agent/context.py:ContextBuilder._load_bootstrap_files"
+   ]
+  },
+  {
+   "id": "longterm",
+   "title": "Long-term memory",
+   "text": "MEMORY.md, the notes the agent keeps between chats",
+   "kind": "store",
+   "code": [
+    "nanobot/agent/memory.py:MemoryStore.read_memory"
+   ]
+  },
+  {
+   "id": "skills",
+   "title": "Skills (how-to guides)",
+   "text": "Always-on guides in full, and one line each for the rest",
+   "kind": "store",
+   "code": [
+    "nanobot/agent/skills.py:SkillsLoader.build_skills_summary",
+    "nanobot/agent/skills.py:SkillsLoader.load_skills_for_context",
+    "nanobot/agent/skills.py:SkillsLoader.get_always_skills"
+   ],
+   "covers": [
+    "nanobot/agent/skills.py"
+   ]
+  },
+  {
+   "id": "message",
+   "title": "Add the past chat and your message",
+   "text": "A summary of older chat goes first, if there is one. Your words, pictures and the extra facts come last",
+   "kind": "step",
+   "code": [
+    "nanobot/agent/context.py:ContextBuilder.build_current_message",
+    "nanobot/agent/runner.py:AgentRunner._initial_transcript_and_compaction"
+   ],
+   "covers": [
+    "nanobot/agent/context.py:ContextBuilder.build_user_content",
+    "nanobot/runtime_context.py:append_runtime_context",
+    "nanobot/agent/context_governance.py:ContextCompactionState.from_transcript"
+   ]
+  }
+ ],
+ "arrows": [
+  {
+   "from": "model",
+   "to": "history",
+   "kind": "next",
+   "at": "nanobot/agent/loop.py:1625",
+   "to_at": "nanobot/agent/loop.py:1634",
+   "main": true
+  },
+  {
+   "from": "history",
+   "to": "facts",
+   "kind": "next",
+   "at": "nanobot/agent/loop.py:1634",
+   "to_at": "nanobot/agent/loop.py:1642",
+   "main": true
+  },
+  {
+   "from": "facts",
+   "to": "keep",
+   "kind": "next",
+   "at": "nanobot/agent/loop.py:1642",
+   "to_at": "nanobot/agent/loop.py:1671",
+   "main": true
+  },
+  {
+   "from": "keep",
+   "to": "list",
+   "kind": "next",
+   "at": "nanobot/agent/loop.py:1424",
+   "to_at": "nanobot/agent/loop.py:1426",
+   "main": true
+  },
+  {
+   "from": "list",
+   "to": "who",
+   "kind": "call",
+   "at": "nanobot/agent/context.py:218",
+   "main": true
+  },
+  {
+   "from": "who",
+   "to": "files",
+   "kind": "next",
+   "at": "nanobot/agent/context.py:104",
+   "to_at": "nanobot/agent/context.py:106",
+   "main": true
+  },
+  {
+   "from": "files",
+   "to": "longterm",
+   "kind": "next",
+   "at": "nanobot/agent/context.py:106",
+   "to_at": "nanobot/agent/context.py:123",
+   "main": true
+  },
+  {
+   "from": "longterm",
+   "to": "skills",
+   "kind": "next",
+   "at": "nanobot/agent/context.py:123",
+   "to_at": "nanobot/agent/context.py:132",
+   "main": true
+  },
+  {
+   "from": "skills",
+   "to": "message",
+   "kind": "next",
+   "at": "nanobot/agent/context.py:218",
+   "to_at": "nanobot/agent/context.py:233",
+   "main": true
+  },
+  {
+   "from": "message",
+   "to": "loop.round",
+   "kind": "next",
+   "at": "nanobot/agent/runner.py:562",
+   "to_at": "nanobot/agent/runner.py:567",
+   "main": true
+  }
+ ]
+}

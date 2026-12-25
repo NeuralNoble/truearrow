@@ -1,0 +1,183 @@
+{
+ "id": "trip",
+ "title": "The whole trip",
+ "says": "The path one message takes, from your chat app to the agent and back. The other pictures zoom in on each part.",
+ "blocks": [
+  {
+   "id": "you",
+   "title": "You, in a chat app",
+   "text": "Telegram, Slack, email, the web page and many more",
+   "kind": "external"
+  },
+  {
+   "id": "receive",
+   "title": "Take the message in",
+   "text": "Each chat app has a connector. It checks you are allowed to talk to the agent",
+   "kind": "step",
+   "code": [
+    "nanobot/channels/base.py:BaseChannel._handle_message"
+   ]
+  },
+  {
+   "id": "queue",
+   "title": "Incoming queue",
+   "text": "One waiting list shared by every chat app",
+   "kind": "store",
+   "code": [
+    "nanobot/bus/queue.py:MessageBus.publish_inbound",
+    "nanobot/bus/queue.py:MessageBus.consume_inbound"
+   ]
+  },
+  {
+   "id": "line",
+   "title": "Give each chat its own line",
+   "text": "Messages in one chat are handled in order. Different chats can run at the same time",
+   "kind": "step",
+   "code": [
+    "nanobot/agent/loop.py:AgentLoop.run",
+    "nanobot/agent/loop.py:AgentLoop._run_session_queue"
+   ]
+  },
+  {
+   "id": "build",
+   "title": "Build the context",
+   "text": "Gathers what the model needs: instructions, memory, past chat and your new message",
+   "kind": "step",
+   "code": [
+    "nanobot/agent/loop.py:AgentLoop._build_turn"
+   ]
+  },
+  {
+   "id": "loop",
+   "title": "Run the agent loop",
+   "text": "Asks the model, runs the tools it wants, and asks again until there is an answer",
+   "kind": "step",
+   "code": [
+    "nanobot/agent/loop.py:AgentLoop._run_turn",
+    "nanobot/agent/runner.py:AgentRunner._run_core"
+   ]
+  },
+  {
+   "id": "model",
+   "title": "The AI model",
+   "text": "Claude, GPT or another model you chose",
+   "kind": "external"
+  },
+  {
+   "id": "tools",
+   "title": "Use tools",
+   "text": "Read files, run commands, search the web, send messages",
+   "kind": "step",
+   "code": [
+    "nanobot/agent/tools/execution.py:execute_tool_calls"
+   ]
+  },
+  {
+   "id": "save",
+   "title": "Save the exchange",
+   "text": "Writes the whole turn into this chat's history",
+   "kind": "store",
+   "code": [
+    "nanobot/agent/loop.py:AgentLoop._persist_turn"
+   ]
+  },
+  {
+   "id": "send",
+   "title": "Send the reply",
+   "text": "Queues the answer and hands it to the right chat app",
+   "kind": "step",
+   "code": [
+    "nanobot/agent/loop.py:AgentLoop._prepare_outbound",
+    "nanobot/agent/turn_delivery.py:TurnDelivery.complete",
+    "nanobot/channels/manager.py:ChannelManager._dispatch_outbound_loop"
+   ]
+  }
+ ],
+ "arrows": [
+  {
+   "from": "you",
+   "to": "receive",
+   "kind": "outside",
+   "at": "nanobot/channels/base.py:254",
+   "main": true
+  },
+  {
+   "from": "receive",
+   "to": "queue",
+   "kind": "call",
+   "at": "nanobot/channels/base.py:283",
+   "main": true
+  },
+  {
+   "from": "queue",
+   "to": "line",
+   "kind": "return",
+   "at": "nanobot/agent/loop.py:587",
+   "main": true
+  },
+  {
+   "from": "line",
+   "to": "build",
+   "kind": "call",
+   "main": true
+  },
+  {
+   "from": "build",
+   "to": "loop",
+   "kind": "next",
+   "at": "nanobot/agent/loop.py:1424",
+   "to_at": "nanobot/agent/loop.py:1426",
+   "main": true
+  },
+  {
+   "from": "loop",
+   "to": "model",
+   "kind": "outside",
+   "at": "nanobot/agent/runner.py:636",
+   "label": "context and tool list"
+  },
+  {
+   "from": "model",
+   "to": "loop",
+   "kind": "outside",
+   "at": "nanobot/agent/runner.py:636",
+   "label": "answer or tool requests"
+  },
+  {
+   "from": "loop",
+   "to": "tools",
+   "kind": "call",
+   "when": "model asks for tools",
+   "when_at": "nanobot/agent/runner.py:667"
+  },
+  {
+   "from": "tools",
+   "to": "loop",
+   "kind": "return",
+   "label": "results"
+  },
+  {
+   "from": "loop",
+   "to": "save",
+   "kind": "next",
+   "at": "nanobot/agent/loop.py:1426",
+   "to_at": "nanobot/agent/loop.py:1434",
+   "main": true
+  },
+  {
+   "from": "save",
+   "to": "send",
+   "kind": "next",
+   "at": "nanobot/agent/loop.py:1434",
+   "to_at": "nanobot/agent/loop.py:1435",
+   "main": true
+  },
+  {
+   "from": "send",
+   "to": "you",
+   "kind": "outside",
+   "at": "nanobot/channels/manager.py:985",
+   "main": true
+  }
+ ]
+}

@@ -1,0 +1,207 @@
+{
+ "id": "alone",
+ "title": "Work that starts without a message",
+ "says": "Automations let the agent act on a schedule, with nobody writing to it",
+ "blocks": [
+  {
+   "id": "jobs",
+   "kind": "store",
+   "title": "Saved automations",
+   "text": "One-time and repeating jobs. A half-hourly check is included, but it starts switched off",
+   "code": [
+    "src/cron/store/row-codec.ts"
+   ],
+   "covers": [
+    "src/cron/default-proactive-job.ts"
+   ]
+  },
+  {
+   "id": "clock",
+   "title": "Watch the clock",
+   "text": "Sleeps until the next job is due, then picks the jobs whose time has come",
+   "code": [
+    "src/cron/store/scheduler-actor.worker.ts"
+   ],
+   "covers": [
+    "src/cron/store/scheduler-actor.worker.ts",
+    "src/cron/service/timer-runnable.ts"
+   ]
+  },
+  {
+   "id": "begin",
+   "title": "Start the due jobs",
+   "text": "Several can run side by side. The rest wait in line",
+   "code": [
+    "src/cron/service/scheduler-actor.ts:runCronSchedulerTick",
+    "src/cron/service/run-queue.ts:launchCronRunQueueResult",
+    "src/cron/service/run-queue-execution.ts:launchCronRun"
+   ],
+   "covers": [
+    "src/cron/service/scheduler-actor.ts",
+    "src/cron/service/run-queue.ts",
+    "src/cron/service/run-queue-execution.ts"
+   ]
+  },
+  {
+   "id": "gate",
+   "title": "Check if it may run now",
+   "text": "Skips jobs outside their set hours, and puts off some until the agent is free",
+   "code": [
+    "src/cron/service/timer-execution.ts:executeJobCore",
+    "src/cron/service/timer-execution.ts:executeMainSessionCronJob",
+    "src/cron/service/timer-execution.ts:executeDetachedCronJob"
+   ],
+   "covers": [
+    "src/cron/service/timer-job-runner.ts"
+   ]
+  },
+  {
+   "id": "inside",
+   "title": "Write into a chat's session",
+   "text": "The job's text goes in like a message, so the agent sees the chat history of that session",
+   "code": [
+    "src/cron/session-run.ts:runCronSessionTurn",
+    "src/auto-reply/reply/session-event-handoff.ts:enqueueSessionEventForHost"
+   ],
+   "covers": [
+    "src/auto-reply/reply/session-event-context.ts",
+    "src/auto-reply/reply/session-event-target.ts",
+    "src/auto-reply/reply/session-event-delivery.ts",
+    "src/auto-reply/reply/session-event-automation.ts",
+    "src/auto-reply/reply/session-event-terminal.ts"
+   ]
+  },
+  {
+   "id": "own",
+   "title": "Use a session of its own",
+   "text": "Runs apart from your chats. The model also gets the time, the last result and some of the chat it came from",
+   "code": [
+    "src/gateway/server-cron-agent-run.ts",
+    "src/cron/isolated-agent/run.ts:runCronIsolatedAgentTurn",
+    "src/cron/isolated-agent/run-executor.ts:executeCronRunOwned"
+   ],
+   "covers": [
+    "src/cron/isolated-agent/run.ts",
+    "src/cron/isolated-agent/run-prepare.ts",
+    "src/cron/isolated-agent/run-prompt-executor.ts",
+    "src/cron/isolated-agent/run-prepare-context.ts",
+    "src/cron/isolated-agent/run-prepare-runtime.ts",
+    "src/cron/isolated-agent/run-session-state.ts",
+    "src/cron/isolated-agent/session.ts",
+    "src/cron/run-prompt.ts",
+    "src/cron/isolated-agent/run-automation-context.ts",
+    "src/cron/isolated-agent/run-current-context.ts"
+   ]
+  },
+  {
+   "id": "tell",
+   "title": "Tell you, or stay silent",
+   "text": "Sends the result where the job says, unless the agent had nothing to report",
+   "code": [
+    "src/cron/isolated-agent/run-finalize.ts:finalizeCronRun",
+    "src/cron/isolated-agent/delivery-dispatch.ts:dispatchCronDelivery",
+    "src/cron/delivery.ts:sendCronAnnouncePayloadStrict"
+   ],
+   "covers": [
+    "src/cron/isolated-agent/delivery-dispatch-policy.ts",
+    "src/cron/isolated-agent/delivery-payload-normalization.ts"
+   ]
+  },
+  {
+   "id": "after",
+   "title": "Note how it went",
+   "text": "Records the result and works out when the job should run next",
+   "code": [
+    "src/cron/service/timer-outcome-finalization.ts:finalizeCompletedCronRunOutcomes",
+    "src/cron/store/run-finalization.worker.ts:finalizeCronRunsInWorker"
+   ],
+   "covers": [
+    "src/cron/service/timer-outcome-finalization.ts",
+    "src/cron/service/timer-outcomes.ts",
+    "src/cron/service/jobs-scheduling.ts",
+    "src/cron/store/run-result.ts",
+    "src/cron/schedule.ts"
+   ]
+  }
+ ],
+ "arrows": [
+  {
+   "from": "jobs",
+   "to": "clock",
+   "kind": "return",
+   "label": "all saved jobs",
+   "main": true
+  },
+  {
+   "from": "clock",
+   "to": "begin",
+   "kind": "shares",
+   "via": "cron.schedulerTick",
+   "at": "src/cron/store/scheduler-actor.worker.ts:533",
+   "to_at": "src/cron/service/scheduler-actor.ts:431",
+   "label": "these are due",
+   "main": true
+  },
+  {
+   "from": "begin",
+   "to": "gate",
+   "kind": "call",
+   "at": "src/cron/service/run-queue-execution.ts:283",
+   "main": true
+  },
+  {
+   "from": "gate",
+   "to": "inside",
+   "kind": "call",
+   "at": "src/cron/service/timer-execution.ts:502",
+   "label": "set to use a chat's session",
+   "main": true
+  },
+  {
+   "from": "gate",
+   "to": "own",
+   "kind": "shares",
+   "via": "runIsolatedAgentJob",
+   "at": "src/cron/service/timer-execution.ts:611",
+   "to_at": "src/gateway/server-cron-agent-run.ts:23",
+   "label": "set to run on its own"
+  },
+  {
+   "from": "inside",
+   "to": "entry.stop",
+   "kind": "call",
+   "hops": 5,
+   "label": "on like any message",
+   "main": true
+  },
+  {
+   "from": "own",
+   "to": "trouble.pick",
+   "kind": "call",
+   "hops": 6,
+   "label": "runs the agent"
+  },
+  {
+   "from": "own",
+   "to": "tell",
+   "kind": "call"
+  },
+  {
+   "from": "tell",
+   "to": "reply.saved",
+   "kind": "call",
+   "through": [
+    "src/channels/message/send.ts:sendDurableMessageBatchCore",
+    "src/infra/outbound/deliver-queue.ts:runOutboundDeliveryWithIntent"
+   ]
+  },
+  {
+   "from": "begin",
+   "to": "after",
+   "kind": "next",
+   "at": "src/cron/service/run-queue-execution.ts:283",
+   "to_at": "src/cron/service/run-queue-execution.ts:363",
+   "label": "when the job is over"
+  }
+ ]
+}

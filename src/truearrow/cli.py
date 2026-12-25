@@ -1,0 +1,292 @@
+"""truearrow: draw a codebase one checked picture at a time. See SKILL.md for the workflow."""
+from __future__ import annotations
+
+import argparse
+import copy
+import json
+import signal
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+from .check import Checker
+from .coverage import coverage
+from .index import Index, last
+from .lint import HARD
+
+MAX_BLOCKS, MAX_WIDTH, MAX_CROSS, MAX_MISSING, MAX_SKIPPED = 12, 760, 3, 5, 15
+
+
+class Work:
+    def __init__(self, d):
+        self.dir = Path(d)
+        self.specfile, self.log = self.dir / "spec.json", self.dir / "log.jsonl"
+        self.index = Index.open(self.dir / "index.json")
+        self.spec = json.loads(self.specfile.read_text()) if self.specfile.exists() else None
+
+    def save(self, spec):
+        self.specfile.write_text(json.dumps(spec, indent=1, ensure_ascii=False))
+        self.spec = spec
+
+    def note(self, **k):
+        with self.log.open("a") as f:
+            f.write(json.dumps({"time": time.strftime("%H:%M:%S"), **k}) + "\n")
+
+
+def die(msg):
+    print(msg)
+    raise SystemExit(1)
+
+
+def load(path):
+    try:
+        return json.loads(sys.stdin.read() if path == "-" else Path(path).read_text())
+    except json.JSONDecodeError as e:
+        die(f"not valid JSON: {e}")
+
+
+def cmd_index(a):
+    out = Path(a.work) / "index.json"
+    ix = Index.build(a.repo, out, include=a.include, tests=a.tests, graph=a.graph)
+    print(f"{ix.stats['files']} files, {len(ix.sym)} functions and classes, {len(ix.edges)} links, graph by {ix.stats['graph']} -> {out}")
+    for f in ix.stats["failed"]:
+        print("could not parse", f)
+
+
+def cmd_find(a, w: Work):
+    q = a.name.lower()
+    hits = [(i, s) for i, s in w.index.sym.items() if q in i.lower() and s["kind"] != "file"]
+    hits.sort(key=lambda x: (q != last(x[1]["qual"]).lower(), -(x[1]["b"] - x[1]["a"])))
+    for i, s in hits[:a.limit]:
+        print(f"{i}  lines {s['a']}-{s['b']}  used by {len(w.index.inn.get(i, []))}")
+    if not hits:
+        print("nothing matches")
+
+
+def cmd_show(a, w: Work):
+    ids = w.index.find(a.name)
+    if not ids:
+        die(f"no '{a.name}'; try: find {a.name.split('.')[-1]}")
+    for i in ids[:4]:
+        s = w.index.sym[i]
+        print(f"== {i}  lines {s['a']}-{s['b']}")
+        if a.source:
+            for n in range(s["a"], min(s["b"], s["a"] + 220) + 1):
+                print(f"{n:5} {w.index.line(s['file'], n)}")
+        for word, rows in (("uses", w.index.out.get(i, [])), ("used by", w.index.inn.get(i, []))):
+            print(f"-- {word}")
+            for o, how, lines in sorted(rows, key=lambda r: r[2]):
+                if how != "inherits":
+                    print(f"   {o}  [{how}] line {', '.join(map(str, lines[:6]))}")
+
+
+def cmd_trace(a, w: Work):
+    f, t = w.index.find(a.a), w.index.find(a.b)
+    if not f or not t:
+        die("unknown: " + (a.a if not f else a.b))
+    p = w.index.path({m for x in f for m in w.index.members(x)}, {m for x in t for m in w.index.members(x)}, hops=a.hops)
+    if not p:
+        die(f"no chain of calls within {a.hops} steps. The link may be made at run time.")
+    for s, d, how, line in p:
+        sy = w.index.sym[s]
+        print(f"{sy['file']}:{line}  {sy['qual']} -> {w.index.sym[d]['qual']} [{how}]\n      {w.index.line(sy['file'], line).strip()[:140]}")
+
+
+def cmd_plan(a, w: Work):
+    p = load(a.file)
+    errs = [k for k in ("title", "says", "entries", "plan") if not p.get(k)]
+    if errs:
+        die(f"plan needs: {', '.join(errs)}")
+    bad = [e for e in p["entries"] if not w.index.find(e)]
+    if bad:
+        die(f"entries not in the repo: {bad}")
+    if not 2 <= len(p["plan"]) <= 9:
+        die("plan 2 to 9 boards; fewer, wider ideas read better")
+    old = w.spec or {"boards": [], "skip": []}
+    w.save({**old, **{k: p[k] for k in ("title", "says", "entries", "plan")}, "repo_url": p.get("repo_url") or old.get("repo_url")})
+    w.note(event="plan", boards=[b["id"] for b in p["plan"]])
+    print("plan saved:", ", ".join(b["id"] for b in p["plan"]))
+
+
+def budget(m, blocks):
+    out = [f"{k.replace('_', ' ')}: {'; '.join(m[k][:5])}" for k in HARD if m[k]]
+    if blocks > MAX_BLOCKS:
+        out.append(f"{blocks} blocks, limit {MAX_BLOCKS}: merge some or move a part to another board")
+    if m["w"] > MAX_WIDTH:
+        out.append(f"{m['w']} wide, limit {MAX_WIDTH}: too many side by side, chain them or merge")
+    if len(m["crossings"]) > MAX_CROSS:
+        out.append(f"{len(m['crossings'])} arrows cross, limit {MAX_CROSS}: {'; '.join(m['crossings'][:5])}")
+    return out
+
+
+def cmd_put(a, w: Work):
+    from .layout import place, scene
+    if not w.spec:
+        die("save a plan first")
+    board = load(a.file)
+    if board.get("id") not in {b["id"] for b in w.spec["plan"]}:
+        die(f"board id must be in the plan: {[b['id'] for b in w.spec['plan']]}")
+    old = next((b for b in w.spec["boards"] if b["id"] == board["id"]), None)
+    new = copy.deepcopy(w.spec)
+    order = [b["id"] for b in new["plan"]]
+    new["boards"] = sorted([b for b in new["boards"] if b["id"] != board["id"]] + [board], key=lambda b: order.index(b["id"]))
+    ck = Checker(w.index, new)
+    problems, warns = [], []
+    for b in new["boards"]:  # the new board can also settle or break arrows on earlier ones
+        e, wn, proofs = ck.board(b)
+        was_so = set(Checker(w.index, w.spec).board(next(x for x in w.spec["boards"] if x["id"] == b["id"]))[0]) if e and b["id"] != board["id"] else set()
+        if was_so and set(e) <= was_so:  # untrue before this change (the code moved on): fix boards one at a time
+            warns.append(f"[{b['id']}] also needs work, run 'recheck'")
+        else:
+            b["_proofs"] = proofs
+            problems += [f"[{b['id']}] {x}" for x in e]
+        warns += [f"[{b['id']}] {x}" for x in wn if b["id"] == board["id"]]
+    if problems:
+        w.note(event="rejected", board=board["id"], why="code", problems=problems)
+        die("REJECTED, nothing was changed. The code does not support this:\n - " + "\n - ".join(problems))
+    placed = place([scene(new, b, b["_proofs"]) for b in new["boards"]])
+    for b, (p, m) in zip(new["boards"], placed):
+        problems += [f"[{b['id']}] {x}" for x in budget(m, len(b["blocks"]))]
+        b["_m"] = {k: m[k] for k in ("hard", "cost", "w", "h", "bends")} | {"cross": len(m["crossings"])}
+    if problems:
+        w.note(event="rejected", board=board["id"], why="layout", problems=problems)
+        die("REJECTED, nothing was changed. The picture would be messy:\n - " + "\n - ".join(problems))
+    was, now = coverage(w.index, w.spec), coverage(w.index, new)
+    mine = next(b for b in new["boards"] if b["id"] == board["id"])
+    shape = lambda b: json.dumps([[(k["id"], k.get("kind"), k.get("code"), k.get("lines")) for k in b["blocks"]],
+                                  [(x["from"], x["to"], x["kind"]) for x in b["arrows"]]])
+    if old and not a.force and shape(old) != shape(board):  # rewording is always allowed
+        size = lambda b: len(b["blocks"]) + len(b["arrows"])
+        more = size(board) > size(old)
+        pairs = lambda b, st: {(b["arrows"][p["arrow"]]["from"], b["arrows"][p["arrow"]]["to"]) for p in b["_proofs"] if p["status"] == st}
+        worse = []
+        if now["missing"] > was["missing"] and size(board) < size(old):
+            worse.append(f"more of the flow would be missing ({was['missing']}% -> {now['missing']}%)")
+        lost = pairs(old, "proven") & pairs(mine, "inferred")
+        if lost:
+            worse.append(f"a proven arrow would become a guess: {sorted(lost)[0]}")
+        if not more and now["missing"] >= was["missing"] and mine["_m"]["cost"] > old["_m"]["cost"] * 1.02:
+            worse.append(f"the layout would get worse (cost {old['_m']['cost']} -> {mine['_m']['cost']}) with nothing gained")
+        if worse:
+            w.note(event="reverted", board=board["id"], why=worse)
+            die("REVERTED, the earlier version is kept: " + "; ".join(worse) + "\nUse --force \"reason\" if the change fixes a mistake.")
+    w.save(new)
+    st = [p["status"] for p in mine["_proofs"]]
+    w.note(event="accepted", board=board["id"], replaced=bool(old), force=a.force, blocks=len(board["blocks"]), arrows=len(st),
+           inferred=st.count("inferred"), pending=st.count("pending"), missing=now["missing"], **mine["_m"])
+    print(f"ACCEPTED {board['id']}: {len(board['blocks'])} blocks, {st.count('proven')} arrows proven, {st.count('inferred')} inferred, "
+          f"{st.count('pending')} waiting for another board. Crossings {mine['_m']['cross']}, size {mine['_m']['w']}x{mine['_m']['h']}.")
+    for p in mine["_proofs"]:  # what the harness understood, so a wrong match can be spotted
+        if p["status"] == "proven" and p.get("through"):
+            ar = mine["arrows"][p["arrow"]]
+            print(f"   {ar['from']} -> {ar['to']} goes through {', '.join(p['through'])}" + (" (starting or ending in a covered helper)" if p.get("helper") else ""))
+    for x in warns:
+        print("   note:", x)
+    print(f"Flow missing so far: {now['missing']}%. Run 'gaps' to see what.")
+
+
+def cmd_gaps(a, w: Work):
+    c = coverage(w.index, w.spec)
+    print(f"{c['functions']} functions of note in this flow. By length: drawn {c['drawn']}%, inside a wider block {c['grouped']}%, "
+          f"skipped {c['skipped']}%, missing {c['missing']}%")
+    for g in c["gaps"][:a.limit]:
+        print(f"  {g['lines']:4} lines  {g['code']}  (used by {', '.join(g['used_by']) or 'code not drawn yet'})")
+
+
+def cmd_skip(a, w: Work):
+    if a.undo:
+        s = copy.deepcopy(w.spec)
+        s["skip"] = [x for x in s.get("skip", []) if x["code"] != a.code]
+        gone = len(w.spec.get("skip", [])) - len(s["skip"])
+        w.save(s)
+        return print("no longer skipped" if gone else "it was not skipped")
+    if len(a.why) < 12:
+        die("say why in a few words; readers see it")
+    if not w.index.find(a.code):
+        die(f"no '{a.code}' in the repo")
+    s = copy.deepcopy(w.spec)
+    s["skip"] = [x for x in s.get("skip", []) if x["code"] != a.code] + [{"code": a.code, "why": a.why}]
+    w.save(s)
+    print("noted")
+
+
+def cmd_render(a, w: Work):
+    if not w.spec["boards"]:
+        die("nothing drawn yet")
+    from .render import everything
+    rep = everything(w.spec, w.dir / "out", coverage(w.index, w.spec), w.spec.get("repo_url"), w.index.commit, a.only)
+    for n, (b, p, m) in enumerate(rep):
+        bad = budget(m, 0)
+        print(f"{n}-{b['id']}.png  {m['w']}x{m['h']}  crossings {len(m['crossings'])}  labels crossed {len(m['label_struck'])}"
+              + (f"  PROBLEM {bad}" if bad else ""))
+    print("page:", w.dir / "out/diagram.html")
+
+
+def cmd_recheck(a, w: Work):
+    """After the code or the harness changed: is the saved diagram still true?"""
+    ck, bad = Checker(w.index, w.spec), 0
+    for b in w.spec["boards"]:
+        e, _, b["_proofs"] = ck.board(b)
+        bad += len(e)
+        print(f"{b['id']}: " + ("still true" if not e else "\n - " + "\n - ".join(e)))
+        for p in b["_proofs"]:
+            if p.get("through"):
+                x = b["arrows"][p["arrow"]]
+                print(f"     {x['from']} -> {x['to']} through {', '.join(p['through'])}")
+    if not bad:
+        w.save(w.spec)
+    raise SystemExit(bool(bad))
+
+
+def cmd_finish(a, w: Work):
+    c = coverage(w.index, w.spec)
+    left = [b["id"] for b in w.spec["plan"] if b["id"] not in {x["id"] for x in w.spec["boards"]}]
+    pend = [f"{b['id']}: {b['arrows'][p['arrow']]['from']} -> {b['arrows'][p['arrow']]['to']}" for b in w.spec["boards"] for p in b["_proofs"] if p["status"] == "pending"]
+    bad = ([f"boards not drawn: {left}"] if left else []) + [f"arrow to a block that was never drawn: {x}" for x in pend]
+    if c["missing"] > MAX_MISSING:
+        bad.append(f"{c['missing']}% of the flow is missing, limit {MAX_MISSING}% (see 'gaps')")
+    cmd_render(argparse.Namespace(only=None), w)
+    if bad:
+        die("NOT FINISHED\n - " + "\n - ".join(bad))
+    n = [p["status"] for b in w.spec["boards"] for p in b["_proofs"]]
+    print(f"FINISHED: {len(w.spec['boards'])} boards, {n.count('proven')} arrows proven, {n.count('inferred')} inferred. "
+          f"Of the flow: {c['drawn']}% drawn, {c['grouped']}% inside wider blocks, {c['skipped']}% skipped on purpose, {c['missing']}% missing. "
+          "Now look at the pictures.")
+    if c["skipped"] > MAX_SKIPPED:
+        print(f"Note: {c['skipped']}% was skipped on your word alone, so '{c['missing']}% missing' proves little. Read a sample of the skipped files "
+              "and ask of each: does this run for an ordinary request, and does no block mention it? Then draw it, or name it in a block.")
+
+
+def main():
+    if hasattr(signal, "SIGPIPE"):
+        signal.signal(signal.SIGPIPE, signal.SIG_DFL)  # so `show X | head` ends quietly
+    p = argparse.ArgumentParser(prog="truearrow", description=__doc__)
+    p.add_argument("-w", "--work", default="truearrow-work", help="folder for the index, the diagram and its history")
+    s = p.add_subparsers(dest="cmd", required=True)
+    s.add_parser("setup", help="install the layout engine and font (npm)")
+    x = s.add_parser("index", help="read a repo into a code graph")
+    x.add_argument("repo"); x.add_argument("--include", nargs="*", help="only paths starting with these"); x.add_argument("--tests", action="store_true")
+    x.add_argument("--graph", default="auto", help="auto (scip-python for Python, the TypeScript compiler for TypeScript and JavaScript, codegraph for the rest), any of those by name, graphify, or a JSON file of links")
+    x = s.add_parser("find", help="search functions and classes by name"); x.add_argument("name"); x.add_argument("--limit", type=int, default=25)
+    x = s.add_parser("show", help="what a function uses and what uses it"); x.add_argument("name"); x.add_argument("-s", "--source", action="store_true")
+    x = s.add_parser("trace", help="chain of calls from A to B"); x.add_argument("a"); x.add_argument("b"); x.add_argument("--hops", type=int, default=12)
+    x = s.add_parser("plan", help="save title, entries and list of boards"); x.add_argument("file")
+    x = s.add_parser("put", help="add or replace one board, if it passes"); x.add_argument("file"); x.add_argument("--force", metavar="REASON")
+    x = s.add_parser("gaps", help="what the flow uses that is not drawn"); x.add_argument("--limit", type=int, default=30)
+    x = s.add_parser("skip", help="leave code out, with a reason"); x.add_argument("code"); x.add_argument("why", nargs="?", default=""); x.add_argument("--undo", action="store_true")
+    x = s.add_parser("render", help="write the pictures"); x.add_argument("--only", nargs="*")
+    s.add_parser("recheck", help="test the saved diagram again, after the code changed")
+    s.add_parser("finish", help="final gate, then write everything")
+    a = p.parse_args()
+    if a.cmd == "setup":
+        from .fonts import NODE
+        raise SystemExit(subprocess.run(["npm", "install", "--no-audit", "--no-fund"], cwd=NODE).returncode)
+    if a.cmd == "index":
+        return cmd_index(a)
+    if not (Path(a.work) / "index.json").exists():
+        die(f"no index in {a.work}; run: truearrow -w {a.work} index <repo>")
+    w = Work(a.work)
+    if a.cmd in ("gaps", "skip", "render", "recheck", "finish") and not w.spec:
+        die("save a plan first")
+    globals()["cmd_" + a.cmd](a, w)

@@ -1,0 +1,220 @@
+{
+ "id": "context",
+ "title": "How the context is built",
+ "says": "The model remembers nothing by itself. Before each run, OpenClaw puts together all it needs to know",
+ "blocks": [
+  {
+   "id": "skills",
+   "title": "Find the skills",
+   "text": "Lists the skills this agent may use, so the model knows which guides it can open",
+   "code": [
+    "src/agents/embedded-agent-runner/skill-runtime.ts:prepareEmbeddedSkills"
+   ],
+   "covers": [
+    "src/agents/installed-skill-runtime.ts",
+    "src/agents/embedded-agent-runner/skills-prompt.ts"
+   ]
+  },
+  {
+   "id": "tools",
+   "title": "Collect the tools",
+   "text": "Built-in tools and tools from plugins, minus the ones that are not allowed in this session",
+   "code": [
+    "src/agents/embedded-agent-runner/run/attempt-tool-prepare.ts:prepareEmbeddedAttemptToolBase"
+   ],
+   "covers": [
+    "src/agents/agent-tools.ts",
+    "src/agents/agent-tools.assembly.ts",
+    "src/agents/agent-tools.policy.ts",
+    "src/agents/embedded-agent-runner/effective-tool-policy.ts"
+   ]
+  },
+  {
+   "id": "files",
+   "title": "Read the workspace files",
+   "text": "Files you can edit, such as AGENTS.md, SOUL.md and USER.md. Long ones are cut to a limit",
+   "code": [
+    "src/agents/embedded-agent-runner/run/attempt-bootstrap-prepare.ts:prepareEmbeddedAttemptBootstrap",
+    "src/agents/bootstrap-files.ts:resolveBootstrapFilesForRun"
+   ],
+   "covers": [
+    "src/agents/workspace-file-read.ts",
+    "src/agents/bootstrap-files.ts",
+    "src/agents/embedded-agent-helpers/bootstrap.ts",
+    "src/agents/project-memory-bootstrap.ts",
+    "src/agents/workspace-personal-bootstrap.ts",
+    "src/agents/bootstrap-budget.ts"
+   ]
+  },
+  {
+   "id": "outside",
+   "title": "Add tools from other servers",
+   "text": "Adds tools from MCP servers and code helpers. The model sees the main tools and can search for the rest",
+   "code": [
+    "src/agents/embedded-agent-runner/run/attempt-bundle-tools.ts:prepareEmbeddedAttemptBundleTools",
+    "src/agents/embedded-agent-runner/run/attempt-tool-catalog.ts:prepareEmbeddedAttemptToolCatalog"
+   ],
+   "covers": [
+    "src/agents/agent-bundle-mcp-materialize.ts",
+    "src/agents/agent-bundle-lsp-runtime.ts",
+    "src/agents/tool-search-catalog.ts",
+    "src/agents/tool-search.ts",
+    "src/agents/tool-search-config.ts",
+    "src/agents/tool-surface-plan.ts"
+   ]
+  },
+  {
+   "id": "memory",
+   "title": "Explain the memory",
+   "text": "Tells the model how to look things up in its long-term memory, if the memory tools are there",
+   "code": [
+    "src/agents/memory-prompt-prepare.ts:prepareAgentMemoryPrompt"
+   ]
+  },
+  {
+   "id": "write",
+   "title": "Write the instructions",
+   "text": "Joins who the agent is, the rules, skills, memory notes and workspace files into one text",
+   "code": [
+    "src/agents/embedded-agent-runner/run/attempt-system-prompt-prepare.ts:prepareEmbeddedAttemptSystemPrompt",
+    "src/agents/embedded-agent-runner/run/attempt-session-runtime-prepare.ts:prepareEmbeddedAttemptSessionRuntime"
+   ],
+   "covers": [
+    "src/agents/system-prompt.ts",
+    "src/agents/embedded-agent-runner/run/attempt-system-prompt.ts",
+    "src/agents/system-prompt-context-files.ts",
+    "src/agents/system-prompt-control.ts",
+    "src/agents/system-prompt-documentation.ts",
+    "src/agents/system-prompt-messaging.ts",
+    "src/agents/system-prompt-model-identity.ts",
+    "src/agents/system-prompt-owner.ts",
+    "src/agents/system-prompt-policy-sections.ts",
+    "src/agents/system-prompt-runtime.ts",
+    "src/agents/system-prompt-skills.ts",
+    "src/agents/system-prompt-tool-list.ts",
+    "src/agents/runtime-prompt.ts",
+    "src/agents/embedded-agent-runner/run/attempt-system-prompt-additions.ts"
+   ]
+  },
+  {
+   "id": "history",
+   "title": "Load the chat history",
+   "text": "Cleans up the saved chat so the model accepts it. A setting can keep only the latest part",
+   "code": [
+    "src/agents/embedded-agent-runner/run/attempt-history-prepare.ts:prepareEmbeddedAttemptHistory"
+   ],
+   "covers": [
+    "src/agents/embedded-agent-runner/history.ts",
+    "src/agents/embedded-agent-runner/replay-history.ts",
+    "src/agents/embedded-agent-runner/replay-history-sanitization.ts",
+    "src/agents/embedded-agent-runner/run/attempt-session-prepare.ts",
+    "src/agents/harness/context-handoff.ts",
+    "src/config/sessions/session-transcript-hydration.ts"
+   ]
+  },
+  {
+   "id": "message",
+   "title": "Add your message",
+   "text": "Adds your message and pictures, today's date, helpers still running and waiting notices, after the history",
+   "code": [
+    "src/agents/embedded-agent-runner/run/attempt-prompt-phase.ts:runEmbeddedAttemptPromptPhase",
+    "src/agents/embedded-agent-runner/run/attempt-prompt-build.ts:prepareEmbeddedAttemptPromptAssembly",
+    "src/agents/embedded-agent-runner/run/attempt-prompt-build.ts:prepareEmbeddedAttemptPromptContext"
+   ],
+   "covers": [
+    "src/agents/embedded-agent-runner/run/attempt-settle.ts",
+    "src/agents/embedded-agent-runner/run/attempt-prompt-helpers.ts",
+    "src/agents/embedded-agent-runner/run/prompt-image-preparation.ts",
+    "src/agents/embedded-agent-runner/run/runtime-context-prompt.ts",
+    "src/agents/embedded-agent-runner/run/attempt-prompt-support.ts",
+    "src/agents/embedded-agent-runner/run/attempt-llm-boundary.ts",
+    "src/agents/runtime-facts-prompt.ts",
+    "src/agents/date-time.ts",
+    "src/auto-reply/reply/session-system-events.ts"
+   ]
+  },
+  {
+   "id": "send",
+   "title": "Hand it to the agent loop",
+   "text": "The instructions, tools, history and message now travel together to the model",
+   "code": [
+    "src/agents/embedded-agent-runner/run/attempt-execution-phase.ts:runEmbeddedAttemptExecutionPhase",
+    "src/agents/embedded-agent-runner/run/attempt-prompt-submit.ts:submitEmbeddedAttemptPrompt"
+   ],
+   "covers": [
+    "src/agents/sessions/agent-session-prompting.ts:AgentSessionPrompting.prompt"
+   ]
+  }
+ ],
+ "arrows": [
+  {
+   "from": "skills",
+   "to": "tools",
+   "kind": "next",
+   "at": "src/agents/embedded-agent-runner/run/attempt.ts:229",
+   "to_at": "src/agents/embedded-agent-runner/run/attempt.ts:291",
+   "main": true
+  },
+  {
+   "from": "tools",
+   "to": "files",
+   "kind": "next",
+   "at": "src/agents/embedded-agent-runner/run/attempt.ts:291",
+   "to_at": "src/agents/embedded-agent-runner/run/attempt.ts:344",
+   "main": true
+  },
+  {
+   "from": "files",
+   "to": "outside",
+   "kind": "next",
+   "at": "src/agents/embedded-agent-runner/run/attempt.ts:344",
+   "to_at": "src/agents/embedded-agent-runner/run/attempt.ts:364",
+   "main": true
+  },
+  {
+   "from": "outside",
+   "to": "write",
+   "kind": "next",
+   "at": "src/agents/embedded-agent-runner/run/attempt.ts:380",
+   "to_at": "src/agents/embedded-agent-runner/run/attempt.ts:439",
+   "main": true
+  },
+  {
+   "from": "memory",
+   "to": "write",
+   "kind": "return",
+   "label": "a short guide"
+  },
+  {
+   "from": "write",
+   "to": "history",
+   "kind": "next",
+   "at": "src/agents/embedded-agent-runner/run/attempt.ts:439",
+   "to_at": "src/agents/embedded-agent-runner/run/attempt.ts:533",
+   "main": true
+  },
+  {
+   "from": "history",
+   "to": "message",
+   "kind": "next",
+   "at": "src/agents/embedded-agent-runner/run/attempt-execution-phase.ts:105",
+   "to_at": "src/agents/embedded-agent-runner/run/attempt-execution-phase.ts:254",
+   "main": true
+  },
+  {
+   "from": "message",
+   "to": "send",
+   "kind": "call",
+   "at": "src/agents/embedded-agent-runner/run/attempt-prompt-phase.ts:508",
+   "main": true
+  },
+  {
+   "from": "send",
+   "to": "loop.start",
+   "kind": "call",
+   "at": "src/agents/embedded-agent-runner/run/attempt-execution-phase.ts:148",
+   "hops": 6,
+   "main": true
+  }
+ ]
+}

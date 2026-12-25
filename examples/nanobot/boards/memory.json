@@ -1,0 +1,214 @@
+{
+ "id": "memory",
+ "title": "How memory works",
+ "says": "Three layers: the chat itself, summaries of older chat, and long-term notes for every chat.",
+ "blocks": [
+  {
+   "id": "log",
+   "title": "Chat history",
+   "text": "Every message, reply and tool result of each chat, in a small database file",
+   "kind": "store",
+   "code": [
+    "nanobot/session/state.py:SessionState.finish_turn",
+    "nanobot/session/state.py:SessionState.prepare_input",
+    "nanobot/session/sqlite_store.py:SqliteSessionStore.save",
+    "nanobot/agent/loop.py:AgentLoop._save_turn"
+   ],
+   "covers": [
+    "nanobot/session/turn_persistence.py:save_turn",
+    "nanobot/session/manager.py:Session.get_turn_history",
+    "nanobot/session/state.py:SessionState.read_replay",
+    "nanobot/session/state.py:SessionState.get_replay",
+    "nanobot/session/state.py:SessionState.commit_summary",
+    "nanobot/session/manager.py:Session.commit_summary_checkpoint",
+    "nanobot/session/sqlite_store.py:SqliteSessionStore.list_session_activity",
+    "nanobot/session/turn_persistence.py"
+   ]
+  },
+  {
+   "id": "idle",
+   "title": "The chat goes quiet",
+   "text": "After 15 minutes without a message, unless you change it, older chat is summarised",
+   "kind": "step",
+   "code": [
+    "nanobot/agent/autocompact.py:AutoCompact.check_expired",
+    "nanobot/agent/autocompact.py:AutoCompact._archive"
+   ],
+   "covers": [
+    "nanobot/agent/loop.py:AgentLoop._check_expired_sessions_if_due",
+    "nanobot/agent/autocompact.py:AutoCompact._is_expired"
+   ]
+  },
+  {
+   "id": "sum",
+   "title": "Write a summary",
+   "text": "The model boils the older messages down to what still matters",
+   "kind": "step",
+   "code": [
+    "nanobot/agent/memory.py:Consolidator.summarize_history",
+    "nanobot/agent/memory.py:Consolidator.compact_idle_session"
+   ],
+   "covers": [
+    "nanobot/agent/memory.py:Consolidator.summarize_transcript",
+    "nanobot/agent/memory.py:Consolidator.archive_session",
+    "nanobot/agent/memory.py:Consolidator._fit_replay",
+    "nanobot/agent/memory.py:MemoryArchiver.archive",
+    "nanobot/agent/memory.py:_fitting_prefix",
+    "nanobot/agent/memory.py:_join_archive_segments"
+   ]
+  },
+  {
+   "id": "short",
+   "title": "Summary kept with the chat",
+   "text": "From now on it stands in for the older messages",
+   "kind": "store",
+   "code": [
+    "nanobot/agent/memory.py:Consolidator.compact_idle_session"
+   ],
+   "lines": [
+    1311,
+    1312
+   ]
+  },
+  {
+   "id": "diary",
+   "title": "The diary",
+   "text": "history.jsonl, one file that collects the summaries from all chats",
+   "kind": "store",
+   "code": [
+    "nanobot/agent/memory.py:MemoryStore.append_history"
+   ],
+   "covers": [
+    "nanobot/agent/memory.py:Consolidator.append_summary",
+    "nanobot/agent/memory.py:MemoryStore.compact_history",
+    "nanobot/agent/memory.py:MemoryStore._normalize_history_entry",
+    "nanobot/agent/memory.py:MemoryStore._next_cursor",
+    "nanobot/agent/memory.py:MemoryStore._read_last_entry"
+   ]
+  },
+  {
+   "id": "dream",
+   "title": "Dream",
+   "text": "Every 2 hours, unless you change it, the agent rereads new diary entries and picks what to keep",
+   "kind": "step",
+   "code": [
+    "nanobot/agent/dream.py:run_dream"
+   ],
+   "covers": [
+    "nanobot/agent/memory.py:MemoryStore.build_dream_prompt",
+    "nanobot/agent/loop.py:AgentLoop.process_direct",
+    "nanobot/session/state.py:SessionState.prune_dream_sessions",
+    "nanobot/agent/memory.py:MemoryStore._iter_valid_entries",
+    "nanobot/agent/memory.py:MemoryStore._dream_template",
+    "nanobot/agent/memory.py:MemoryStore._iter_entries"
+   ]
+  },
+  {
+   "id": "edit",
+   "title": "Update the long-term notes",
+   "text": "Facts, personality, your profile, a small wiki and skills. It may edit nothing else",
+   "kind": "step",
+   "code": [
+    "nanobot/agent/memory.py:MemoryStore.build_dream_tools"
+   ]
+  },
+  {
+   "id": "git",
+   "title": "Keep a version",
+   "text": "Changes to the notes are recorded, so you can look back or undo them. Skills are not",
+   "kind": "store",
+   "code": [
+    "nanobot/utils/gitstore.py:GitStore.auto_commit"
+   ],
+   "covers": [
+    "nanobot/utils/gitstore.py:GitStore._stage"
+   ]
+  }
+ ],
+ "arrows": [
+  {
+   "from": "loop.done",
+   "to": "log",
+   "kind": "next",
+   "at": "nanobot/agent/loop.py:1426",
+   "to_at": "nanobot/agent/loop.py:1434",
+   "main": true
+  },
+  {
+   "from": "loop.fit",
+   "to": "sum",
+   "kind": "inferred",
+   "at": "nanobot/agent/context_governance.py:679",
+   "why": "The loop is handed the summariser as a function (loop.py line 2058) and calls it here under the name consolidate_history."
+  },
+  {
+   "from": "log",
+   "to": "idle",
+   "kind": "shares",
+   "via": "updated_at",
+   "at": "nanobot/session/sqlite_store.py:527",
+   "to_at": "nanobot/agent/autocompact.py:75"
+  },
+  {
+   "from": "idle",
+   "to": "sum",
+   "kind": "call",
+   "at": "nanobot/agent/autocompact.py:108"
+  },
+  {
+   "from": "sum",
+   "to": "short",
+   "kind": "next",
+   "at": "nanobot/agent/memory.py:1305",
+   "to_at": "nanobot/agent/memory.py:1312",
+   "main": true
+  },
+  {
+   "from": "short",
+   "to": "diary",
+   "kind": "next",
+   "at": "nanobot/agent/memory.py:1312",
+   "to_at": "nanobot/agent/memory.py:1313",
+   "main": true
+  },
+  {
+   "from": "short",
+   "to": "context.message",
+   "kind": "inferred",
+   "at": "nanobot/agent/memory.py:1312",
+   "why": "The summary is stored with the chat under the name _last_summary (manager.py line 163). The next message reads it back (summary.py line 52) and adds it to the instructions."
+  },
+  {
+   "from": "diary",
+   "to": "dream",
+   "kind": "shares",
+   "via": "history_file",
+   "at": "nanobot/agent/memory.py:279",
+   "to_at": "nanobot/agent/memory.py:488",
+   "main": true
+  },
+  {
+   "from": "dream",
+   "to": "edit",
+   "kind": "call",
+   "at": "nanobot/agent/dream.py:47",
+   "main": true
+  },
+  {
+   "from": "edit",
+   "to": "git",
+   "kind": "next",
+   "at": "nanobot/agent/dream.py:47",
+   "to_at": "nanobot/agent/dream.py:64"
+  },
+  {
+   "from": "edit",
+   "to": "context.longterm",
+   "kind": "shares",
+   "via": "memory_file",
+   "at": "nanobot/agent/memory.py:515",
+   "to_at": "nanobot/agent/memory.py:232",
+   "main": true
+  }
+ ]
+}

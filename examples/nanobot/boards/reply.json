@@ -1,0 +1,193 @@
+{
+ "id": "reply",
+ "title": "How the reply goes out",
+ "says": "Live updates and the final answer take the same road back to your chat app.",
+ "blocks": [
+  {
+   "id": "live",
+   "title": "Live updates",
+   "text": "In apps that support it, the text appears as it is written, with notes on tools in use",
+   "kind": "step",
+   "code": [
+    "nanobot/agent/progress_hook.py:AgentProgressHook",
+    "nanobot/agent/turn_delivery.py:TurnDelivery._publish_event"
+   ],
+   "covers": [
+    "nanobot/agent/turn_hooks.py:build_agent_turn_hook",
+    "nanobot/utils/progress_events.py:output_events",
+    "nanobot/agent/turn_delivery.py:_bind_events",
+    "nanobot/utils/progress_events.py",
+    "nanobot/bus/notification_delivery.py"
+   ]
+  },
+  {
+   "id": "write",
+   "title": "Wrap up the final answer",
+   "text": "Addresses the answer to your chat, or writes an error notice if the turn failed",
+   "kind": "step",
+   "code": [
+    "nanobot/agent/loop.py:AgentLoop._prepare_outbound",
+    "nanobot/agent/turn_delivery.py:TurnDelivery.complete"
+   ],
+   "covers": [
+    "nanobot/agent/turn_delivery.py:TurnDelivery.user_response",
+    "nanobot/agent/turn_delivery.py:TurnDelivery.background_response",
+    "nanobot/agent/turn_delivery.py:TurnDelivery.failure_response",
+    "nanobot/agent/turn_delivery.py:TurnDelivery.record_stop_reason",
+    "nanobot/agent/turn_delivery.py:TurnDelivery._publish_completion",
+    "nanobot/agent/loop.py:AgentLoop._handle_failed_turn",
+    "nanobot/agent/loop.py:AgentLoop._handle_cancelled_turn"
+   ]
+  },
+  {
+   "id": "queue",
+   "title": "Outgoing queue",
+   "text": "One waiting list, in memory, for everything on its way out",
+   "kind": "store",
+   "code": [
+    "nanobot/bus/queue.py:MessageBus.publish_outbound",
+    "nanobot/bus/queue.py:MessageBus.consume_outbound"
+   ]
+  },
+  {
+   "id": "pick",
+   "title": "Find the right chat app",
+   "text": "Joins small pieces of live text, and drops a message that was already sent",
+   "kind": "step",
+   "code": [
+    "nanobot/channels/manager.py:ChannelManager._dispatch_outbound_loop"
+   ],
+   "covers": [
+    "nanobot/channels/manager.py:ChannelManager._dispatch_outbound",
+    "nanobot/channels/manager.py:ChannelManager._coalesce_stream_deltas",
+    "nanobot/channels/manager.py:ChannelManager._should_suppress_outbound",
+    "nanobot/channels/manager.py:ChannelManager._should_send_progress"
+   ]
+  },
+  {
+   "id": "order",
+   "title": "Keep each chat in order",
+   "text": "Messages to one chat leave one after another. Pictures in the reply are made ready",
+   "kind": "step",
+   "code": [
+    "nanobot/channels/manager.py:ChannelManager._queue_outbound"
+   ],
+   "covers": [
+    "nanobot/channels/base.py:BaseChannel.prepare_reply",
+    "nanobot/channels/reply_images.py"
+   ]
+  },
+  {
+   "id": "try",
+   "title": "Send, and try again if needed",
+   "text": "Up to three tries, with a short wait in between",
+   "kind": "step",
+   "code": [
+    "nanobot/channels/manager.py:ChannelManager._send_with_retry"
+   ],
+   "covers": [
+    "nanobot/channels/manager.py:ChannelManager._send_once",
+    "nanobot/channels/manager.py:ChannelManager._send_stream_event",
+    "nanobot/channels/base.py:BaseChannel.send_delta",
+    "nanobot/channels/base.py:BaseChannel.send_reasoning"
+   ]
+  },
+  {
+   "id": "safe",
+   "title": "Send, then tick it off",
+   "text": "Scheduled results wait in a file until they are sent, so they survive a restart",
+   "kind": "store",
+   "code": [
+    "nanobot/channels/manager.py:ChannelManager._send_scheduled"
+   ],
+   "covers": [
+    "nanobot/channels/outbox.py:DeliveryOutbox",
+    "nanobot/channels/manager.py:ChannelManager._recover_scheduled"
+   ]
+  },
+  {
+   "id": "app",
+   "title": "Your chat app",
+   "text": "The connector turns the text into a real Telegram, Slack or web message",
+   "kind": "external"
+  }
+ ],
+ "arrows": [
+  {
+   "from": "loop.ask",
+   "to": "live",
+   "kind": "inferred",
+   "at": "nanobot/agent/runner.py:1122",
+   "why": "Each piece of text goes through on_stream, which the live-update hook replaces with its own version (progress_hook.py line 53). Which hook runs is chosen when the turn starts (loop.py line 2006)."
+  },
+  {
+   "from": "loop.done",
+   "to": "write",
+   "kind": "next",
+   "at": "nanobot/agent/loop.py:1426",
+   "to_at": "nanobot/agent/loop.py:1435",
+   "main": true
+  },
+  {
+   "from": "live",
+   "to": "queue",
+   "kind": "call",
+   "at": "nanobot/agent/turn_delivery.py:488"
+  },
+  {
+   "from": "write",
+   "to": "queue",
+   "kind": "call",
+   "at": "nanobot/agent/turn_delivery.py:384",
+   "main": true
+  },
+  {
+   "from": "tools.box",
+   "to": "queue",
+   "kind": "call",
+   "label": "message tool"
+  },
+  {
+   "from": "queue",
+   "to": "pick",
+   "kind": "return",
+   "at": "nanobot/channels/manager.py:933",
+   "main": true
+  },
+  {
+   "from": "pick",
+   "to": "order",
+   "kind": "call",
+   "at": "nanobot/channels/manager.py:985",
+   "main": true
+  },
+  {
+   "from": "order",
+   "to": "try",
+   "kind": "call",
+   "at": "nanobot/channels/manager.py:836",
+   "main": true
+  },
+  {
+   "from": "order",
+   "to": "safe",
+   "kind": "call",
+   "at": "nanobot/channels/manager.py:834",
+   "when": "scheduled result",
+   "when_at": "nanobot/channels/manager.py:832"
+  },
+  {
+   "from": "try",
+   "to": "app",
+   "kind": "outside",
+   "at": "nanobot/channels/manager.py:1123",
+   "main": true
+  },
+  {
+   "from": "safe",
+   "to": "app",
+   "kind": "outside",
+   "at": "nanobot/channels/manager.py:883"
+  }
+ ]
+}

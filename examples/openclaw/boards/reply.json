@@ -1,0 +1,233 @@
+{
+ "id": "reply",
+ "title": "How the reply goes out",
+ "says": "From the finished answer to the messages you see in Telegram, with a second try if sending fails",
+ "blocks": [
+  {
+   "id": "prepare",
+   "title": "Tidy up the answer",
+   "text": "Leaves out empty and deliberately silent answers. If a needed answer is missing, it says so",
+   "code": [
+    "src/auto-reply/reply/agent-runner-result.ts:finalizeReplyAgentRun"
+   ],
+   "covers": [
+    "src/auto-reply/reply/agent-runner-result-payloads.ts:prepareReplyAgentPayloads",
+    "src/auto-reply/reply/agent-runner-payloads.ts",
+    "src/auto-reply/reply/normalize-reply.ts"
+   ]
+  },
+  {
+   "id": "order",
+   "title": "Send things in order",
+   "text": "Short notes, partial texts and the final answer line up and go out one after another",
+   "code": [
+    "src/auto-reply/reply/dispatch-from-config.ts:dispatchReplyFromConfig",
+    "src/auto-reply/reply/dispatch-from-config.finalize.ts:finalizeDispatchAndAudit",
+    "src/auto-reply/reply/reply-dispatcher.ts:createReplyDispatcher",
+    "src/channels/turn/lifecycle.ts:dispatchChannelTurnWithDeliveryOwner"
+   ],
+   "covers": [
+    "src/auto-reply/reply/reply-dispatcher.ts",
+    "src/auto-reply/reply/dispatch-from-config.execute.ts",
+    "src/auto-reply/reply/dispatch-from-config.choose-route.ts",
+    "src/auto-reply/reply/dispatch-from-config.prepare-delivery.ts",
+    "src/auto-reply/reply/dispatch-from-config.prepare-execution.ts",
+    "src/auto-reply/reply/dispatch-from-config.turn-ledger.ts",
+    "src/channels/turn/lifecycle.ts",
+    "extensions/telegram/src/bot-message-dispatch-turn.ts"
+   ]
+  },
+  {
+   "id": "progress",
+   "title": "Show live progress",
+   "text": "The chat shows \"typing\", and one message keeps changing to show what the agent is doing",
+   "code": [
+    "extensions/telegram/src/draft-stream.ts:createTelegramDraftStream",
+    "extensions/telegram/src/draft-stream-message.ts"
+   ],
+   "covers": [
+    "extensions/telegram/src/bot-message-dispatch-draft.ts",
+    "extensions/telegram/src/bot-message-dispatch-progress.ts",
+    "src/auto-reply/reply/agent-runner-event-handler.ts",
+    "src/channels/progress-draft-compositor.ts",
+    "src/auto-reply/reply/typing-mode.ts",
+    "src/auto-reply/reply/typing.ts",
+    "src/auto-reply/reply/typing-policy.ts",
+    "src/channels/typing.ts"
+   ]
+  },
+  {
+   "id": "shape",
+   "title": "Turn it into Telegram messages",
+   "text": "By default it sends the answer as a new message, then removes the progress message",
+   "code": [
+    "extensions/telegram/src/bot-message-dispatch-reply.ts:deliverReply",
+    "extensions/telegram/src/bot-message-dispatch-reply.ts:deliverReplyWithNormalization",
+    "extensions/telegram/src/bot-message-dispatch-delivery.ts:deliverFinalAnswerText",
+    "extensions/telegram/src/bot-message-dispatch-delivery.ts:sendPayload"
+   ],
+   "covers": [
+    "extensions/telegram/src/bot-message-dispatch-delivery.ts",
+    "extensions/telegram/src/bot-message-dispatch-reply.ts",
+    "extensions/telegram/src/lane-delivery-text-deliverer.ts",
+    "extensions/telegram/src/bot-message-dispatch-payload.ts"
+   ]
+  },
+  {
+   "id": "saved",
+   "kind": "store",
+   "title": "Messages to send",
+   "text": "The answer is normally written down before it is sent, so a crash does not lose it",
+   "code": [
+    "src/infra/outbound/delivery-queue-storage.ts"
+   ],
+   "covers": [
+    "src/infra/outbound/deliver-queue-admission.ts",
+    "src/infra/outbound/deliver-queue-state.ts"
+   ]
+  },
+  {
+   "id": "send",
+   "title": "Send it to Telegram",
+   "text": "Cuts long answers into several messages and hands them to Telegram",
+   "code": [
+    "src/infra/outbound/deliver-core.ts:deliverOutboundPayloadsCore",
+    "extensions/telegram/src/outbound-adapter.ts:createTelegramOutboundAdapter",
+    "extensions/telegram/src/send-message.ts:sendMessageTelegram",
+    "extensions/telegram/src/send-prepared.ts:createTelegramPreparedSender"
+   ],
+   "covers": [
+    "src/infra/outbound/deliver-queue.ts",
+    "src/infra/outbound/deliver-queue-execute.ts",
+    "src/infra/outbound/deliver-core.ts",
+    "extensions/telegram/src/send-message-text.ts",
+    "extensions/telegram/src/outbound-adapter.ts",
+    "extensions/telegram/src/telegram-text-delivery.ts",
+    "src/infra/outbound/deliver-channel.ts",
+    "src/infra/outbound/deliver-payload.ts",
+    "src/infra/outbound/deliver-prepare.ts"
+   ]
+  },
+  {
+   "id": "again",
+   "title": "Send again later",
+   "text": "Tries what is still unsent after a pause, once Telegram answers again, or when the Gateway restarts",
+   "code": [
+    "src/plugin-sdk/delivery-queue-runtime.ts:drainPendingDeliveries",
+    "src/infra/outbound/delivery-queue-recovery.ts:drainPendingDeliveriesCore",
+    "src/infra/outbound/delivery-queue-recovery.ts:recoverPendingDeliveries"
+   ],
+   "covers": [
+    "src/infra/outbound/delivery-queue-recovery.ts"
+   ]
+  },
+  {
+   "id": "you",
+   "kind": "external",
+   "title": "You, in Telegram",
+   "text": "You see the progress, if there is any, and then the answer"
+  }
+ ],
+ "arrows": [
+  {
+   "from": "busy.start",
+   "to": "prepare",
+   "kind": "next",
+   "at": "src/auto-reply/reply/agent-runner-execute.ts:283",
+   "to_at": "src/auto-reply/reply/agent-runner-execute.ts:356",
+   "label": "the agent is done",
+   "main": true
+  },
+  {
+   "from": "prepare",
+   "to": "order",
+   "kind": "return",
+   "label": "the answer",
+   "main": true,
+   "through": [
+    "src/auto-reply/reply/dispatch-from-config.prepare-execution.ts:prepareDispatchExecution",
+    "src/auto-reply/reply/get-reply.ts:getReplyFromConfig",
+    "src/auto-reply/reply/get-reply-run.ts:runPreparedReply",
+    "src/auto-reply/reply/get-reply-run-admission.ts:prepareReplyRunAdmission",
+    "src/auto-reply/reply/agent-runner-run.ts:runReplyAgent",
+    "src/auto-reply/reply/agent-runner-execute.ts:executePreparedReplyAgentRun"
+   ]
+  },
+  {
+   "from": "loop.run",
+   "to": "progress",
+   "kind": "inferred",
+   "at": "extensions/telegram/src/bot-message-dispatch-progress.ts:335",
+   "label": "which tool is running",
+   "why": "The loop only announces that a tool started. Telegram handed in the function that hears it when the message arrived, so the link is made while running."
+  },
+  {
+   "from": "progress",
+   "to": "you",
+   "kind": "outside",
+   "at": "extensions/telegram/src/draft-stream-message.ts:109"
+  },
+  {
+   "from": "order",
+   "to": "shape",
+   "kind": "call",
+   "at": "src/channels/turn/lifecycle.ts:442",
+   "main": true
+  },
+  {
+   "from": "shape",
+   "to": "progress",
+   "kind": "call",
+   "at": "extensions/telegram/src/bot-message-dispatch-delivery.ts:547",
+   "label": "takes it away"
+  },
+  {
+   "from": "shape",
+   "to": "saved",
+   "kind": "call",
+   "at": "extensions/telegram/src/bot-message-dispatch-delivery.ts:251",
+   "label": "first",
+   "through": [
+    "src/plugin-sdk/channel-outbound.ts:deliverStructuredInboundReplyWithMessageSendContext",
+    "src/infra/outbound/deliver-queue.ts:runStructuredOutboundDeliveryInternal",
+    "src/infra/outbound/deliver-queue.ts:runOutboundDeliveryWithIntent"
+   ]
+  },
+  {
+   "from": "shape",
+   "to": "send",
+   "kind": "call",
+   "at": "extensions/telegram/src/bot-message-dispatch-delivery.ts:251",
+   "label": "then",
+   "main": true,
+   "through": [
+    "src/plugin-sdk/channel-outbound.ts:deliverStructuredInboundReplyWithMessageSendContext",
+    "src/infra/outbound/deliver-queue.ts:runStructuredOutboundDeliveryInternal",
+    "src/infra/outbound/deliver-queue.ts:runOutboundDeliveryWithIntent",
+    "src/infra/outbound/deliver-queue-execute.ts:deliverOutboundPayloadsWithQueueCleanup"
+   ]
+  },
+  {
+   "from": "send",
+   "to": "you",
+   "kind": "outside",
+   "at": "extensions/telegram/src/send-prepared.ts:228",
+   "main": true
+  },
+  {
+   "from": "saved",
+   "to": "again",
+   "kind": "return",
+   "label": "still unsent"
+  },
+  {
+   "from": "again",
+   "to": "send",
+   "kind": "call",
+   "through": [
+    "src/infra/outbound/deliver-queue.ts:runOutboundDeliveryWithIntent",
+    "src/infra/outbound/deliver-queue-execute.ts:deliverOutboundPayloadsWithQueueCleanup"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,62 @@
+[
+ {
+  "code": "nanobot/session/state.py",
+  "why": "How the chat database is read, written and kept consistent. The pictures show what is saved and when, not how the storage works inside."
+ },
+ {
+  "code": "nanobot/session/sqlite_store.py",
+  "why": "Same: the inside of the chat database."
+ },
+ {
+  "code": "nanobot/session",
+  "why": "How the chat database is read, written and kept consistent. The pictures show what is saved and when, not how the storage works inside."
+ },
+ {
+  "code": "nanobot/providers",
+  "why": "Talking to each model company's own service. The pictures treat the model as one outside box."
+ },
+ {
+  "code": "nanobot/utils",
+  "why": "Small general helpers: text cleaning, token counting, reading documents."
+ },
+ {
+  "code": "nanobot/llm_usage",
+  "why": "Counting tokens and cost. It does not change the path of a message."
+ },
+ {
+  "code": "nanobot/security",
+  "why": "Which folders the agent may touch. Checked inside the file and command tools, too detailed for these pictures."
+ },
+ {
+  "code": "nanobot/bus/runtime_events.py",
+  "why": "Status signals for the web page, such as 'busy' and 'idle'. No message text goes this way."
+ },
+ {
+  "code": "nanobot/agent/plugins.py",
+  "why": "Finding add-on plugins at start-up, not part of answering a message."
+ },
+ {
+  "code": "nanobot/cron/types.py",
+  "why": "Turning saved schedule entries into objects and back."
+ },
+ {
+  "code": "nanobot/triggers/local_types.py",
+  "why": "Turning saved script messages into objects and back."
+ },
+ {
+  "code": "nanobot/agent/loop.py:AgentLoop._log_turn_completion",
+  "why": "Only writes a line to the log."
+ },
+ {
+  "code": "nanobot/agent/runner.py:AgentRunner._record_request_usage",
+  "why": "Counting tokens, not a step a message goes through."
+ },
+ {
+  "code": "nanobot/agent/context_governance.py:ContextGovernor.prepare_in_background",
+  "why": "Only moves heavy work to another thread."
+ },
+ {
+  "code": "nanobot/agent/tools/registry.py",
+  "why": "Keeps the list of tools. What it does is shown as 'Is the call valid?' and 'Run the tool'."
+ }
+]

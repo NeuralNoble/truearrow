@@ -1,0 +1,10 @@
+__pycache__/
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+node_modules/
+truearrow-work/
+src/truearrow/node/inter-*.ttf
+work/

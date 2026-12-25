@@ -1,0 +1,239 @@
+"""Draw placed boards as SVG, PNG and one self-contained page."""
+from __future__ import annotations
+
+import html
+import json
+import subprocess
+import tempfile
+from collections import Counter
+from pathlib import Path
+
+from .fonts import NODE, css_faces, ttf_paths
+from .layout import B, C, L, T, place, scene
+
+LIGHT = dict(paper="#fbfaf7", card="#ffffff", ink="#1c2430", soft="#566070", faint="#7b8494", line="#aab1bc", edge="#d9dce1",
+             dec="#fdf3dc", decline="#d8ae55", store="#e6f0f7", storeline="#7fa9c6", ext="#1c2430", exttext="#ffffff",
+             group="#eef3ea", groupline="#9db58a", guess="#b4540a", accent="#0f6b57")
+DARK = dict(paper="#14181d", card="#1e242b", ink="#e9ecef", soft="#aeb6c0", faint="#8b95a1", line="#5d6875", edge="#36404b",
+            dec="#33290f", decline="#a5822f", store="#152a38", storeline="#4b7d9e", ext="#e9ecef", exttext="#14181d",
+            group="#202b1b", groupline="#617a4f", guess="#f0a05a", accent="#5cc5aa")
+
+
+def css(value):
+    v = value
+    return f"""
+.bg{{fill:{v('paper')}}} text{{font-family:Inter,sans-serif}}
+.t{{font-size:{T}px;font-weight:600;fill:{v('ink')}}} .b{{font-size:{B}px;fill:{v('soft')}}} .c{{font-size:{C}px;fill:{v('faint')}}}
+.box{{fill:{v('card')};stroke:{v('edge')};stroke-width:1.2}} .decision .box{{fill:{v('dec')};stroke:{v('decline')}}}
+.store .box{{fill:{v('store')};stroke:{v('storeline')}}} .lid{{fill:none;stroke:{v('storeline')};stroke-width:1.2}}
+.external .box{{fill:{v('ext')};stroke:{v('ext')}}} .external .t,.external .b{{fill:{v('exttext')}}}
+.group .box{{fill:{v('group')};stroke:{v('groupline')}}} .portal .box{{fill:none;stroke:{v('line')};stroke-dasharray:3 3}}
+.portal .t{{font-size:{L}px;fill:{v('soft')}}}
+.e{{fill:none;stroke:{v('faint')};stroke-width:1.3}} .main .e{{stroke:{v('ink')};stroke-width:2.4}}
+.inferred .e{{stroke:{v('guess')};stroke-dasharray:2 4;stroke-linecap:round;stroke-width:1.8}}
+.pending .e{{stroke:{v('line')};stroke-dasharray:6 4}}
+.h{{fill:{v('faint')}}} .main .h{{fill:{v('ink')}}} .inferred .h{{fill:{v('guess')}}} .pending .h{{fill:{v('line')}}}
+.l{{font-size:{L}px;fill:{v('soft')}}} .inferred .l{{fill:{v('guess')}}} .lb{{fill:{v('paper')}}}
+.hit{{fill:none;stroke:transparent;stroke-width:16}}"""
+
+
+def esc(s):
+    return html.escape(str(s), quote=True)
+
+
+def _path(pts, r=6):
+    d = [f"M{pts[0][0]:.1f} {pts[0][1]:.1f}"]
+    for a, b, c in zip(pts, pts[1:], pts[2:]):
+        la = max(abs(b[0] - a[0]), abs(b[1] - a[1])) or 1
+        lc = max(abs(c[0] - b[0]), abs(c[1] - b[1])) or 1
+        k = min(r, la / 2, lc / 2)
+        d.append(f"L{b[0] + (a[0] - b[0]) / la * k:.1f} {b[1] + (a[1] - b[1]) / la * k:.1f}"
+                 f"Q{b[0]:.1f} {b[1]:.1f} {b[0] + (c[0] - b[0]) / lc * k:.1f} {b[1] + (c[1] - b[1]) / lc * k:.1f}")
+    return "".join(d) + f"L{pts[-1][0]:.1f} {pts[-1][1]:.1f}"
+
+
+def _head(p, q, s=8):
+    dx, dy = q[0] - p[0], q[1] - p[1]
+    n = max(abs(dx), abs(dy)) or 1
+    ux, uy = dx / n, dy / n
+    bx, by = q[0] - ux * s, q[1] - uy * s
+    return f"M{q[0]:.1f} {q[1]:.1f}L{bx - uy * s * .5:.1f} {by + ux * s * .5:.1f}L{bx + uy * s * .5:.1f} {by - ux * s * .5:.1f}Z"
+
+
+def svg(p, board, style=None, faces=""):
+    o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {p["w"]:.0f} {p["h"]:.0f}" width="{p["w"]:.0f}" height="{p["h"]:.0f}" '
+         f'role="img" aria-label="{esc(board["title"])}">']
+    if style:
+        o.append(f"<style>{faces}{style}</style>")
+    o.append(f'<rect class="bg" width="{p["w"]:.0f}" height="{p["h"]:.0f}"/>')
+    for e in sorted(p["edges"], key=lambda e: e["main"]):
+        c = f"{e['status']}{' main' if e['main'] and e['status'] == 'proven' else ''}"
+        d = _path(e["pts"])
+        o.append(f'<g class="arrow {c}" data-e="{esc(e["id"])}"><path class="e" d="{d}"/><path class="h" d="{_head(e["pts"][-2], e["pts"][-1])}"/>'
+                 + (f'<path class="h" d="{_head(e["pts"][1], e["pts"][0])}"/>' if e.get("both") else "") + f'<path class="hit" d="{d}"/></g>')
+    for n in p["nodes"].values():
+        x, y, w, h, k = n["x"], n["y"], n["w"], n["h"], n["kind"]
+        o.append(f'<g class="node {k}" data-n="{esc(n.get("target") or board["id"] + "." + n["id"])}" transform="translate({x:.1f} {y:.1f})">')
+        if k == "decision":
+            o.append(f'<path class="box" d="M10 0H{w - 10}L{w} 10V{h - 10}L{w - 10} {h}H10L0 {h - 10}V10Z"/>')
+        else:
+            o.append(f'<rect class="box" width="{w}" height="{h}" rx="{h / 2 if k == "external" and h < 50 else 7}"/>')
+        if k == "store":
+            o.append(f'<path class="lid" d="M0 6H{w}"/>')
+        ty, cx = 11 if k != "portal" else 6, w / 2
+        for lines, cls, step in ((n["title"], "t", 15 if k == "portal" else 18), (n["text"], "b", 16), (n["code"], "c", 13)):
+            if not lines:
+                continue
+            ty += {"b": 3, "c": 4 if k != "portal" else 0}.get(cls, 0)
+            for l in lines:
+                ty += step
+                o.append(f'<text class="{cls}" x="{cx:.1f}" y="{ty - 4:.1f}" text-anchor="middle">{esc(l)}</text>')
+        o.append("</g>")
+    for e in p["edges"]:
+        if e["box"]:
+            x, y, w, h = e["box"]
+            o.append(f'<g class="{e["status"]}" data-e="{esc(e["id"])}"><rect class="lb" x="{x + 1:.1f}" y="{y:.1f}" width="{w - 2:.1f}" height="{h:.1f}" rx="3"/>')
+            for i, l in enumerate(e["label"]):
+                o.append(f'<text class="l" x="{x + w / 2:.1f}" y="{y + 12 + 13 * i:.1f}" text-anchor="middle">{esc(l)}</text>')
+            o.append("</g>")
+    return "".join(o) + "</svg>"
+
+
+def overview(spec):
+    """One block per board. Its arrows are read off the proven arrows between boards, never written by hand."""
+    ids = [b["id"] for b in spec["boards"]]
+    links = {}
+    for b in spec["boards"]:
+        st = {p["arrow"]: p["status"] for p in b.get("_proofs", [])}
+        for i, a in enumerate(b.get("arrows", [])):
+            f, t = (x.split(".")[0] if "." in x else b["id"] for x in (a["from"], a["to"]))
+            if f != t and f in ids and t in ids and st.get(i) != "pending":
+                l = links.setdefault((f, t), {"main": False, "status": "inferred", "n": 0})
+                l["n"] += 1
+                l["main"] |= bool(a.get("main"))
+                l["status"] = "proven" if st.get(i) == "proven" else l["status"]
+    board = {"id": "overview", "title": "How the pictures connect", "says": "One block per picture. Tap one to jump to it.", "blocks": [], "arrows": []}
+    linked = {x for k in links for x in k}
+    for n, b in enumerate(spec["boards"], 1):
+        if b["id"] not in linked and linked:
+            continue  # a summary picture stands on its own
+        board["blocks"].append({"id": b["id"], "title": f"{n}. {b['title']}", "text": b["says"]})
+    fake = {"boards": [board]}
+    sc = scene(fake, board, [])
+    done = set()
+    for (f, t), l in sorted(links.items(), key=lambda x: (not x[1]["main"], ids.index(x[0][0]))):
+        if (f, t) in done:
+            continue
+        both = (t, f) in links
+        done |= {(f, t), (t, f)} if both else {(f, t)}
+        m = l["main"] or (both and links[(t, f)]["main"])
+        sc["edges"].append({"id": f"overview/{f}-{t}", "s": f, "t": t, "label": [], "arrow": {}, "main": m, "both": both,
+                            "status": "proven" if "proven" in (l["status"], links.get((t, f), l)["status"]) else "inferred"})
+    return board, sc
+
+
+def png(svg_text, out, scale=2):
+    with tempfile.NamedTemporaryFile("w", suffix=".svg", delete=False) as f:
+        f.write(svg_text)
+    subprocess.run(["node", str(NODE / "png.cjs"), f.name, str(out), str(scale), *ttf_paths()], check=True)
+    Path(f.name).unlink()
+
+
+def everything(spec, out, cov, repo_url=None, commit=None, only=None):
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    ov, ovs = overview(spec)
+    boards = [ov] + spec["boards"]
+    placed = place([ovs] + [scene(spec, b, b.get("_proofs", [])) for b in spec["boards"]])
+    plain = css(lambda k: LIGHT[k])
+    report = []
+    for n, (b, (p, m)) in enumerate(zip(boards, placed)):
+        s = svg(p, b, plain, css_faces())
+        (out / f"{n}-{b['id']}.svg").write_text(s)
+        if only is None or b["id"] in only:
+            png(svg(p, b, plain), out / f"{n}-{b['id']}.png")
+        report.append((b, p, m))
+    (out / "diagram.html").write_text(page(spec, report, cov, repo_url, commit))
+    return report
+
+
+def _detail(spec):
+    d = {}
+    for b in spec["boards"]:
+        for k in b["blocks"]:
+            d[f"{b['id']}.{k['id']}"] = {"title": k["title"], "text": k.get("text", ""), "code": k.get("code", []) + k.get("covers", []),
+                                         "lines": k.get("lines"), "kind": k.get("kind", "step"), "board": b["id"]}
+    e = {}
+    names = {k: v["title"] for k, v in d.items()}
+    for b in spec["boards"]:
+        for p in b.get("_proofs", []):
+            a = b["arrows"][p["arrow"]]
+            f, t = (x if "." in x else f"{b['id']}.{x}" for x in (a["from"], a["to"]))
+            e[f"{b['id']}/{p['arrow']}"] = {"title": f"{names.get(f, f)} → {names.get(t, t)}", "label": a.get("when") or a.get("label") or "",
+                                            "status": p["status"], "kind": a["kind"], "ev": p.get("evidence", []), "through": p.get("through", []),
+                                            "why": p.get("why", ""), "helper": p.get("helper", False)}
+    return {"n": d, "e": e}
+
+
+def page(spec, report, cov, repo_url, commit):
+    det = _detail(spec)
+    c = Counter(e["status"] for e in det["e"].values())
+    var = css(lambda k: f"var(--{k})")
+    vs = lambda t: "".join(f"--{k}:{v};" for k, v in t.items())
+    secs, nav = [], []
+    for n, (b, p, m) in enumerate(report):
+        nav.append(f'<a href="#{b["id"]}">{n or "All"}</a>')
+        secs.append(f'<section id="{b["id"]}"><h2>{f"{n}. " if n else ""}{esc(b["title"])}</h2><p>{esc(b["says"])}</p>'
+                    f'<div class="fig" style="max-width:{p["w"]:.0f}px">{svg(p, b)}</div></section>')
+    guesses = [e for e in det["e"].values() if e["status"] == "inferred"]
+    li = lambda xs: "<ul>" + "".join(f"<li>{x}</li>" for x in xs) + "</ul>" if xs else "<p>None.</p>"
+    code = lambda s: f"<code>{esc(s)}</code>"
+    why = {}
+    for s in cov["skips"]:
+        why.setdefault(s["why"], []).append(code(s["code"]))
+    left = [f"{esc(w)}: {', '.join(x)}" if len(x) < 4 else f"<details><summary>{esc(w)} ({len(x)} pieces of code)</summary>{', '.join(x)}</details>"
+            for w, x in sorted(why.items(), key=lambda i: -len(i[1]))]
+    chk = (f"<section id='checked'><h2>What was checked</h2>"
+           f"<p>{c['proven']} arrows were matched to lines in the code. {c['inferred']} are inferred and drawn dotted. "
+           "The wording inside the blocks was written by the model and was not machine-checked.</p>"
+           f"<h3>Inferred links</h3>{li([f'{esc(e['title'])}: {esc(e['why'])}' for e in guesses])}"
+           f"<h3>How much of the flow is here</h3><p>Of the code this flow uses, weighed by length: {cov['drawn']}% has its own block, "
+           f"{cov['grouped']}% sits inside a wider block, {cov['skipped']}% was left out on purpose and {cov['missing']}% was missed. The reasons for leaving code out are the model's own.</p>"
+           f"<h3>Left out on purpose</h3>{li(left)}"
+           f"<h3>Missed</h3>{li([code(g['code']) + f' {g['lines']} lines' for g in cov['gaps'][:30]])}</section>")
+    data = json.dumps({**det, "url": f"{repo_url}/blob/{commit}/" if repo_url and commit else ""}).replace("</", "<\\/")
+    return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{esc(spec['title'])}</title><meta name="claude:search" content="Diagrams of how a codebase works, split into small linked pictures. Tap a block or arrow to see the file and line behind it. Lists what is proven, inferred and left out."><style>{css_faces()}
+:root{{{vs(LIGHT)}color-scheme:light}}
+@media(prefers-color-scheme:dark){{:root:not([data-theme=light]){{{vs(DARK)}color-scheme:dark}}}}
+:root[data-theme=dark]{{{vs(DARK)}color-scheme:dark}}
+{var}
+*{{box-sizing:border-box}} body{{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;padding-bottom:40vh}}
+header,section{{max-width:760px;margin:0 auto;padding:20px 16px 8px}} h1{{font-size:1.6rem;line-height:1.2;margin:8px 0;text-wrap:balance}}
+h2{{font-size:1.2rem;margin:18px 0 2px}} h3{{font-size:1rem;margin:18px 0 4px}} p{{margin:4px 0 12px;color:var(--soft);max-width:62ch}}
+nav{{position:sticky;top:env(safe-area-inset-top,0);z-index:2;background:var(--paper);border-bottom:1px solid var(--edge);display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:4px 12px}}
+nav a{{flex:none;min-width:44px;height:44px;display:grid;place-items:center;color:var(--ink);text-decoration:none;font-weight:600;border-radius:8px}}
+nav a:focus-visible,.node:focus-visible{{outline:2px solid var(--accent)}}
+section{{scroll-margin-top:56px}} .fig{{margin:0 auto}} svg{{display:block;width:100%;height:auto}} .node,.arrow{{cursor:pointer}} .on .box{{stroke:var(--accent);stroke-width:2.6}} .arrow.on .e{{stroke:var(--accent);stroke-width:3}}
+.key{{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--soft);font-size:.85rem;padding:0;margin:8px 0;list-style:none}} .key b{{display:inline-block;width:26px;border-top:2.4px solid var(--ink);vertical-align:middle;margin-right:6px}}
+.key .g{{border-top:2.4px dotted var(--guess)}} .key .s{{border-top:1.4px solid var(--faint)}} .key .p{{height:12px;border:1px dashed var(--line)}}
+code{{font-family:ui-monospace,Menlo,monospace;font-size:.82em;overflow-wrap:anywhere;color:var(--ink)}} li{{margin:6px 0;color:var(--soft)}} ul{{padding-left:18px}} summary{{cursor:pointer;padding:6px 0}}
+#sheet{{position:fixed;left:0;right:0;bottom:0;max-height:46vh;overflow:auto;background:var(--card);border-top:1px solid var(--line);padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px));z-index:3}}
+#sheet{{overflow-wrap:anywhere}} #sheet[hidden]{{display:none}} #sheet>div{{max-width:760px;margin:0 auto}} #sheet h3{{margin:0 44px 4px 0}} #sheet button{{position:absolute;right:8px;top:8px;width:44px;height:44px;border:0;background:none;color:var(--soft);font-size:22px;cursor:pointer}}
+#sheet pre{{margin:2px 0 10px;padding:8px 10px;background:var(--paper);border-radius:6px;overflow-x:auto;font:12px/1.45 ui-monospace,Menlo,monospace}} .tag{{font-size:.85rem;color:var(--accent);font-weight:600}} .tag.inferred{{color:var(--guess)}} #sheet a{{color:var(--accent)}}
+</style></head><body><header><h1>{esc(spec['title'])}</h1><p>{esc(spec.get('says', ''))}</p>
+<ul class="key"><li><b></b>main path</li><li><b class="s"></b>other path</li><li><b class="g"></b>inferred</li><li><b class="p"></b>continues in another picture</li></ul>
+<p>Tap a block or an arrow to see the code behind it.</p></header><nav aria-label="Pictures">{''.join(nav)}<a href="#checked">Checks</a></nav>
+{''.join(secs)}{chk}<aside id="sheet" hidden aria-live="polite"></aside>
+<script>const D={data};
+const S=document.getElementById('sheet'),h=s=>String(s).replace(/[&<>"]/g,c=>({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}})[c]);
+const src=(f,l)=>D.url?`<a href="${{h(D.url+f+(l?'#L'+l:''))}}" target="_blank" rel="noopener"><code>${{h(f)}}${{l?':'+l:''}}</code></a>`:`<code>${{h(f)}}${{l?':'+l:''}}</code>`;
+let on;function pick(el){{if(on)on.classList.remove('on');on=el;if(el)el.classList.add('on')}}
+function show(x){{S.innerHTML='<div><button aria-label="Close">×</button>'+x+'</div>';S.hidden=false;S.scrollTop=0;S.querySelector('button').onclick=()=>{{S.hidden=true;pick()}}}}
+document.querySelectorAll('.node').forEach(g=>{{g.setAttribute('tabindex',0);g.onkeydown=e=>{{if(e.key==='Enter')g.onclick()}};g.onclick=()=>{{const k=g.dataset.n;
+ if(k.startsWith('overview.')){{document.getElementById(k.slice(9)).scrollIntoView({{behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}});return}}
+ const n=D.n[k];if(!n)return;if(g.classList.contains('portal')){{const t=[...document.querySelectorAll('.node:not(.portal)')].find(x=>x.dataset.n===k);if(t){{t.scrollIntoView({{block:'center'}});pick(t)}}}}else pick(g);
+ show(`<h3>${{h(n.title)}}</h3><p>${{h(n.text)}}</p>`+(n.code.length?'<ul>'+n.code.map(c=>{{const[f,q]=c.split(':');return`<li>${{src(f)}} ${{q?'<code>'+h(q)+'</code>':''}}${{n.lines?' lines '+n.lines.join(' to '):''}}</li>`}}).join('')+'</ul>':'<p>This stands outside the code.</p>'))}}}});
+document.querySelectorAll('[data-e]').forEach(g=>g.onclick=()=>{{const e=D.e[g.dataset.e];if(!e)return;pick(document.querySelector('.arrow[data-e="'+CSS.escape(g.dataset.e)+'"]'));
+ show(`<h3>${{h(e.title)}}</h3><p><span class="tag ${{e.status}}">${{e.status==='inferred'?'Inferred':'Found in the code'}}</span>${{e.label?' · '+h(e.label):''}}</p>`+(e.why?`<p>${{h(e.why)}}</p>`:'')+(e.through.length&&e.kind!=='shares'?`<p>Passes through ${{e.through.map(t=>'<code>'+h(t)+'</code>').join(', ')}}.</p>`:'')+e.ev.map(v=>`${{src(v.file,v.line)}} ${{h(v.note)}}<pre>${{h(v.code)}}</pre>`).join(''))}});
+</script></body></html>"""
