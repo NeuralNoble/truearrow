@@ -9,6 +9,7 @@ import signal
 import subprocess
 import sys
 import time
+from difflib import SequenceMatcher
 from pathlib import Path
 
 try:
@@ -16,6 +17,7 @@ try:
 except ImportError:  # Windows
     fcntl = None
 
+from . import critics, words
 from .check import Checker
 from .coverage import coverage
 from .forks import Forks
@@ -54,6 +56,8 @@ def load(path):
         return json.loads(sys.stdin.read() if path == "-" else Path(path).read_text())
     except json.JSONDecodeError as e:
         die(f"not valid JSON: {e}")
+    except OSError as e:
+        die(f"can't read {path}: {e.strerror}")
 
 
 def cmd_index(a):
@@ -123,9 +127,11 @@ def cmd_trace(a, w: Work):
 
 def cmd_plan(a, w: Work):
     p = load(a.file)
-    errs = [k for k in ("title", "says", "entries", "plan") if not p.get(k)]
+    errs = [k for k in ("title", "about", "says", "entries", "plan") if not p.get(k)]
     if errs:
-        die(f"plan needs: {', '.join(errs)}")
+        die(f"plan needs: {', '.join(errs)}" + (". 'about' says in one sentence what the program is and who uses it; it stands above every picture" if "about" in errs else ""))
+    if len(p["about"]) > words.ABOUT:
+        die(f"'about' is {len(p['about'])} characters, limit {words.ABOUT}")
     bad = [e for e in p["entries"] if not w.index.find(e)]
     if bad:
         die(f"entries not in the repo: {bad}")
@@ -134,7 +140,7 @@ def cmd_plan(a, w: Work):
     if not {"from", "to"} <= set(p.get("path") or {}):
         die("plan needs 'path': {\"from\": \"board.block\", \"to\": \"board.block\"}, the first input and the final output")
     old = w.spec or {"boards": [], "skip": []}
-    w.save({**old, **{k: p[k] for k in ("title", "says", "entries", "plan", "path")}, "repo_url": p.get("repo_url") or old.get("repo_url")})
+    w.save({**old, **{k: p[k] for k in ("title", "about", "says", "entries", "plan", "path")}, "repo_url": p.get("repo_url") or old.get("repo_url")})
     w.note(event="plan", boards=[b["id"] for b in p["plan"]])
     print("plan saved:", ", ".join(b["id"] for b in p["plan"]))
 
@@ -157,6 +163,17 @@ def signposts(placed):
     return sum(n["kind"] == "portal" for n in placed["nodes"].values())
 
 
+def cited(ck, board):
+    """What the lines under the sentences of a board say now, to notice later that the code moved away from under them."""
+    return {x: hide(ck.ix.line(*c).strip()) for k in board["blocks"] for f in k.get("forks") or [] for x in f["at"] for c in [ck.cite(x)] if c}
+
+
+def unsaid(had, new):
+    """The earlier sentences that a new list doesn't repeat. One that it repeats has its lines there, and the old ones may be out of date."""
+    again = {x.get("says") for x in new if isinstance(x, dict)} if isinstance(new, list) else set()
+    return [f for f in had if f["says"] not in again]
+
+
 def merge(had, new):
     """Sentences about branches: the newer words win, line by line. Empty words take a line's sentence away."""
     now, out = {x for f in new for x in f["at"]}, []
@@ -170,6 +187,136 @@ def merge(had, new):
         elif f["says"]:
             out.append(dict(f))
     return out
+
+
+def cmd_terms(a, w: Work):
+    """Explain the repo's own words once. Each picture that uses one shows its explanation at the top."""
+    if a.file:
+        got = load(a.file)
+        if not isinstance(got, dict) or not all(isinstance(v, str) or v is None for v in got.values()):
+            die('terms look like {"session": "one conversation", "goal": "", "old word": null}')
+        for k, v in got.items():
+            if v and not 8 <= len(v) <= words.TERM:
+                die(f"'{k}': the explanation is {len(v)} characters, not 8 to {words.TERM}")
+            if v and words.bare(k) in {words.bare(x) for x in words.tokens(v)}:
+                die(f"'{k}' is explained with itself: {v}")
+        s = copy.deepcopy(w.spec)
+        new = {k.lower() for k in got}
+        s["terms"] = {k: v for k, v in [*((k, v) for k, v in s.get("terms", {}).items() if k.lower() not in new), *got.items()] if v is not None}
+        w.save(s)
+    for k, v in (w.spec.get("terms") or {}).items():
+        print(f"{k}: {v or '(an ordinary word here)'}")
+    idle = [k for k, v in (w.spec.get("terms") or {}).items() if v and w.spec["boards"] and not any(k == t for b in w.spec["boards"] for t, _ in words.terms_on(w.spec, b))]
+    if idle:
+        print(f"on no picture so far: {', '.join(idle)}")
+
+
+def cmd_words(a, w: Work):
+    """What stands out in the wording, found without understanding it."""
+    s = copy.deepcopy(w.spec)
+    if a.keep:
+        if len(a.why) < 12:
+            die("say why in a few words")
+        todo = [k for ref, what, k in words.findings(w.index, s) if ref == a.keep or ref.startswith(a.keep + ":")]
+        todo = [k for k in todo if not k.startswith("term ")]
+        todo += [f"{by} {a.keep} {r['stamp']}" for by in ("reader", "checker") for ref, r in words.reviewed(s)[by][1] if ref == a.keep]
+        if not todo:
+            die(f"nothing stands out at {a.keep}. A word of the repo's own is settled with 'terms'")
+        s["kept"] = s.get("kept", []) + [{"key": k, "why": a.why} for k in todo]
+        w.save(s)
+        return print(f"kept as it is: {len(todo)}")
+    got = [f for f in words.findings(w.index, s) if not a.board or f[0].split(".")[0].split(":")[0] == a.board]
+    for ref, what, _ in got:
+        print(f"  {ref}  {what}")
+    print(f"{len(got)} to fix. These rules can't tell whether a sentence is true or easy to follow: see 'review'." if got else
+          "Nothing stands out. These rules can't tell whether a sentence is true or easy to follow: see 'review'.")
+
+
+def standing(w):
+    """Faults that a reader or a checker found and that still stand under the same words, by block."""
+    return [(ref, by, r) for by, (_, open_, _) in words.reviewed(w.spec).items() for ref, r in open_]
+
+
+def verdicts(w):
+    """Print what the helpers found and still stands, one heading per block."""
+    rows, minor = {}, set()
+    for ref, by, r in standing(w):
+        rows.setdefault(ref, []).append(words.fault(by, r))
+    now = words.to_read(w.spec, "reader")
+    for ref, r in (w.spec.get("review", {}).get("reader") or {}).items():
+        if r.get("clear") == 4 and (r.get("better") or r.get("fault")) and r["stamp"] == now.get(ref):
+            if ref not in rows:
+                minor.add(ref)
+            rows.setdefault(ref, []).append(words.fault("reader", r))
+    said = {ref: f"{k['title']} | {k.get('text', '')}" for ref, (_, k) in words.blocks(w.spec).items()} | words.notes(w.spec)
+    todo = [x for x in said if x in rows and x not in minor]
+    for ref in todo + [x for x in said if x in minor]:
+        print(f"{ref}{'  (minor, your choice)' if ref in minor else ''}  now: {said[ref]}")
+        for x in rows[ref]:
+            print(f"    {x}")
+    waiting = {by: len(unread) + len(since) for by, (unread, _, since) in words.reviewed(w.spec).items()}
+    print(f"{len(todo)} to reword." + "".join(f" {n} wait for a {by}." for by, n in waiting.items() if n) + (" Settle each one against the code: where the two disagree, the code decides. A suggestion is only a suggestion. "
+          "Then 'put' the boards and run 'review' again: it asks only about what changed. 'review --list' prints this list again." if todo else ""))
+    open_ = critics.standing(w.spec)
+    if open_:
+        print("\nWhat the critics found. Read the cited line yourself: a critic can be wrong. Change the board, or leave it, and say which: review --settle N,N \"what you changed, or why not\"")
+        for f in open_:
+            print(critics.show(f))
+        print(f"{len(open_)} findings to settle.")
+
+
+def cmd_review(a, w: Work):
+    """Briefs for four fresh helpers (a reader, a checker of the words, two critics), and their answers."""
+    if a.settle:
+        s = copy.deepcopy(w.spec)
+        nums, how = a.settle[0], " ".join(a.settle[1:])
+        if len(how) < 12:
+            die('say what you changed, or why the finding is wrong: review --settle 3,5 "reason"')
+        for x in nums.split(","):
+            f = next((f for f in s.get("findings", []) if str(f["n"]) == x.strip()), None)
+            if not f:
+                die(f"no finding {x}")
+            f["done"] = how
+        w.save(s)
+        return print(f"findings of the critics still open: {len(critics.standing(s))}")
+    if a.answers:
+        s = copy.deepcopy(w.spec)
+        for f in a.answers:
+            if not Path(f).exists() and (w.dir / "answers" / Path(f).name).exists():
+                die(f"{f} was taken in before. 'review --list' prints what is still to reword")
+            got = load(f)
+            err, gone = critics.take(w.index, s, got) if isinstance(got, dict) and "findings" in got else (words.take(s, got), [])
+            if err:
+                die(f"{f}: {err}")
+            for r in gone:
+                print(f"left out, because {r['proof']!r} is no line of the repo: {r['at']}: {r['code']}")
+        w.save(s)
+        for f in a.answers:
+            if Path(f).resolve().parent == (w.dir / "review").resolve():  # so that it can't be fed in twice
+                (w.dir / "answers").mkdir(exist_ok=True)  # and out of sight of the next helpers
+                Path(f).replace(w.dir / "answers" / Path(f).name)
+    if a.answers or a.list:
+        return verdicts(w)
+    if len(w.spec["boards"]) < len(w.spec["plan"]):
+        die("draw every board first, so that each helper reads the whole set")
+    stands = words.findings(w.index, w.spec)
+    if stands:
+        die(f"{len(stands)} faults stand out already. Fix those first, they cost no helper: run 'words'")
+    cmd_render(argparse.Namespace(only=None, landscape=False, canvas=False), w)
+    no = {b["id"]: n for n, b in enumerate(w.spec["plan"], 1)}
+    folder = (w.dir / "review").resolve()
+    n = words.briefs(w.index, w.spec, folder, {i: (w.dir / f"out/{w.index.name}-{k}-{i}.png").resolve() for i, k in no.items()})
+    if critics.standing(w.spec):
+        print(f"{len(critics.standing(w.spec))} findings of the critics are still open: see 'review --list'. New briefs for them come when those are settled.")
+    else:
+        n |= critics.briefs(w.index, w.spec, folder, (w.dir / "out").resolve())
+    if not any(n.values()):
+        return print("everything has been read as it stands")
+    for by, k in n.items():
+        if k:
+            print(f"{folder / by}.md  {k} {'pictures to criticise' if by in critics.ANGLES else 'to read'}")
+    print("Give each file to a fresh helper of its own that has seen nothing of this work. Tell it only: follow this file. Then: review "
+          + " ".join(str(folder / f"{by}.json") for by, k in n.items() if k))
 
 
 def cmd_tell(a, w: Work):
@@ -191,17 +338,21 @@ def cmd_tell(a, w: Work):
 
 def cmd_put(a, w: Work):
     got = load(a.file)
-    put(a, w, got if isinstance(got, list) else [got])
+    got = got["boards"] if isinstance(got, dict) and "boards" in got else got if isinstance(got, list) else [got]
+    put(a, w, [{k: v for k, v in b.items() if not k.startswith("_")} for b in got])  # so that boards copied from spec.json are fine as they are
 
 
 def put(a, w, boards):
     """All of the given boards or none, so blocks can move from one to another."""
     from .layout import place, scene
+    plain = lambda x: {k: v if k in ("code", "covers", "at", "to_at", "when_at") else plain(v) for k, v in x.items()} if isinstance(x, dict) else \
+        [plain(v) for v in x] if isinstance(x, list) else re.sub(r"`([^`]+)`", r"'\1'", x) if isinstance(x, str) else x
+    boards = plain(boards)  # a picture has no code font, so `send` is drawn as 'send'
     ids = {b.get("id") for b in boards}
     if not ids <= {b["id"] for b in w.spec["plan"]} or len(ids) != len(boards):
         die(f"board id must be in the plan: {[b['id'] for b in w.spec['plan']]}")
     who, olds = ", ".join(sorted(ids)), {b["id"]: b for b in w.spec["boards"]}
-    lost_words = []
+    lost_words, twice = [], []
     for b in boards:  # words given earlier stay, except about lines that the new board has its own words for
         had = {k["id"]: k["forks"] for k in olds.get(b["id"], {"blocks": []})["blocks"] if k.get("forks")}
         for k in b.get("blocks", []):
@@ -210,11 +361,18 @@ def put(a, w, boards):
             fits = Checker(w.index, {"boards": []})
             scope = [fits.scope({"code": k.get(x) or []})[1] for x in ("code", "covers")]
             kept = []
-            for f in had[k["id"]]:
-                at = [x for x in f["at"] if any(own(*fits.cite(x)) for own in scope)]
+            for f in unsaid(had[k["id"]], k.get("forks")):
+                at = [x for x in f["at"] for c in [fits.cite(x)] if c and w.index.line(*c).strip() and any(own(*c) for own in scope)]
                 lost_words += [x for x in f["at"] if x not in at]
                 kept += [{**f, "at": at}] if at else []
-            if isinstance(k.get("forks", []), list) and all(isinstance(f, dict) and f.get("says") and isinstance(f.get("at"), list) for f in k.get("forks", [])):
+            for new_ in k.get("forks", []) if isinstance(k.get("forks", []), list) else ():
+                for f in kept if isinstance(new_, dict) and new_.get("says") and new_["says"] not in [x["says"] for x in had[k["id"]]] else ():
+                    if not set(f["at"]) & set(new_.get("at") or ()) and SequenceMatcher(None, f["says"], new_["says"]).ratio() > .7:
+                        twice.append(f"{b['id']}.{k['id']}: \"{f['says']}\" stays at {', '.join(f['at'])}, beside your new \"{new_['says']}\". If you moved it, give the old line \"says\": \"\"")
+            if isinstance(k.get("forks", []), list) and all(isinstance(f, dict) and isinstance(f.get("says"), str) and isinstance(f.get("at"), list) for f in k.get("forks", [])):
+                now_ = {x for f in k.get("forks", []) for x in f["at"]}
+                twice += [f"{b['id']}.{k['id']}: \"{f['says']}\" stays at {', '.join(x for x in f['at'] if x not in now_)}: you gave new words only for {', '.join(x for x in f['at'] if x in now_)}"
+                          for f in kept if set(f["at"]) & now_ and set(f["at"]) - now_]
                 k["forks"] = merge(kept, k.get("forks", []))
     new = copy.deepcopy(w.spec)
     order = [b["id"] for b in new["plan"]]
@@ -228,11 +386,15 @@ def put(a, w, boards):
             warns.append(f"[{b['id']}] also needs work, run 'recheck'")
         else:
             b["_proofs"] = proofs
+            if b["id"] in ids:
+                b["_lines"] = cited(ck, b)
             problems += [f"[{b['id']}] {x}" for x in e]
         warns += [f"[{b['id']}] {x}" for x in wn if b["id"] in ids]
     if problems:
         w.note(event="rejected", board=who, why="code", problems=problems)
-        die("REJECTED, nothing was changed. The code does not support this:\n - " + "\n - ".join(problems))
+        size = [x for x in problems if " characters" in x]
+        rest = [x for x in problems if x not in size]
+        die("REJECTED, nothing was changed." + (" The code does not support this:\n - " + "\n - ".join(rest) if rest else "") + ("\nToo long or too short:\n - " + "\n - ".join(size) if size else ""))
     was_drawn = {b["id"]: json.dumps(scene(w.spec, b, b.get("_proofs", []))) for b in w.spec["boards"] if b.get("_m")}
     drawn = {b["id"]: scene(new, b, b["_proofs"]) for b in new["boards"]}
     todo = [b for b in new["boards"] if b["id"] in ids or was_drawn.get(b["id"]) != json.dumps(drawn[b["id"]])]
@@ -258,11 +420,12 @@ def put(a, w, boards):
         lost = pairs(old, "proven") & pairs(mine, "inferred")
         if lost:
             worse.append(f"[{mine['id']}] a proven arrow would become a guess: {sorted(lost)[0]}")
-        if size(mine) <= size(old) and now["missing"] >= was["missing"] and mine["_m"]["cost"] > old["_m"]["cost"] * 1.02:
+        cured = len(pairs(mine, "inferred")) < len(pairs(old, "inferred")) or Checker(w.index, w.spec).board(old)[0] or w.spec.get("findings")
+        if not cured and size(mine) <= size(old) and now["missing"] >= was["missing"] and mine["_m"]["cost"] > old["_m"]["cost"] * 1.02:
             worse.append(f"[{mine['id']}] the layout would get worse (cost {old['_m']['cost']} -> {mine['_m']['cost']}) with nothing gained")
     if worse and not a.force:
         w.note(event="reverted", board=who, why=worse)
-        die("REVERTED, the earlier version is kept: " + "; ".join(worse) + "\nUse --force \"reason\" if the change fixes a mistake.")
+        die("REVERTED, nothing was changed" + (f" on any of the {len(boards)} boards" if len(boards) > 1 else "") + ": " + "; ".join(worse) + "\nUse --force \"reason\" if the change fixes a mistake.")
     w.save(new)
     for mine in boards:
         st = [p["status"] for p in mine["_proofs"]]
@@ -271,13 +434,25 @@ def put(a, w, boards):
         print(f"ACCEPTED {mine['id']}: {len(mine['blocks'])} blocks, {st.count('proven')} arrows proven, {st.count('inferred')} inferred, "
               f"{st.count('pending')} waiting for another board. Crossings {mine['_m']['cross']}, size {mine['_m']['w']}x{mine['_m']['h']}.")
         for p in mine["_proofs"]:  # what the harness understood, so a wrong match can be spotted
+            ar = mine["arrows"][p["arrow"]]
+            if (yes := ck.side(ar, p)) and re.match(r"(yes|no)\b", ar.get("when", "")):
+                print(f"   {ar['from']} -> {ar['to']}, \"{ar['when']}\", runs if this is {str(yes[0]).lower()}: {yes[1]}")
+            if p["status"] == "proven" and ar["kind"] == "next" and ar.get("at") == ar.get("to_at"):
+                print(f"   {ar['from']} -> {ar['to']}: both on {ar['at']}, so check yourself which of the two runs first")
+            if p["status"] == "proven" and "handed over" in p["evidence"][max(0, len(p.get("through") or []))]["note"] and not (ar.get("when") or ar.get("label")):
+                print(f"   {ar['from']} -> {ar['to']} hands a function over and doesn't run it yet. Say when it runs in the label, such as \"runs during the save\"")
             if p["status"] == "proven" and p.get("through"):
                 ar = mine["arrows"][p["arrow"]]
                 print(f"   {ar['from']} -> {ar['to']} goes through {', '.join(p['through'])}" + (" (starting or ending in a covered helper)" if p.get("helper") else ""))
     if lost_words:
-        print(f"   note: words about {', '.join(lost_words[:6])} are gone, those lines are no longer in their block")
-    for x in warns:
+        print(f"   note: words about {', '.join(lost_words[:6])} are gone: those lines are not in the block any more")
+    for x in warns + twice:
         print("   note:", x)
+    talk = [f for f in words.findings(w.index, new) if f[0].split(".")[0].split(":")[0] in ids]
+    for ref, what, _ in talk[:6]:
+        print(f"   wording: {ref}  {what}")
+    if len(talk) > 6:
+        print(f"   wording: ... and {len(talk) - 6} more, see them with 'words'")
     untold = [r for r in Forks(w.index, new).report()[1] if r["state"] == "open"]
     here = [r for r in untold if r["block"].split(".")[0] in ids]
     print(f"Flow missing so far: {now['missing']}%. Path splits not shown yet: {len(here)} on {'this picture' if len(ids) == 1 else 'these pictures'}, {len(untold)} in all. Run 'gaps' to see them.")
@@ -326,6 +501,8 @@ def alone(spec):
     ids = [b["id"] for b in spec["boards"]]
     into = {a["to"].split(".")[0] if "." in a["to"] else b["id"] for b in spec["boards"] for a in b.get("arrows", [])
             if ("." in a["to"] and a["to"].split(".")[0] != b["id"]) or ("." in a["from"] and a["from"].split(".")[0] != b["id"])}
+    into |= {b["id"] for b in spec["boards"] for k in b["blocks"] if outside(k) and any(a["from"] == k["id"] for a in b["arrows"])
+             and not any(a["to"] == k["id"] for a in b["arrows"])}  # begins with the reader's own code or another program
     start = (spec.get("path") or {}).get("from", "").split(".")[0]
     first = (spec.get("plan") or [{}])[0].get("id")
     return [f"note: no other picture leads to '{x}', so readers find no way into it. Add an arrow from where it begins, unless it really starts by itself" for x in ids
@@ -410,6 +587,10 @@ def cmd_recheck(a, w: Work):
     ck, bad = Checker(w.index, w.spec), 0
     for b in w.spec["boards"]:
         e, _, b["_proofs"] = ck.board(b)
+        was, now_ = b.get("_lines") or {}, cited(ck, b)
+        e += [f"the sentence \"{f['says']}\" (block {k['id']}) cites {x}, which has changed. Before: {was[x][:90]!r}. Now: {now_.get(x, '')[:90]!r}. Read it again, and give the sentence its right line"
+              for k in b["blocks"] for f in k.get("forks") or [] for x in f["at"] if x in was and was[x] != now_.get(x, "")]
+        b["_lines"] = {**now_, **was} if e else now_
         bad += len(e)
         print(f"{b['id']}: " + ("still true" if not e else "\n - " + "\n - ".join(e)))
         for p in b["_proofs"]:
@@ -432,6 +613,23 @@ def cmd_finish(a, w: Work):
     if n["open"]:
         bad.append(f"{n['open']} places where the path splits are not shown (see 'gaps')")
     bad += loose(w.spec)
+    talk = words.findings(w.index, w.spec)
+    if talk:
+        bad.append(f"{len(talk)} faults in the wording (see 'words'), such as {talk[0][0]}: {talk[0][1]}")
+    since = {}
+    if not a.unread:
+        for by, (unread, open_, changed) in words.reviewed(w.spec).items():
+            since[by] = len(changed)
+            if unread:
+                bad.append(f"{len(unread)} texts were never read by a fresh {by} (see 'review'), such as {', '.join(unread[:5])}")
+            if open_:
+                bad.append(f"{len(open_)} texts still have the words that the {by} found fault with. Reword them, or keep one with: words --keep {open_[0][0]} \"reason\"")
+        for by in critics.ANGLES:
+            if by not in (w.spec.get("critics") or {}):
+                bad.append(f"no critic has looked at the {'arrows' if by == 'arrows' else 'gaps'} (see 'review', {by}.md)")
+        worst = [f for f in critics.standing(w.spec) if f["bad"] != "low"]
+        if worst:
+            bad.append(f"{len(worst)} findings of the critics are not settled (see 'review --list')")
     cmd_render(argparse.Namespace(only=None, landscape=a.landscape, canvas=a.canvas), w)
     print(splits(n))
     for x in alone(w.spec):
@@ -442,6 +640,11 @@ def cmd_finish(a, w: Work):
     print(f"FINISHED: {len(w.spec['boards'])} boards, {n.count('proven')} arrows proven, {n.count('inferred')} inferred. "
           f"Of the flow: {c['drawn']}% drawn, {c['grouped']}% inside wider blocks, {c['skipped']}% skipped on purpose, {c['missing']}% missing. "
           "Now look at the pictures.")
+    if a.unread:
+        left = {by: len(unread) + len(changed) for by, (unread, _, changed) in words.reviewed(w.spec).items()}
+        print("Note: " + " and ".join(f"no {by} has read {n} of the texts as they stand" for by, n in left.items()) + ". Say so when you hand the pictures over.")
+    elif any(since.values()):
+        print("Note: " + " and ".join(f"{n} texts were reworded after the last {by} read them" for by, n in since.items() if n) + ". Another 'review' covers only those.")
     if c["skipped"] > MAX_SKIPPED:
         print(f"Note: {c['skipped']}% was skipped on your word alone, so '{c['missing']}% missing' proves little. Read a sample of the skipped files "
               "and ask of each: does this run for an ordinary request, and does no block mention it? Then draw it, or name it in a block.")
@@ -469,11 +672,16 @@ def main():
     x = s.add_parser("plan", help="save title, entries and list of boards"); x.add_argument("file")
     x = s.add_parser("put", help="add or replace one board, if it passes"); x.add_argument("file"); x.add_argument("--force", metavar="REASON")
     x = s.add_parser("tell", help="say in words what smaller branches inside a block do"); x.add_argument("file"); x.add_argument("--force", metavar="REASON")
+    x = s.add_parser("terms", help="explain the repo's own words, or list them"); x.add_argument("file", nargs="?")
+    x = s.add_parser("words", help="wording that stands out: unexplained words, vague titles, questions with one answer"); x.add_argument("--board", help="only this picture")
+    x.add_argument("--keep", metavar="BOARD.BLOCK", help="leave the wording there as it is"); x.add_argument("why", nargs="?", default="")
+    x = s.add_parser("review", help="briefs for a fresh reader, a checker and two critics; with their answers, what to reword and what to settle"); x.add_argument("answers", nargs="*"); x.add_argument("--list", action="store_true", help="print what is still to reword and to settle"); x.add_argument("--settle", nargs="+", metavar="N", help="N,N \"what you changed, or why not\": settle findings of the critics")
     x = s.add_parser("gaps", help="what the flow uses that is not drawn"); x.add_argument("--limit", type=int, default=30, help="how many to list of each (30)"); x.add_argument("--board", help="only this picture's branches")
     x = s.add_parser("skip", help="leave code or one branch (FILE:LINE) out, with a reason"); x.add_argument("code"); x.add_argument("why", nargs="?", default=""); x.add_argument("--undo", action="store_true")
     x = s.add_parser("render", help="write the pictures"); x.add_argument("--only", nargs="*"); extras(x)
     s.add_parser("recheck", help="test the saved diagram again, after the code changed")
-    extras(s.add_parser("finish", help="final gate, then write everything"))
+    x = s.add_parser("finish", help="final gate, then write everything"); extras(x)
+    x.add_argument("--unread", action="store_true", help="finish without a review, when no fresh helper can be started")
     a = p.parse_args()
     if a.cmd == "setup":
         from .fonts import NODE
@@ -482,10 +690,10 @@ def main():
         return cmd_index(a)
     if not (Path(a.work) / "index.json").exists():
         die(f"no index in {a.work}; run: truearrow -w {a.work} index <repo>")
-    if a.cmd in ("plan", "put", "tell", "skip", "recheck") and fcntl:  # one writer at a time
+    if a.cmd in ("plan", "put", "tell", "skip", "recheck", "terms", "words", "review") and fcntl:  # one writer at a time
         lock = open(Path(a.work) / ".lock", "w")
         fcntl.flock(lock, fcntl.LOCK_EX)
     w = Work(a.work)
-    if a.cmd in ("put", "tell", "gaps", "skip", "render", "recheck", "finish") and not w.spec:
+    if a.cmd in ("put", "tell", "gaps", "skip", "render", "recheck", "finish", "terms", "words", "review") and not w.spec:
         die("save a plan first")
     globals()["cmd_" + a.cmd](a, w)

@@ -1,297 +1,316 @@
 {
- "id": "trip",
- "title": "The whole trip",
- "says": "The path one message takes, from your chat app to the agent and back. The other pictures zoom in on each part.",
- "blocks": [
-  {
-   "id": "you",
-   "title": "You, in a chat app",
-   "text": "Telegram, Slack, email, the web page and many more",
-   "kind": "person"
-  },
-  {
-   "id": "receive",
-   "title": "Take the message in",
-   "text": "Each chat app has a connector. It checks you are allowed to talk to the agent",
-   "kind": "step",
-   "code": [
-    "nanobot/channels/base.py:BaseChannel._handle_message"
-   ]
-  },
-  {
-   "id": "queue",
-   "title": "Incoming queue",
-   "text": "One waiting list shared by every chat app",
-   "kind": "queue",
-   "code": [
-    "nanobot/bus/queue.py:MessageBus.publish_inbound",
-    "nanobot/bus/queue.py:MessageBus.consume_inbound"
-   ]
-  },
-  {
-   "id": "line",
-   "title": "Give each chat its own line",
-   "text": "Messages in one chat are handled in order. Different chats can run at the same time",
-   "kind": "step",
-   "code": [
-    "nanobot/agent/loop.py:AgentLoop.run",
-    "nanobot/agent/loop.py:AgentLoop._dispatch_inbound",
-    "nanobot/agent/loop.py:AgentLoop._run_session_queue"
-   ],
-   "forks": [
+  "id": "trip",
+  "title": "From chat message to reply",
+  "says": "One message from the chat app to the agent and back. The other pictures show each part in detail.",
+  "blocks": [
     {
-     "says": "Looks for the next message all the time, until the program stops",
-     "at": [
-      "nanobot/agent/loop.py:584",
-      "nanobot/agent/loop.py:588",
-      "nanobot/agent/loop.py:593",
-      "nanobot/agent/loop.py:606"
-     ]
+      "id": "you",
+      "title": "User in a chat app",
+      "text": "Telegram, Slack, email, the web page and others",
+      "kind": "person"
     },
     {
-     "says": "If reading the queue goes wrong, it notes that and carries on",
-     "at": [
-      "nanobot/agent/loop.py:592",
-      "nanobot/agent/loop.py:599"
-     ]
+      "id": "receive",
+      "title": "Check if the sender is allowed",
+      "text": "Each channel has its own list of users who may write to the agent, or accepts everyone",
+      "kind": "step",
+      "code": [
+        "nanobot/channels/base.py:BaseChannel._handle_message"
+      ]
     },
     {
-     "says": "If the chat changed meanwhile or too much is waiting, you get an error notice",
-     "at": [
-      "nanobot/agent/loop.py:608",
-      "nanobot/agent/loop.py:611"
-     ]
+      "id": "queue",
+      "title": "Inbound message queue",
+      "text": "One in-memory queue for the messages from all channels",
+      "kind": "queue",
+      "code": [
+        "nanobot/bus/queue.py:MessageBus.publish_inbound",
+        "nanobot/bus/queue.py:MessageBus.consume_inbound"
+      ]
+    },
+    {
+      "id": "line",
+      "title": "Assign each session its own worker",
+      "text": "A worker handles the messages of one session in order. Different sessions can run in parallel",
+      "kind": "step",
+      "code": [
+        "nanobot/agent/loop.py:AgentLoop.run",
+        "nanobot/agent/loop.py:AgentLoop._dispatch_inbound",
+        "nanobot/agent/loop.py:AgentLoop._run_session_queue"
+      ],
+      "forks": [
+        {
+          "says": "Waits for messages in a loop until the program shuts down",
+          "at": [
+            "nanobot/agent/loop.py:584",
+            "nanobot/agent/loop.py:588",
+            "nanobot/agent/loop.py:593",
+            "nanobot/agent/loop.py:606"
+          ]
+        },
+        {
+          "says": "Logs an error while reading the queue, then goes on",
+          "at": [
+            "nanobot/agent/loop.py:592",
+            "nanobot/agent/loop.py:599"
+          ]
+        },
+        {
+          "says": "Rejects the message with an error notice if the session changed or its storage is busy",
+          "at": [
+            "nanobot/agent/loop.py:608",
+            "nanobot/agent/loop.py:611"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "build",
+      "title": "Prepare the context for the model",
+      "text": "Loads the session history, adds facts such as the workspace path, and saves the user's message to the history",
+      "kind": "step",
+      "code": [
+        "nanobot/agent/loop.py:AgentLoop._build_turn"
+      ],
+      "forks": [
+        {
+          "says": "Uses the model set for this session, unless the caller already chose one",
+          "at": [
+            "nanobot/agent/loop.py:1624"
+          ]
+        },
+        {
+          "says": "Only a user's message gets extra facts and is saved before the model request",
+          "at": [
+            "nanobot/agent/loop.py:1641",
+            "nanobot/agent/loop.py:1670"
+          ]
+        },
+        {
+          "says": "Saves a new session before the model request",
+          "at": [
+            "nanobot/agent/loop.py:1678"
+          ]
+        },
+        {
+          "says": "If the provider can resume its stored conversation, adds the new message to that",
+          "at": [
+            "nanobot/agent/loop.py:1644"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "loop",
+      "title": "Run the agent loop",
+      "text": "Sends the context to the model, runs the tools it calls, and repeats until it gives a final answer",
+      "kind": "step",
+      "code": [
+        "nanobot/agent/loop.py:AgentLoop._run_turn",
+        "nanobot/agent/runner.py:AgentRunner._run_core"
+      ],
+      "forks": [
+        {
+          "says": "After an empty response, asks the model again",
+          "at": [
+            "nanobot/agent/runner.py:692"
+          ]
+        },
+        {
+          "says": "Saves the final answer as a checkpoint at once, so that a restart can't lose it",
+          "at": [
+            "nanobot/agent/runner.py:741"
+          ]
+        },
+        {
+          "says": "If the model request fails, the loop goes on only if a new message arrived",
+          "at": [
+            "nanobot/agent/runner.py:782",
+            "nanobot/agent/runner.py:794"
+          ]
+        },
+        {
+          "says": "Shows the model's reasoning if it was not streamed already",
+          "at": [
+            "nanobot/agent/runner.py:662"
+          ]
+        },
+        {
+          "says": "Sends the last part of a long answer at once if it was not streamed",
+          "at": [
+            "nanobot/agent/runner.py:727"
+          ]
+        },
+        {
+          "says": "If the model fails, keeps the text that was already streamed",
+          "at": [
+            "nanobot/agent/runner.py:750"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "model",
+      "title": "AI model",
+      "text": "Claude, GPT or another model from the settings",
+      "kind": "model"
+    },
+    {
+      "id": "tools",
+      "title": "Run the tool calls",
+      "text": "The tools read and edit files, run commands, search the web or send messages",
+      "kind": "tool",
+      "code": [
+        "nanobot/agent/tools/execution.py:execute_tool_calls"
+      ],
+      "forks": [
+        {
+          "says": "If the turn is cancelled, for example by /stop, cancels the tools that still run",
+          "at": [
+            "nanobot/agent/tools/execution.py:96",
+            "nanobot/agent/tools/execution.py:123"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "save",
+      "title": "Save the turn to the database",
+      "text": "Writes the new messages of the turn to the session history in SQLite",
+      "kind": "database",
+      "code": [
+        "nanobot/agent/loop.py:AgentLoop._persist_turn",
+        "nanobot/session/sqlite_store.py:SqliteSessionStore.save"
+      ],
+      "forks": [
+        {
+          "says": "Saves nothing if the caller asked not to save the turn",
+          "at": [
+            "nanobot/agent/loop.py:1764"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "send",
+      "title": "Send the reply to the chat app",
+      "text": "Puts the reply in the outbound queue, then passes it to the channel of the chat app",
+      "kind": "step",
+      "code": [
+        "nanobot/agent/loop.py:AgentLoop._prepare_outbound",
+        "nanobot/agent/turn_delivery.py:TurnDelivery.complete",
+        "nanobot/channels/manager.py:ChannelManager._dispatch_outbound_loop"
+      ]
     }
-   ]
-  },
-  {
-   "id": "build",
-   "title": "Build the context",
-   "text": "Gathers what the model needs: instructions, memory, past chat and your new message",
-   "kind": "step",
-   "code": [
-    "nanobot/agent/loop.py:AgentLoop._build_turn"
-   ],
-   "forks": [
+  ],
+  "arrows": [
     {
-     "says": "Picks this chat's model, unless one was already chosen",
-     "at": [
-      "nanobot/agent/loop.py:1624"
-     ]
+      "from": "you",
+      "to": "receive",
+      "kind": "outside",
+      "at": "nanobot/channels/base.py:254",
+      "main": true
     },
     {
-     "says": "Only a message from outside gets extra facts and is saved right away",
-     "at": [
-      "nanobot/agent/loop.py:1641",
-      "nanobot/agent/loop.py:1670"
-     ]
+      "from": "receive",
+      "to": "queue",
+      "kind": "call",
+      "at": "nanobot/channels/base.py:283",
+      "main": true
     },
     {
-     "says": "A chat that is still new is saved first, before the model is asked",
-     "at": [
-      "nanobot/agent/loop.py:1678"
-     ]
+      "from": "queue",
+      "to": "line",
+      "kind": "return",
+      "at": "nanobot/agent/loop.py:587",
+      "main": true
     },
     {
-     "says": "If the model service's own record of this chat still fits, your message is added to that",
-     "at": [
-      "nanobot/agent/loop.py:1644"
-     ]
+      "from": "line",
+      "to": "build",
+      "kind": "call",
+      "main": true
+    },
+    {
+      "from": "build",
+      "to": "loop",
+      "kind": "next",
+      "at": "nanobot/agent/loop.py:1424",
+      "to_at": "nanobot/agent/loop.py:1426",
+      "main": true
+    },
+    {
+      "from": "loop",
+      "to": "model",
+      "kind": "outside",
+      "at": "nanobot/agent/runner.py:636",
+      "label": "context and tool definitions"
+    },
+    {
+      "from": "model",
+      "to": "loop",
+      "kind": "outside",
+      "at": "nanobot/agent/runner.py:636",
+      "label": "answer or tool calls"
+    },
+    {
+      "from": "loop",
+      "to": "tools",
+      "kind": "call",
+      "when": "model calls tools",
+      "when_at": "nanobot/agent/runner.py:667"
+    },
+    {
+      "from": "tools",
+      "to": "loop",
+      "kind": "return",
+      "label": "tool results"
+    },
+    {
+      "from": "loop",
+      "to": "save",
+      "kind": "next",
+      "at": "nanobot/agent/loop.py:1426",
+      "to_at": "nanobot/agent/loop.py:1434",
+      "main": true
+    },
+    {
+      "from": "save",
+      "to": "send",
+      "kind": "next",
+      "at": "nanobot/agent/loop.py:1434",
+      "to_at": "nanobot/agent/loop.py:1435",
+      "main": true
+    },
+    {
+      "from": "send",
+      "to": "you",
+      "kind": "outside",
+      "at": "nanobot/channels/manager.py:985",
+      "main": true
+    },
+    {
+      "from": "receive",
+      "to": "end",
+      "kind": "end",
+      "at": "nanobot/channels/base.py:263",
+      "ends": "message dropped",
+      "when": "sender not allowed",
+      "when_at": [
+        "nanobot/channels/base.py:254"
+      ]
+    },
+    {
+      "from": "line",
+      "to": "end",
+      "kind": "end",
+      "at": "nanobot/agent/loop.py:632",
+      "ends": "handled without the model",
+      "when": "most commands, such as /help",
+      "when_at": [
+        "nanobot/agent/loop.py:630",
+        "nanobot/agent/loop.py:639"
+      ]
     }
-   ]
-  },
-  {
-   "id": "loop",
-   "title": "Run the agent loop",
-   "text": "Asks the model, runs the tools it wants, and asks again until there is an answer",
-   "kind": "step",
-   "code": [
-    "nanobot/agent/loop.py:AgentLoop._run_turn",
-    "nanobot/agent/runner.py:AgentRunner._run_core"
-   ],
-   "forks": [
-    {
-     "says": "After an empty answer, it asks again",
-     "at": [
-      "nanobot/agent/runner.py:692"
-     ]
-    },
-    {
-     "says": "The answer is noted down at once, so a restart can't lose it",
-     "at": [
-      "nanobot/agent/runner.py:741"
-     ]
-    },
-    {
-     "says": "If the model fails, a new message from you still gets a fresh go",
-     "at": [
-      "nanobot/agent/runner.py:782",
-      "nanobot/agent/runner.py:794"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "model",
-   "title": "The AI model",
-   "text": "Claude, GPT or another model you chose",
-   "kind": "model"
-  },
-  {
-   "id": "tools",
-   "title": "Use tools",
-   "text": "Read files, run commands, search the web, send messages",
-   "kind": "tool",
-   "code": [
-    "nanobot/agent/tools/execution.py:execute_tool_calls"
-   ],
-   "forks": [
-    {
-     "says": "If you send /stop, tools that are still running are cancelled",
-     "at": [
-      "nanobot/agent/tools/execution.py:96",
-      "nanobot/agent/tools/execution.py:123"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "save",
-   "title": "Save the exchange",
-   "text": "Writes the whole turn into this chat's history, a small database file",
-   "kind": "database",
-   "code": [
-    "nanobot/agent/loop.py:AgentLoop._persist_turn",
-    "nanobot/session/sqlite_store.py:SqliteSessionStore.save"
-   ],
-   "forks": [
-    {
-     "says": "Nothing is saved if the chat is one that shouldn't be kept",
-     "at": [
-      "nanobot/agent/loop.py:1764"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "send",
-   "title": "Send the reply",
-   "text": "Queues the answer and hands it to the right chat app",
-   "kind": "step",
-   "code": [
-    "nanobot/agent/loop.py:AgentLoop._prepare_outbound",
-    "nanobot/agent/turn_delivery.py:TurnDelivery.complete",
-    "nanobot/channels/manager.py:ChannelManager._dispatch_outbound_loop"
-   ]
-  }
- ],
- "arrows": [
-  {
-   "from": "you",
-   "to": "receive",
-   "kind": "outside",
-   "at": "nanobot/channels/base.py:254",
-   "main": true
-  },
-  {
-   "from": "receive",
-   "to": "queue",
-   "kind": "call",
-   "at": "nanobot/channels/base.py:283",
-   "main": true
-  },
-  {
-   "from": "queue",
-   "to": "line",
-   "kind": "return",
-   "at": "nanobot/agent/loop.py:587",
-   "main": true
-  },
-  {
-   "from": "line",
-   "to": "build",
-   "kind": "call",
-   "main": true
-  },
-  {
-   "from": "build",
-   "to": "loop",
-   "kind": "next",
-   "at": "nanobot/agent/loop.py:1424",
-   "to_at": "nanobot/agent/loop.py:1426",
-   "main": true
-  },
-  {
-   "from": "loop",
-   "to": "model",
-   "kind": "outside",
-   "at": "nanobot/agent/runner.py:636",
-   "label": "context and tool list"
-  },
-  {
-   "from": "model",
-   "to": "loop",
-   "kind": "outside",
-   "at": "nanobot/agent/runner.py:636",
-   "label": "answer or tool requests"
-  },
-  {
-   "from": "loop",
-   "to": "tools",
-   "kind": "call",
-   "when": "model asks for tools",
-   "when_at": "nanobot/agent/runner.py:667"
-  },
-  {
-   "from": "tools",
-   "to": "loop",
-   "kind": "return",
-   "label": "results"
-  },
-  {
-   "from": "loop",
-   "to": "save",
-   "kind": "next",
-   "at": "nanobot/agent/loop.py:1426",
-   "to_at": "nanobot/agent/loop.py:1434",
-   "main": true
-  },
-  {
-   "from": "save",
-   "to": "send",
-   "kind": "next",
-   "at": "nanobot/agent/loop.py:1434",
-   "to_at": "nanobot/agent/loop.py:1435",
-   "main": true
-  },
-  {
-   "from": "send",
-   "to": "you",
-   "kind": "outside",
-   "at": "nanobot/channels/manager.py:985",
-   "main": true
-  },
-  {
-   "from": "receive",
-   "to": "end",
-   "kind": "end",
-   "at": "nanobot/channels/base.py:263",
-   "ends": "goes no further",
-   "when": "you are not allowed",
-   "when_at": [
-    "nanobot/channels/base.py:254"
-   ]
-  },
-  {
-   "from": "line",
-   "to": "end",
-   "kind": "end",
-   "at": "nanobot/agent/loop.py:632",
-   "ends": "answered without the model",
-   "when": "a command such as /stop",
-   "when_at": [
-    "nanobot/agent/loop.py:630"
-   ]
-  }
- ]
+  ]
 }

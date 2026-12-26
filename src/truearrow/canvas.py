@@ -1,6 +1,6 @@
 """One page with every picture on it, joined up where one goes on in another. Drag to move, scroll or pinch to zoom.
 
-The pictures are placed as usual, with their signposts on the rim. They stand in rows, and a line runs from each "go to"
+The pictures are placed as usual, with their signposts on the rim. They stand in rows, and a line runs from each "see picture"
 signpost through the gaps between the pictures to the matching "from" signpost. No line runs through a picture.
 """
 from __future__ import annotations
@@ -13,6 +13,7 @@ from .fonts import css_faces, width, wrap
 from .layout import place, route, scene
 from .lint import _cross, _segs, measure
 from .render import LOOK, SHEET, SHEET_CSS, _detail, css, draw, esc, key, looks, numbered
+from .words import terms_on
 
 RIM, BAND, TRACK, EDGE = 14, 46, 13, 26      # space inside a frame, its title strip, between two lines, beside a frame
 
@@ -20,7 +21,7 @@ RIM, BAND, TRACK, EDGE = 14, 46, 13, 26      # space inside a frame, its title s
 def canvas(spec, across=False):
     """Everything placed on one plane: nodes, edges, joins between pictures and frames, plus its measurements."""
     boards = spec["boards"]
-    placed = [p for p, _ in place([scene(spec, b, b.get("_proofs", [])) for b in boards], across, pin=True)]
+    placed = [p for p, _ in place([scene(spec, b, b.get("_proofs", []), fold=False) for b in boards], across, pin=True)]
     frames = [{"id": b["id"], "n": n, "title": f"{n}. {b['title']}", "p": p, "w": p["w"] + 2 * RIM, "h": p["h"] + 2 * RIM + BAND, "tx": RIM + 6}
               for (n, b), p in zip(numbered(spec), placed)]
     joins = _joins(spec, frames, across)
@@ -213,6 +214,9 @@ def canvas_page(spec, repo_url, commit, forks, across=False):
                     + "".join(f'<text x="{f["x"] + f["w"] / 2:.0f}" y="{mid + big * (1.15 * i + .9):.0f}" font-size="{big:.0f}" text-anchor="middle">{esc(l)}</text>'
                               for i, l in enumerate(lines)) + "</g>")
     legend, tall = key(p, 300)
+    terms = dict(x for b in spec["boards"] for x in terms_on(spec, b))
+    words = (f'<div class="words"><p>{esc(spec.get("about", ""))}</p>' + "".join(f"<p><b>{esc(k)}:</b> {esc(v)}</p>" for k, v in sorted(terms.items(), key=lambda x: x[0].lower())) + "</div>"
+             if terms or spec.get("about") else "")
     data = json.dumps({**det, "url": f"{repo_url}/blob/{commit}/" if repo_url and commit else "", "size": [round(p["w"]), round(p["h"])],
                        "trail": trail if done else [], "frames": {f["id"]: [round(f[k]) for k in "xywh"] for f in frames}}).replace("</", "<\\/")
     small = "".join(f'<rect x="{f["x"]:.0f}" y="{f["y"]:.0f}" width="{f["w"]:.0f}" height="{f["h"]:.0f}" rx="20"/>' for f in frames)
@@ -220,7 +224,7 @@ def canvas_page(spec, repo_url, commit, forks, across=False):
     for k, v in {"TITLE": esc(spec["title"]), "FACES": css_faces(), "LOOKS": looks(), "LOOK": LOOK, "CSS": css(lambda k: f"var(--{k})"),
                  "SHEETCSS": SHEET_CSS, "MENU": "".join(f'<option value="{esc(f["id"])}">{esc(f["title"])}</option>' for f in frames),
                  "UNDER": "".join(under), "PICTURES": draw(p, lambda n: n["name"]), "OVER": "".join(over), "SMALL": small,
-                 "W": f'{p["w"]:.0f}', "H": f'{p["h"]:.0f}', "KEYH": str(tall), "KEY": legend, "SHEET": SHEET, "DATA": data}.items():
+                 "W": f'{p["w"]:.0f}', "H": f'{p["h"]:.0f}', "KEYH": str(tall), "KEY": legend, "WORDS": words, "SHEET": SHEET, "DATA": data}.items():
         page = page.replace(f"@@{k}@@", v)
     return page, m
 
@@ -241,7 +245,7 @@ PAGE = r"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name
 #top{top:calc(12px + env(safe-area-inset-top,0px));left:12px;max-width:calc(100vw - 24px)} #top select{max-width:min(330px,calc(100vw - 104px));text-overflow:ellipsis}
 #zoom{right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px))} #zoom button{padding:0;font-size:20px} #zoom #fit{font-size:15px;padding:0 10px}
 #walk{left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));white-space:nowrap} #walk span{min-width:104px;text-align:center;font-size:14px;color:var(--soft)}
-#key{left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:block} #key summary{list-style:none;display:grid;place-items:center} #key summary::-webkit-details-marker{display:none} #key svg{display:block;width:300px;height:auto}
+#key{left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:block} #key summary{list-style:none;display:grid;place-items:center} #key summary::-webkit-details-marker{display:none} #key svg{display:block;width:300px;height:auto} #key[open]{max-height:70vh;overflow:auto;overscroll-behavior:contain} #key .words{width:300px;box-sizing:border-box;padding:4px 14px 12px;font-size:13px;line-height:1.4} #key .words p{margin:6px 0}
 #mini{position:fixed;right:12px;top:12px;z-index:1;width:190px;background:var(--card);border:1px solid var(--edge);border-radius:10px;padding:6px;cursor:pointer} #mini svg{display:block;width:100%;height:auto;max-height:190px}
 #mini[hidden]{display:none} #mini rect{fill:var(--edge)} #mini #seen{fill:var(--accent);fill-opacity:.14;stroke:var(--accent);stroke-width:26}
 @@SHEETCSS@@
@@ -252,7 +256,7 @@ PAGE = r"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name
 <svg id="map" role="application" aria-label="@@TITLE@@. Arrow keys move, plus and minus zoom, 0 shows everything."><g id="world">@@UNDER@@@@PICTURES@@@@OVER@@</g></svg>
 <div class="ui" id="top"><select aria-label="Go to a picture"><option value="">@@TITLE@@</option>@@MENU@@</select><button id="look">Dark</button></div>
 <div id="mini" aria-hidden="true"><svg viewBox="0 0 @@W@@ @@H@@">@@SMALL@@<rect id="seen"/></svg></div>
-<details class="ui" id="key"><summary>Key</summary><svg viewBox="0 0 300 @@KEYH@@" role="img" aria-label="What the lines, colours and shapes mean">@@KEY@@</svg></details>
+<details class="ui" id="key"><summary>Key and words</summary><svg viewBox="0 0 300 @@KEYH@@" role="img" aria-label="What the lines, colours and shapes mean">@@KEY@@</svg>@@WORDS@@</details>
 <div class="ui" id="walk" role="group" aria-label="Follow the main path"><button id="prev" aria-label="Previous step">‹</button><span aria-live="polite">Follow the path</span><button id="next" aria-label="Next step">›</button></div>
 <div class="ui" id="zoom" role="group" aria-label="Zoom"><button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button><button id="fit">Fit</button></div>
 <aside id="sheet" hidden aria-live="polite"></aside>

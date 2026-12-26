@@ -8,13 +8,14 @@ from __future__ import annotations
 
 import re
 
-from .index import WEAK, hide
-from .kinds import EITHER, KINDS, LEAVES, OUTSIDE, outside, shown
+from .index import WEAK, hide, last
+from .kinds import EITHER, KEEPS, KINDS, LEAVES, OUTSIDE, outside, shown
 from .services import named
 
 ARROWS = {"call", "return", "next", "shares", "registry", "outside", "inferred", "end"}
 HOW = {"call": "called directly", "call-by-receiver": "called on an object whose type was worked out",
-       "call-by-unique-name": "called by a name only one function has", "passed-as-value": "handed over as a callback"}
+       "call-by-unique-name": "called by a name only one function has", "passed-as-value": "handed over as a callback, to run later",
+       "runs-handed": "handed in from outside, and this line runs it"}
 MAX_HOPS = 6
 LIMITS = {"title": 34, "text": 110, "label": 30, "board": 40, "says": 120, "ends": 40, "forks": 90, "name": 40}
 
@@ -50,8 +51,8 @@ class Checker:
         return syms, owns, bad
 
     def _near(self, ref):
-        last = re.split(r"[.:/]", ref)[-1].lower().strip("_")
-        near = [i for n, ids in self.ix.byname.items() if last and (last in n.lower() or (len(n) > 4 and n.lower().strip("_") in last)) for i in ids]
+        end = re.split(r"[.:/]", ref)[-1].lower().strip("_")
+        near = [i for n, ids in self.ix.byname.items() if end and (end in n.lower() or (len(n) > 4 and n.lower().strip("_") in end)) for i in ids]
         return f". Did you mean: {', '.join(sorted(near, key=len)[:4])}" if near else ""
 
     def blocks(self):
@@ -110,8 +111,8 @@ class Checker:
                     continue
                 for at in f["at"]:
                     c = self.cite(at)
-                    if not c or c[1] not in self.ix.branches.get(c[0], ()):
-                        err.append(f"{w}: forks: {at} is not the first line of a branch" + (self.ix.near_branch(*c) if c else ""))
+                    if not c or not self.ix.line(*c).strip():
+                        err.append(f"{w}: forks: {at} is no line of code")
                     elif not any(self.ix.sym[x]["file"] == c[0] and self.ix.sym[x]["a"] <= c[1] <= self.ix.sym[x]["b"]
                                  for x in syms | self.scope({"code": b.get("covers", [])})[0]):
                         err.append(f"{w}: forks: {at} is not in the block's code")
@@ -157,6 +158,8 @@ class Checker:
                 proofs.append({"arrow": i, "status": "pending", "why": "the other board is not drawn yet"})
                 continue
             p, e = self.arrow(a, *ends)
+            if not e and a["kind"] == "call" and not (a.get("when") or a.get("label")):
+                e = self.later(p, *ends)
             if e:
                 err.append(f"{w}: {e}")
             else:
@@ -206,6 +209,8 @@ class Checker:
             if not e2:
                 proof, e = p2, None
                 proof["helper"] = True
+            elif re.search(r"is outside|are not inside|is not a line of", e):  # that end was fine through 'covers', so name what is left
+                e = e2
         if e:
             return None, e
         when = []
@@ -221,6 +226,34 @@ class Checker:
         proof["status"] = "inferred" if kind == "inferred" else "proven"
         proof["evidence"] += when
         return proof, None
+
+    def later(self, p, A, B):
+        """A block that holds a function written in place shows work which doesn't run there, if it only hands that function over."""
+        _, own, _ = self.scope(A)
+        f, line = p["evidence"][0]["file"], p["evidence"][0]["line"]
+        for d, how, lines in self.ix.out.get(self.ix.owner(f, line), ()):
+            y = self.ix.sym[d]
+            ran = [f"{self.ix.sym[s]['file']}:{l}" for s, h, ls in self.ix.inn.get(d, ()) for l in ls if h == "runs-handed"]
+            if how == "passed-as-value" and ran and any(abs(l - line) < 4 for l in lines) and own(y["file"], y["a"]) and y["qual"].startswith(self.ix.sym[self.ix.owner(f, line)]["qual"] + "."):
+                return (f"{A['id']} holds the code of {y['qual']}, which doesn't run there: this arrow only hands it over, and {ran[0]} runs it. A reader would think that "
+                        f"the work of {A['id']} is done before {B['id']} starts. Either point {A['id']} at the line that hands it over and give {y['qual']} a block of its own, "
+                        "reached by a 'call' arrow with a label such as \"runs during the save\", or put such a label on this arrow")
+        return None
+
+    def side(self, a, p):
+        """For an arrow with a condition: must the test on that line hold (True) or fail (False) for it? Returns (True or False, the test),
+        or None if the lines don't tell. Of several tests, the one whose own arm the arrow stands in says most."""
+        if not p.get("evidence") or not a.get("when_at"):
+            return None
+        ev = p["evidence"][1 if a["kind"] == "next" and len(p["evidence"]) > 1 else 0]
+        inside, got = lambda r: r and r[0] <= ev["line"] <= r[1], []
+        for c in map(self.cite, a["when_at"] if isinstance(a["when_at"], list) else [a["when_at"]]):
+            for line, kind, yes, yes_ends, no, no_ends, fn, loop, _ in self.ix.splits.get(c[0], ()) if c and c[0] == ev["file"] else ():
+                if line == c[1] and kind == "if" and inside(fn) and ev["line"] > line:
+                    arm = inside(yes) or inside(no)
+                    if arm or yes_ends in ("returns", "raises") or no_ends in ("returns", "raises"):
+                        got.append((not arm, bool(inside(yes)) if arm else yes_ends not in ("returns", "raises"), self.ix.asks(*c)))
+        return min(got, key=lambda x: x[0])[1:] if got else None
 
     def _try(self, a, A, B, ea, eb, kind, covers):
         ends = []
@@ -246,13 +279,20 @@ class Checker:
         return {"evidence": ev, "through": [self.ix.sym[d]["qual"] for _, d, _, _ in p[:-1]]}
 
     def _call(self, a, A, B, fs, fown, ts, town):
+        tops = {h for ref in A.get("code", []) for h in self.ix.find(ref)}
+        inner_ = {t for t in fs & ts if t not in tops}  # B is written inside A's function: A hands it over or calls it
+        if inner_ and not B.get("lines") and not tops & ts:
+            fs = fs - inner_
         if fs & ts and not A.get("lines") and not B.get("lines"):
             return None, ("both blocks stand for the same code. Link the block that goes into detail from where this one is reached, "
                           "or narrow one of the two with 'lines'")
         at = self.cite(a.get("at"))
         if B.get("lines"):  # a piece of a function is reached when the function is
             inner = self.ix.owner(self.ix.sym[next(iter(ts))]["file"], B["lines"][0])
-            if inner in fs:
+            outer = self.ix.owner(self.ix.sym[next(iter(fs))]["file"], (A.get("lines") or [at[1] if at else 0])[0])
+            if inner in fs and outer in fs and inner != outer and self.ix.sym[inner]["kind"] == "func":
+                fs, ts = {outer}, {inner}  # a function written inside the other one: the outer one hands it over or calls it
+            elif inner in fs:
                 return None, "both ends are inside one function: use kind 'next'"
         first = (lambda f, l: (f, l) == at) if at else (lambda f, l: fown(f, l)) if A.get("lines") else None
         if at and not fown(*at):
@@ -262,6 +302,13 @@ class Checker:
         p = self._hops(fs, ts - fs or ts, first, a, 1 + int(a.get("hops", 3)))
         if p:
             return p, None
+        for t in sorted(ts):  # a parameter is called here, and what was handed in for it is the other end
+            for s, how, lines in self.ix.inn.get(t, ()):
+                here = [l for l in lines if fown(self.ix.sym[s]["file"], l) and (not at or at == (self.ix.sym[s]["file"], l))] if how == "runs-handed" and s in fs else []
+                if here:
+                    by = [(self.ix.sym[x]["file"], ls[0], self.ix.sym[x]["qual"]) for x, h, ls in self.ix.inn.get(t, ()) if h == "passed-as-value"]
+                    return {"evidence": [self._ev(self.ix.sym[s]["file"], here[0], f"runs {self.ix.sym[t]['qual']}, which was handed in")]
+                            + [self._ev(f, l, f"{q} hands it over") for f, l, q in by[:1]], "through": []}, None
         if at and self.ix.path(fs, ts - fs or ts, hops=4):
             q = self.ix.path(fs, ts - fs or ts, hops=4)[0]
             return None, (f"nothing on {a['at']} leads to {B['id']}. The chain the graph sees starts at "
@@ -271,6 +318,9 @@ class Checker:
                 if s in fs and how == "one-of":
                     return None, (f"{self.ix.sym[s]['file']}:{lines[0]} calls {self.ix.sym[t]['qual']} or another function that fits the same type; "
                                   "which one is settled at run time. Use 'inferred', cite that line, and say in 'why' what makes it this one")
+                if s in fs and how == "call-by-unique-name":
+                    return None, (f"{self.ix.sym[s]['file']}:{lines[0]} calls something named {last(self.ix.sym[t]['qual'])}, but on what kind of object isn't known: only the "
+                                  "name fits, and it may be a method from outside the repo. Read the line. If it is this one, use 'inferred' and say how you know")
         for ref in a.get("through", []):
             if not self.ix.find(ref):
                 return None, f"'through' names '{ref}', which does not exist{self._near(ref)}"
@@ -286,6 +336,14 @@ class Checker:
 
     def _return(self, a, A, B, fs, fown, ts, town):
         p, e = self._call(a, B, A, ts, town, fs, fown)
+        if e and B.get("lines"):  # it may also land on a later piece of the caller: the call stands above that piece, in the same function
+            f = self.ix.sym[next(iter(ts))]["file"]
+            o = self.ix.owner(f, B["lines"][0])
+            top = self.ix.sym[o]["a"] if o else 0
+            q, e2 = self._call(a, {**B, "lines": [top, B["lines"][0] - 1]}, A, ts, lambda x, l: x == f and top <= l < B["lines"][0] and self.ix.owner(x, l) == o, fs, fown) if o in ts and top < B["lines"][0] else (None, e)
+            if not e2:
+                p, e = q, None
+                p["evidence"].append(self._ev(f, B["lines"][0], "goes on here after the call"))
         if e:
             return None, "a 'return' arrow runs from the code that was called back to its caller, and " + e
         for x in p["evidence"][:1]:
@@ -304,6 +362,23 @@ class Checker:
             common = min(holds, key=lambda i: self.ix.sym[i]["b"] - self.ix.sym[i]["a"]) if holds else None
         if not common:
             return None, f"at ({o1}) and to_at ({o2}) are not inside one function"
+
+        def runs_in(c):  # the function whose run reaches this line. A line that starts `def f` is run by the function around it
+            o = self.ix.owner(*c)
+            while o and self.ix.sym[o]["kind"] == "func" and self.ix.sym[o].get("d", self.ix.sym[o]["a"]) <= c[1] <= self.ix.sym[o]["n"] and o != common:
+                o = min((i for i in self.ix.byfile[c[0]] if i != o and self.ix.sym[i]["a"] <= self.ix.sym[o]["a"] and self.ix.sym[o]["b"] <= self.ix.sym[i]["b"]),
+                        key=lambda i: self.ix.sym[i]["b"] - self.ix.sym[i]["a"], default=None)
+            return o
+        r1, r2 = runs_in(c1), runs_in(c2)
+        if common and self.ix.sym[common]["n"] in (c1[1], c2[1]) and c1[1] != c2[1]:  # from the line `def f` into f
+            r1, r2 = (None, common) if c1[1] == self.ix.sym[common]["n"] else (common, None)
+        if r1 != r2:
+            deep = r2 if r2 and r2 != common or r1 is None else r1
+            who = self.ix.sym[deep]["qual"]
+            ran = [f"{self.ix.sym[s]['file']}:{l}" for s, how, ls in self.ix.inn.get(deep, ()) for l in ls if how in ("runs-handed", "call", "call-by-receiver")]
+            return None, (f"the two lines don't run one after the other: one of them is inside {who}, which only runs when it is called"
+                          + (f" (on {', '.join(ran[:3])})" if ran else "") + ". Draw a 'call' arrow from the block that hands it over or runs it, "
+                          "labelled with when that is, and a 'return' arrow from it to where the caller goes on")
         for who, c, syms, owns in ((A, c1, fs, fown), (B, c2, ts, town)):
             if who.get("lines") and owns(*c):
                 continue
@@ -317,6 +392,19 @@ class Checker:
             loops = [l for l in self.ix.loops.get(c1[0], ()) if l[0] <= c2[1] and c1[1] <= l[1]]
             if not loops:
                 return None, "to_at comes before at and no loop holds both lines, so B does not follow A"
+        for line, what, yes, yes_ends, no, no_ends, fn, loop, _ in self.ix.splits.get(c1[0], ()) if fwd and c1[1] != c2[1] else ():
+            in_ = lambda r, c: bool(r) and r[0] <= c[1] <= r[1] and c[1] > line
+            for arm, stops in ((yes, yes_ends), (no, no_ends)):
+                again = loop and loop[0] < c1[1] and c2[1] <= loop[1]
+                if in_(arm, c1) and not in_(arm, c2) and (stops in ("returns", "raises") or stops in ("breaks", "continues") and what != "case" and loop and c2[1] <= loop[1]):
+                    return None, (f"the two lines never both run: {c1[0]}:{c1[1]} is in the arm of line {line} ({self.ix.line(c1[0], line).strip()[:60]!r}), which leaves with a "
+                                  f"{stops[:-1]} before {c2[0]}:{c2[1]}. Start the arrow at the block that decides, with 'when'")
+                if what == "if" and arm is yes and in_(yes, c1) and in_(no, c2) and not again:
+                    return None, f"the two lines never both run: they are the two arms of line {line} ({self.ix.line(c1[0], line).strip()[:60]!r}). Start the arrow at the block that decides, with 'when'"
+            if what == "case" and in_(yes, c1) and not again:
+                for l2, w2, y2, *_ in self.ix.splits.get(c1[0], ()):
+                    if w2 == "case" and l2 == yes[1] + 1 and in_(y2, c2) and (yes_ends or not c1[0].endswith((".js", ".ts", ".tsx", ".jsx", ".mjs", ".c", ".cpp", ".cc", ".java"))):
+                        return None, f"the two lines never both run: line {line} and line {l2} start two cases of one choice. Start the arrow at the block that decides, with 'when'"
         q = self.ix.sym[common]["qual"]
         ev = [self._ev(*c1, f"step 1, in {q}"), self._ev(*c2, "step 2, later in the same function" if fwd else "step 2, on the next time round the loop")]
         return {"evidence": ev, "through": [], "loop": not fwd}, None
@@ -337,12 +425,15 @@ class Checker:
         if not c1 or not c2 or not v:
             return None, ("'registry' needs 'via' (the table's name), 'at' (the line in A that reads it) and 'to_at' (the line that puts B in it: "
                           "the decorator above B, or the call that registers it)")
+        if v in ("self", "this", "cls"):
+            return None, f"'via' must name the table itself, such as {v}.handlers: '{v}' stands on almost every line of a class"
         has = lambda text: re.search(rf"(?<![A-Za-z0-9_]){re.escape(v)}(?![A-Za-z0-9_])", text)
         if not fown(*c1) or not has(self.ix.line(*c1)):
             return None, f"{c1[0]}:{c1[1]} is not a line of {A['id']} that reads {v}: {self.ix.line(*c1).strip()[:90]!r}"
         text, names = self.ix.line(*c2), set(re.findall(r"[A-Za-z_]\w*", self.ix.line(*c2)))
         above = [s for s in ts if self.ix.sym[s]["file"] == c2[0] and self.ix.sym[s].get("d", 0) <= c2[1] <= self.ix.sym[s]["n"] and "d" in self.ix.sym[s]]
-        mine = above or [s for s in ts if self.ix.sym[s]["qual"].split(".")[-1].split("#")[0] in names]
+        mine = above or [s for s in ts if last(self.ix.sym[s]["qual"]) in names
+                         or last(self.ix.sym[s]["qual"]) in ("__init__", "constructor") and self.ix.sym[s]["qual"].split(".")[-2] in names]
         if not mine:
             return None, f"{c2[0]}:{c2[1]} neither stands above {B['id']} nor names it: {text.strip()[:90]!r}"
         by, n = None, c2[1]
@@ -390,7 +481,7 @@ class Checker:
         if not c or not fown(*c):
             return None, "'end' needs 'at': the line, inside the block, where the path stops"
         o = self.ix.sym[self.ix.owner(*c)]
-        if not LEAVES.search(self.ix.line(*c)) and c[1] < o["b"] - 1:
+        if not LEAVES.search(self.ix.line(*c)) and c[1] < o["b"] - 1 and not self.ix.halts(*c):
             return None, f"the path does not stop at {a['at']}: {self.ix.line(*c).strip()[:80]!r}. Cite the return, raise, break or last line"
         return {"evidence": [self._ev(*c, "the path stops here")], "through": []}, None
 
@@ -400,6 +491,11 @@ class Checker:
             return None, "'inferred' needs 'at': the closest real line, inside one of the two ends"
         if len(a.get("why", "")) < 20:
             return None, "'inferred' needs 'why': one sentence on what the code cannot show and why you believe the link"
+        if B is not None and B.get("kind") not in KEEPS and fown(*c):  # the graph knows what could run on that line: is it one of those?
+            could = {d for s in fs for d, how, lines in self.ix.out.get(s, ()) if how == "one-of" and c[1] in lines and self.ix.sym[s]["file"] == c[0]}
+            names = {last(self.ix.sym[d]["qual"]) for d in could}
+            if could and not could & ts and not any(last(self.ix.sym[t]["qual"]) in names for t in ts):
+                return None, f"{a['at']} runs one of {', '.join(sorted(self.ix.sym[d]['qual'] for d in could)[:5])}, and none of them is in {B['id']} ({B['code']})"
         if self.ix.path(fs, ts, hops=1):
             return None, "the graph can prove this one: use kind 'call'"
         return {"evidence": [self._ev(*c, "closest line")], "through": [], "why": a["why"]}, None

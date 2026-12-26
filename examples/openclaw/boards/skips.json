@@ -4458,5 +4458,17 @@
  {
   "code": "src/auto-reply/reply/reply-dispatcher.ts:624",
   "why": "Only the Signal plugin turns this on, and this flow follows Telegram"
+ },
+ {
+  "code": "src/channels/turn/lifecycle.ts:407",
+  "why": "Only reuses an object that was already made for this turn. The same messages are sent, and plugins are told the same"
+ },
+ {
+  "code": "src/infra/outbound/deliver-core.ts:381",
+  "why": "Only for diagnostics: reports the end of each send once. It changes nothing about what is sent"
+ },
+ {
+  "code": "src/infra/outbound/delivery-queue-storage.ts:78",
+  "why": "Never happens in this flow: the only caller always passes exactly one id"
  }
 ]

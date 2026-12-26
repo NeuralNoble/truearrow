@@ -1,441 +1,459 @@
 {
- "id": "background",
- "title": "Work that starts without a chat",
- "says": "The agent is always on. Schedules, scripts and helper agents can start work too.",
- "blocks": [
-  {
-   "id": "clock",
-   "title": "The schedule",
-   "text": "Wakes up when a job is due, such as a reminder set for 8 every morning",
-   "kind": "timer",
-   "code": [
-    "nanobot/cron/service.py:CronService._run_timer",
-    "nanobot/cron/service.py:CronService._execute_job"
-   ],
-   "covers": [
-    "nanobot/cron/service.py:CronService.start",
-    "nanobot/cron/service.py:CronService._arm_timer",
-    "nanobot/cron/service.py:CronService._on_timer",
-    "nanobot/cron/service.py:CronService._start_check",
-    "nanobot/cron/service.py:CronService._load_store",
-    "nanobot/cron/service.py:CronService._save_store_async",
-    "nanobot/cron/service.py:CronService._load_jobs",
-    "nanobot/cron/service.py:CronService._merge_action",
-    "nanobot/cron/service.py:_compute_next_run"
-   ],
-   "start": true,
-   "forks": [
+  "id": "background",
+  "title": "Cron jobs, subagents and triggers",
+  "says": "A cron job, a subagent or a local script can also start a turn, without a new message from a user.",
+  "blocks": [
     {
-     "says": "A job that is still running is not started a second time",
-     "at": [
-      "nanobot/cron/service.py:575"
-     ]
+      "id": "clock",
+      "title": "Check for due cron jobs",
+      "text": "Runs when the next job is due, for example a reminder set for 8:00 every day",
+      "kind": "timer",
+      "code": [
+        "nanobot/cron/service.py:CronService._run_timer",
+        "nanobot/cron/service.py:CronService._execute_job"
+      ],
+      "covers": [
+        "nanobot/cron/service.py:CronService.start",
+        "nanobot/cron/service.py:CronService._arm_timer",
+        "nanobot/cron/service.py:CronService._on_timer",
+        "nanobot/cron/service.py:CronService._start_check",
+        "nanobot/cron/service.py:CronService._load_store",
+        "nanobot/cron/service.py:CronService._save_store_async",
+        "nanobot/cron/service.py:CronService._load_jobs",
+        "nanobot/cron/service.py:CronService._merge_action",
+        "nanobot/cron/service.py:_compute_next_run"
+      ],
+      "start": true,
+      "forks": [
+        {
+          "says": "Doesn't start a job again while it is still running",
+          "at": [
+            "nanobot/cron/service.py:575"
+          ]
+        },
+        {
+          "says": "If a job fails, saves the error with the job",
+          "at": [
+            "nanobot/cron/service.py:620",
+            "nanobot/cron/service.py:638"
+          ]
+        },
+        {
+          "says": "Deletes or disables a one-time job after its run",
+          "at": [
+            "nanobot/cron/service.py:660"
+          ]
+        },
+        {
+          "says": "Stops the job if the program shuts down",
+          "at": [
+            "nanobot/cron/service.py:633"
+          ]
+        },
+        {
+          "says": "If the last changes to the jobs are not saved yet, saves them and starts no job",
+          "at": [
+            "nanobot/cron/service.py:566"
+          ]
+        },
+        {
+          "says": "Just before the start, checks again that the job exists, is enabled and is due",
+          "at": [
+            "nanobot/cron/service.py:584"
+          ]
+        },
+        {
+          "says": "Keeps a new schedule that was set while the job ran",
+          "at": [
+            "nanobot/cron/service.py:657"
+          ]
+        },
+        {
+          "says": "Logs an unexpected error and tries again at the next check",
+          "at": [
+            "nanobot/cron/service.py:599"
+          ]
+        },
+        {
+          "says": "Doesn't make up for runs missed while nanobot was off. A missed one-time job never runs",
+          "at": [
+            "nanobot/cron/service.py:51"
+          ]
+        }
+      ]
     },
     {
-     "says": "If a job fails, the error is noted with the job",
-     "at": [
-      "nanobot/cron/service.py:620",
-      "nanobot/cron/service.py:638"
-     ]
+      "id": "kind",
+      "title": "Which kind of job is due?",
+      "text": "The built-in Dream job, or a job that was created in a chat",
+      "kind": "decision",
+      "code": [
+        "nanobot/cli/gateway_runtime.py:_run_claimed_gateway.on_cron_job"
+      ],
+      "lines": [
+        568,
+        592
+      ],
+      "forks": [
+        {
+          "says": "If Dream fails, saves the error with the job",
+          "at": [
+            "nanobot/cli/gateway_runtime.py:574"
+          ]
+        }
+      ]
     },
     {
-     "says": "A one-time job is removed or switched off after it ran",
-     "at": [
-      "nanobot/cron/service.py:660"
-     ]
+      "id": "check",
+      "title": "Turn the cron job into a prompt",
+      "text": "Adds the start time and fixed instructions to the text of the job. Saves a record of each run",
+      "kind": "step",
+      "code": [
+        "nanobot/cron/bound_runner.py:run_bound_cron_job"
+      ],
+      "forks": [
+        {
+          "says": "Raises an exception if the job has no session",
+          "at": [
+            "nanobot/cron/bound_runner.py:34"
+          ]
+        },
+        {
+          "says": "If the run fails, saves the error in the record of the run",
+          "at": [
+            "nanobot/cron/bound_runner.py:67"
+          ]
+        },
+        {
+          "says": "If the subagent can't start or fails, returns the error and the run ID to the job",
+          "at": [
+            "nanobot/cron/bound_runner.py:73"
+          ]
+        }
+      ]
     },
     {
-     "says": "If the program shuts down during a job, the job is broken off",
-     "at": [
-      "nanobot/cron/service.py:633"
-     ]
+      "id": "ask",
+      "title": "Run the subagent tool",
+      "text": "The model calls this tool to give a task to a subagent",
+      "kind": "tool",
+      "code": [
+        "nanobot/agent/tools/subagent.py:SubagentTool.execute"
+      ],
+      "covers": [
+        "nanobot/agent/tools/subagent.py:SubagentTool._create_task"
+      ],
+      "forks": [
+        {
+          "says": "The model can also cancel a subagent with this tool",
+          "at": [
+            "nanobot/agent/tools/subagent.py:83",
+            "nanobot/agent/tools/subagent.py:87"
+          ]
+        },
+        {
+          "says": "Returns an error to the model if an argument is missing or the cancel fails",
+          "at": [
+            "nanobot/agent/tools/subagent.py:84",
+            "nanobot/agent/tools/subagent.py:89",
+            "nanobot/agent/tools/subagent.py:92",
+            "nanobot/agent/tools/subagent.py:96"
+          ]
+        }
+      ]
     },
     {
-     "says": "If the schedule isn't saved yet, it saves that first and starts no jobs this time",
-     "at": [
-      "nanobot/cron/service.py:566"
-     ]
+      "id": "helper",
+      "title": "Start a subagent",
+      "text": "The subagent gets its own session and goes through the same agent loop as any message",
+      "kind": "step",
+      "code": [
+        "nanobot/agent/subagent.py:SubagentService._start",
+        "nanobot/agent/subagent.py:SubagentService._run_child"
+      ],
+      "covers": [
+        "nanobot/agent/subagent.py:SubagentService.create",
+        "nanobot/agent/subagent.py:SubagentService.run_scheduled_task",
+        "nanobot/agent/subagent.py:SubagentService._wait_for_run_slot",
+        "nanobot/agent/subagent.py:SubagentService.cancel",
+        "nanobot/agent/subagent.py:SubagentService._cancel_entry"
+      ],
+      "forks": [
+        {
+          "says": "Refuses if 128 subagents are active or the program is shutting down",
+          "at": [
+            "nanobot/agent/subagent.py:375",
+            "nanobot/agent/subagent.py:381",
+            "nanobot/agent/subagent.py:458"
+          ]
+        },
+        {
+          "says": "Refuses if the caller is a subagent itself",
+          "at": [
+            "nanobot/agent/subagent.py:384"
+          ]
+        },
+        {
+          "says": "Refuses if the parent session no longer exists",
+          "at": [
+            "nanobot/agent/subagent.py:410",
+            "nanobot/agent/subagent.py:455"
+          ]
+        },
+        {
+          "says": "Refuses a model that isn't in the settings",
+          "at": [
+            "nanobot/agent/subagent.py:422",
+            "nanobot/agent/subagent.py:424",
+            "nanobot/agent/subagent.py:428"
+          ]
+        },
+        {
+          "says": "If the subagent fails, its error becomes the result",
+          "at": [
+            "nanobot/agent/subagent.py:606"
+          ]
+        },
+        {
+          "says": "If it is cancelled while its session is created, deletes that session again",
+          "at": [
+            "nanobot/agent/subagent.py:448"
+          ]
+        },
+        {
+          "says": "If it is cancelled or the program shuts down, ends with the state \"cancelled\"",
+          "at": [
+            "nanobot/agent/subagent.py:555",
+            "nanobot/agent/subagent.py:560",
+            "nanobot/agent/subagent.py:568",
+            "nanobot/agent/subagent.py:587",
+            "nanobot/agent/subagent.py:602"
+          ]
+        },
+        {
+          "says": "Never starts if the parent is stopped first, unless the user opened its session",
+          "at": [
+            "nanobot/agent/subagent.py:562",
+            "nanobot/agent/subagent.py:564"
+          ]
+        },
+        {
+          "says": "If it is cancelled after its task was queued, cancels the work in its session",
+          "at": [
+            "nanobot/agent/subagent.py:594",
+            "nanobot/agent/subagent.py:603"
+          ]
+        },
+        {
+          "says": "By default, 4 subagents run at the same time, cron jobs included. The others wait",
+          "at": [
+            "nanobot/agent/subagent.py:559"
+          ]
+        }
+      ]
     },
     {
-     "says": "Just before it starts a job, checks that it is still there, switched on and due",
-     "at": [
-      "nanobot/cron/service.py:584"
-     ]
+      "id": "report",
+      "title": "Report to the parent session",
+      "text": "The result goes to the session that the task came from. The agent there tells the user",
+      "kind": "step",
+      "code": [
+        "nanobot/agent/subagent.py:SubagentService._settle_child",
+        "nanobot/agent/subagent.py:SubagentService._announce_result"
+      ],
+      "covers": [
+        "nanobot/agent/subagent.py:SubagentService.complete_turn",
+        "nanobot/agent/subagent.py:SubagentService._update_task_fields",
+        "nanobot/agent/subagent.py:SubagentService._project_record"
+      ],
+      "forks": [
+        {
+          "says": "If a cron job fails, the error goes to the job, not to the user",
+          "at": [
+            "nanobot/agent/subagent.py:677"
+          ]
+        },
+        {
+          "says": "Sends nothing if the parent session was deleted or replaced",
+          "at": [
+            "nanobot/agent/subagent.py:719",
+            "nanobot/agent/subagent.py:721"
+          ]
+        },
+        {
+          "says": "Sends nothing if the user opened the subagent's session as a normal chat",
+          "at": [
+            "nanobot/agent/subagent.py:689",
+            "nanobot/agent/subagent.py:724"
+          ]
+        },
+        {
+          "says": "If the model waits for the subagent, returns the result directly instead",
+          "at": [
+            "nanobot/agent/subagent.py:697"
+          ]
+        },
+        {
+          "says": "Saves the result in the subagent's session, if that still exists",
+          "at": [
+            "nanobot/agent/subagent.py:656"
+          ]
+        },
+        {
+          "says": "If the user opened the session while the model waits, tells the model so",
+          "at": [
+            "nanobot/agent/subagent.py:690"
+          ]
+        }
+      ]
     },
     {
-     "says": "If the job was given a new time while it ran, that new time is kept",
-     "at": [
-      "nanobot/cron/service.py:657"
-     ]
-    },
-    {
-     "says": "If checking the schedule goes wrong, it notes that and tries again next time",
-     "at": [
-      "nanobot/cron/service.py:599"
-     ]
+      "id": "script",
+      "title": "Read messages from local triggers",
+      "text": "A script can put a message for a session into a folder. nanobot checks the folder every 0.5 seconds",
+      "kind": "file",
+      "code": [
+        "nanobot/triggers/local_runner.py:run_local_trigger_queue",
+        "nanobot/triggers/local_runner.py:_deliver_delivery"
+      ],
+      "covers": [
+        "nanobot/triggers/local_runner.py:_run_delivery",
+        "nanobot/triggers/local_store.py:LocalTriggerStore.claim_deliveries",
+        "nanobot/triggers/local_store.py:LocalTriggerStore.recover_processing_deliveries",
+        "nanobot/triggers/local_store.py",
+        "nanobot/agent/loop.py:AgentLoop.submit_automation_turn",
+        "nanobot/agent/automation_turns.py",
+        "nanobot/triggers/local_runner.py:_delivery_metadata",
+        "nanobot/triggers/local_runner.py:_write_delivery_run_record"
+      ],
+      "start": true,
+      "forks": [
+        {
+          "says": "Drops the message if its trigger was deleted or disabled, or if the channel is off",
+          "at": [
+            "nanobot/triggers/local_runner.py:74",
+            "nanobot/triggers/local_runner.py:121",
+            "nanobot/triggers/local_runner.py:123",
+            "nanobot/triggers/local_runner.py:125"
+          ]
+        },
+        {
+          "says": "If the message can't be passed on, makes up to 10 attempts in total",
+          "at": [
+            "nanobot/triggers/local_runner.py:94"
+          ]
+        },
+        {
+          "says": "If the agent received the message but the turn failed, doesn't try again",
+          "at": [
+            "nanobot/triggers/local_runner.py:83"
+          ]
+        },
+        {
+          "says": "Checks the folder in a loop while the program runs",
+          "at": [
+            "nanobot/triggers/local_runner.py:43"
+          ]
+        },
+        {
+          "says": "Runs one message at a time, and waits until its turn is done before the next one",
+          "at": [
+            "nanobot/triggers/local_runner.py:137"
+          ]
+        }
+      ]
     }
-   ]
-  },
-  {
-   "id": "kind",
-   "title": "What kind of job?",
-   "text": "The agent's own memory job, or something set up from a chat",
-   "kind": "decision",
-   "code": [
-    "nanobot/cli/gateway_runtime.py:_run_claimed_gateway.on_cron_job"
-   ],
-   "lines": [
-    568,
-    592
-   ],
-   "forks": [
+  ],
+  "arrows": [
     {
-     "says": "If the memory job fails, the error is noted with the job",
-     "at": [
-      "nanobot/cli/gateway_runtime.py:574"
-     ]
+      "from": "clock",
+      "to": "kind",
+      "kind": "inferred",
+      "at": "nanobot/cron/service.py:617",
+      "why": "The cron service only calls on_job. The program sets on_job to this function when it starts (gateway_runtime.py line 594).",
+      "main": true
+    },
+    {
+      "from": "kind",
+      "to": "memory.dream",
+      "kind": "call",
+      "at": "nanobot/cli/gateway_runtime.py:571",
+      "when": "Dream job",
+      "when_at": "nanobot/cli/gateway_runtime.py:568"
+    },
+    {
+      "from": "kind",
+      "to": "check",
+      "kind": "call",
+      "at": "nanobot/cli/gateway_runtime.py:583",
+      "when": "job from a chat",
+      "when_at": "nanobot/cli/gateway_runtime.py:582",
+      "main": true
+    },
+    {
+      "from": "check",
+      "to": "helper",
+      "kind": "call",
+      "at": "nanobot/cron/bound_runner.py:63",
+      "main": true
+    },
+    {
+      "from": "ask",
+      "to": "helper",
+      "kind": "call"
+    },
+    {
+      "from": "helper",
+      "to": "entry.inbox",
+      "kind": "inferred",
+      "at": "nanobot/agent/subagent.py:591",
+      "why": "The subagent service gets enqueue_turn when the program starts. It is AgentLoop._submit_subagent_turn (loop.py line 304), which puts the task in the queue of the subagent's session."
+    },
+    {
+      "from": "helper",
+      "to": "report",
+      "kind": "call",
+      "at": "nanobot/agent/subagent.py:611",
+      "main": true,
+      "label": "task finished"
+    },
+    {
+      "from": "report",
+      "to": "entry.queue",
+      "kind": "call",
+      "at": "nanobot/agent/subagent.py:752",
+      "main": true
+    },
+    {
+      "from": "script",
+      "to": "entry.inbox",
+      "kind": "inferred",
+      "at": "nanobot/triggers/local_runner.py:137",
+      "why": "submit_turn is passed in when the program starts. It is AgentLoop.submit_automation_turn (gateway_runtime.py line 852), which puts the message in the queue of the session."
+    },
+    {
+      "from": "tools.run",
+      "to": "ask",
+      "kind": "inferred",
+      "at": "nanobot/agent/tools/subagent.py:74",
+      "why": "The model picks the tool by its name, 'subagent', so which tool runs is known only while the program runs (execution.py line 200)."
+    },
+    {
+      "from": "kind",
+      "to": "end",
+      "kind": "end",
+      "at": "nanobot/cli/gateway_runtime.py:592",
+      "ends": "job skipped",
+      "label": "job without a chat"
+    },
+    {
+      "from": "report",
+      "to": "end",
+      "kind": "end",
+      "at": "nanobot/agent/subagent.py:680",
+      "ends": "no message to the user",
+      "when": "nothing to report",
+      "when_at": "nanobot/agent/subagent.py:679"
     }
-   ]
-  },
-  {
-   "id": "check",
-   "title": "Prepare a background check",
-   "text": "Turns the reminder into a task and keeps a record of the run",
-   "kind": "step",
-   "code": [
-    "nanobot/cron/bound_runner.py:run_bound_cron_job"
-   ],
-   "forks": [
-    {
-     "says": "Fails if the job doesn't say which chat it belongs to",
-     "at": [
-      "nanobot/cron/bound_runner.py:34"
-     ]
-    },
-    {
-     "says": "If the check fails, that is noted in its record. No message goes to your chat",
-     "at": [
-      "nanobot/cron/bound_runner.py:67"
-     ]
-    },
-    {
-     "says": "If the helper can't start or fails, the job notes the error and which run it was",
-     "at": [
-      "nanobot/cron/bound_runner.py:73"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "ask",
-   "title": "The model wants a helper",
-   "text": "One of its tools hands a side task to a second agent",
-   "kind": "tool",
-   "code": [
-    "nanobot/agent/tools/subagent.py:SubagentTool.execute"
-   ],
-   "covers": [
-    "nanobot/agent/tools/subagent.py:SubagentTool._create_task"
-   ],
-   "forks": [
-    {
-     "says": "With the same tool, the model can stop a helper it started",
-     "at": [
-      "nanobot/agent/tools/subagent.py:83",
-      "nanobot/agent/tools/subagent.py:87"
-     ]
-    },
-    {
-     "says": "If something is missing or not allowed, the model gets an error back",
-     "at": [
-      "nanobot/agent/tools/subagent.py:84",
-      "nanobot/agent/tools/subagent.py:89",
-      "nanobot/agent/tools/subagent.py:92",
-      "nanobot/agent/tools/subagent.py:96"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "helper",
-   "title": "Start a helper agent",
-   "text": "It gets a chat of its own and goes through the same loop as any message",
-   "kind": "step",
-   "code": [
-    "nanobot/agent/subagent.py:SubagentService._start",
-    "nanobot/agent/subagent.py:SubagentService._run_child"
-   ],
-   "covers": [
-    "nanobot/agent/subagent.py:SubagentService.create",
-    "nanobot/agent/subagent.py:SubagentService.run_scheduled_task",
-    "nanobot/agent/subagent.py:SubagentService._wait_for_run_slot",
-    "nanobot/agent/subagent.py:SubagentService.cancel",
-    "nanobot/agent/subagent.py:SubagentService._cancel_entry"
-   ],
-   "forks": [
-    {
-     "says": "Refuses if 128 helpers are already open, or the program is closing",
-     "at": [
-      "nanobot/agent/subagent.py:375",
-      "nanobot/agent/subagent.py:381",
-      "nanobot/agent/subagent.py:458"
-     ]
-    },
-    {
-     "says": "A helper can't start helpers of its own",
-     "at": [
-      "nanobot/agent/subagent.py:384"
-     ]
-    },
-    {
-     "says": "Refuses if the chat it belongs to is gone",
-     "at": [
-      "nanobot/agent/subagent.py:410",
-      "nanobot/agent/subagent.py:455"
-     ]
-    },
-    {
-     "says": "Refuses a model choice that isn't in the settings",
-     "at": [
-      "nanobot/agent/subagent.py:422",
-      "nanobot/agent/subagent.py:424",
-      "nanobot/agent/subagent.py:428"
-     ]
-    },
-    {
-     "says": "If it breaks down, the error is what it reports",
-     "at": [
-      "nanobot/agent/subagent.py:606"
-     ]
-    },
-    {
-     "says": "If it is cancelled while its chat is being made, that chat is deleted again",
-     "at": [
-      "nanobot/agent/subagent.py:448"
-     ]
-    },
-    {
-     "says": "If it is cancelled or the program closes, it stops there and is marked as cancelled",
-     "at": [
-      "nanobot/agent/subagent.py:555",
-      "nanobot/agent/subagent.py:560",
-      "nanobot/agent/subagent.py:568",
-      "nanobot/agent/subagent.py:587",
-      "nanobot/agent/subagent.py:602"
-     ]
-    },
-    {
-     "says": "If its parent chat is stopped before it starts, it never runs, unless you opened it",
-     "at": [
-      "nanobot/agent/subagent.py:562",
-      "nanobot/agent/subagent.py:564"
-     ]
-    },
-    {
-     "says": "If it is cancelled after its task was handed over, its own chat is stopped too",
-     "at": [
-      "nanobot/agent/subagent.py:594",
-      "nanobot/agent/subagent.py:603"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "report",
-   "title": "Report back",
-   "text": "The result goes to the chat it came from, where the agent passes it on to you",
-   "kind": "step",
-   "code": [
-    "nanobot/agent/subagent.py:SubagentService._settle_child",
-    "nanobot/agent/subagent.py:SubagentService._announce_result"
-   ],
-   "covers": [
-    "nanobot/agent/subagent.py:SubagentService.complete_turn",
-    "nanobot/agent/subagent.py:SubagentService._update_task_fields",
-    "nanobot/agent/subagent.py:SubagentService._project_record"
-   ],
-   "forks": [
-    {
-     "says": "A failed check from the schedule ends as an error on the job, not as a message to you",
-     "at": [
-      "nanobot/agent/subagent.py:677"
-     ]
-    },
-    {
-     "says": "Sends nothing if the chat it came from is gone or was replaced",
-     "at": [
-      "nanobot/agent/subagent.py:719",
-      "nanobot/agent/subagent.py:721"
-     ]
-    },
-    {
-     "says": "Sends nothing if you opened the helper's chat yourself to carry on there",
-     "at": [
-      "nanobot/agent/subagent.py:689",
-      "nanobot/agent/subagent.py:724"
-     ]
-    },
-    {
-     "says": "If the model chose to wait, it gets the result at once and no message is sent",
-     "at": [
-      "nanobot/agent/subagent.py:697"
-     ]
-    },
-    {
-     "says": "Saves the result with the helper's chat, unless that chat is gone",
-     "at": [
-      "nanobot/agent/subagent.py:656"
-     ]
-    },
-    {
-     "says": "If the model was waiting for it, it is told that you opened the helper's chat yourself",
-     "at": [
-      "nanobot/agent/subagent.py:690"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "script",
-   "title": "Messages left by scripts",
-   "text": "Programs on this computer can leave a message for a chat in a folder, checked twice a second",
-   "kind": "file",
-   "code": [
-    "nanobot/triggers/local_runner.py:run_local_trigger_queue",
-    "nanobot/triggers/local_runner.py:_deliver_delivery"
-   ],
-   "covers": [
-    "nanobot/triggers/local_runner.py:_run_delivery",
-    "nanobot/triggers/local_store.py:LocalTriggerStore.claim_deliveries",
-    "nanobot/triggers/local_store.py:LocalTriggerStore.recover_processing_deliveries",
-    "nanobot/triggers/local_store.py",
-    "nanobot/agent/loop.py:AgentLoop.submit_automation_turn",
-    "nanobot/agent/automation_turns.py",
-    "nanobot/triggers/local_runner.py:_delivery_metadata",
-    "nanobot/triggers/local_runner.py:_write_delivery_run_record"
-   ],
-   "start": true,
-   "forks": [
-    {
-     "says": "Drops the message if its trigger is gone or off, or the chat app is off",
-     "at": [
-      "nanobot/triggers/local_runner.py:74",
-      "nanobot/triggers/local_runner.py:121",
-      "nanobot/triggers/local_runner.py:123",
-      "nanobot/triggers/local_runner.py:125"
-     ]
-    },
-    {
-     "says": "If it can't be handed over, tries again, up to 10 times in all",
-     "at": [
-      "nanobot/triggers/local_runner.py:94"
-     ]
-    },
-    {
-     "says": "If the agent took it but failed, doesn't try again",
-     "at": [
-      "nanobot/triggers/local_runner.py:83"
-     ]
-    },
-    {
-     "says": "Looks for new messages all the time, as long as the program runs",
-     "at": [
-      "nanobot/triggers/local_runner.py:43"
-     ]
-    }
-   ]
-  }
- ],
- "arrows": [
-  {
-   "from": "clock",
-   "to": "kind",
-   "kind": "inferred",
-   "at": "nanobot/cron/service.py:617",
-   "why": "The schedule only calls on_job. The program sets on_job to this function when it starts (gateway_runtime.py line 594).",
-   "main": true
-  },
-  {
-   "from": "kind",
-   "to": "memory.dream",
-   "kind": "call",
-   "at": "nanobot/cli/gateway_runtime.py:571",
-   "when": "memory job",
-   "when_at": "nanobot/cli/gateway_runtime.py:568"
-  },
-  {
-   "from": "kind",
-   "to": "check",
-   "kind": "call",
-   "at": "nanobot/cli/gateway_runtime.py:583",
-   "when": "set up from a chat",
-   "when_at": "nanobot/cli/gateway_runtime.py:582",
-   "main": true
-  },
-  {
-   "from": "check",
-   "to": "helper",
-   "kind": "call",
-   "at": "nanobot/cron/bound_runner.py:63",
-   "main": true
-  },
-  {
-   "from": "ask",
-   "to": "helper",
-   "kind": "call"
-  },
-  {
-   "from": "helper",
-   "to": "entry.inbox",
-   "kind": "inferred",
-   "at": "nanobot/agent/subagent.py:591",
-   "why": "The helper service is handed its way in when the program starts: enqueue_turn is AgentLoop._submit_subagent_turn (loop.py line 304), which puts the task in the helper's own line."
-  },
-  {
-   "from": "helper",
-   "to": "report",
-   "kind": "call",
-   "at": "nanobot/agent/subagent.py:611",
-   "main": true,
-   "label": "when done"
-  },
-  {
-   "from": "report",
-   "to": "entry.queue",
-   "kind": "call",
-   "at": "nanobot/agent/subagent.py:752",
-   "main": true
-  },
-  {
-   "from": "script",
-   "to": "entry.inbox",
-   "kind": "inferred",
-   "at": "nanobot/triggers/local_runner.py:137",
-   "why": "submit_turn is handed in when the program starts. It is AgentLoop.submit_automation_turn (gateway_runtime.py line 852), which puts the message in that chat's line."
-  },
-  {
-   "from": "tools.run",
-   "to": "ask",
-   "kind": "inferred",
-   "at": "nanobot/agent/tools/subagent.py:74",
-   "why": "The model picks the tool by its name, 'subagent', so which tool runs is settled while the program runs (execution.py line 200)."
-  },
-  {
-   "from": "kind",
-   "to": "end",
-   "kind": "end",
-   "at": "nanobot/cli/gateway_runtime.py:592",
-   "ends": "skipped",
-   "label": "no chat to report to"
-  },
-  {
-   "from": "report",
-   "to": "end",
-   "kind": "end",
-   "at": "nanobot/agent/subagent.py:680",
-   "ends": "your chat stays quiet",
-   "when": "nothing to report",
-   "when_at": "nanobot/agent/subagent.py:679"
-  }
- ]
+  ]
 }

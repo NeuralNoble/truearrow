@@ -1,1142 +1,1162 @@
 {
- "id": "entry",
- "title": "How a message gets in",
- "says": "From Telegram's servers to the right agent and session, saved on the way in case the Gateway restarts",
- "blocks": [
-  {
-   "id": "tg",
-   "kind": "service",
-   "title": "Telegram",
-   "text": "Holds new messages until the Gateway asks for them"
-  },
-  {
-   "id": "fetch",
-   "title": "Ask for new messages",
-   "text": "A separate worker keeps asking, and only moves on once each batch has been saved",
-   "code": [
-    "extensions/telegram/src/telegram-ingress-worker.runtime.ts:runTelegramIngressWorkerRuntime",
-    "extensions/telegram/src/polling-session.ts:TelegramPollingSession.#runPollingCycle"
-   ],
-   "covers": [
-    "extensions/telegram/src/telegram-ingress-worker.ts"
-   ],
-   "forks": [
+  "id": "entry",
+  "title": "How a message is received",
+  "says": "The Gateway fetches the message, saves it, checks access, and selects an agent and a session for it",
+  "blocks": [
     {
-     "says": "Saves a new batch first, and only then asks for the next one",
-     "at": [
-      "extensions/telegram/src/polling-session.ts:398",
-      "extensions/telegram/src/telegram-ingress-worker.runtime.ts:219"
-     ]
+      "id": "tg",
+      "kind": "service",
+      "title": "Telegram",
+      "text": "Its servers keep new messages until the Gateway fetches them"
     },
     {
-     "says": "If a batch can't be saved, doesn't move on, so Telegram sends it again",
-     "at": [
-      "extensions/telegram/src/polling-session.ts:406",
-      "extensions/telegram/src/polling-session.ts:418",
-      "extensions/telegram/src/telegram-ingress-worker.runtime.ts:187"
-     ]
+      "id": "fetch",
+      "title": "Poll Telegram for new messages",
+      "text": "A worker thread calls getUpdates in a loop. It asks for more only after the last batch is saved",
+      "code": [
+        "extensions/telegram/src/telegram-ingress-worker.runtime.ts:runTelegramIngressWorkerRuntime",
+        "extensions/telegram/src/polling-session.ts:TelegramPollingSession.#runPollingCycle"
+      ],
+      "covers": [
+        "extensions/telegram/src/telegram-ingress-worker.ts"
+      ],
+      "forks": [
+        {
+          "says": "Saves a new batch first, and only then asks for the next one",
+          "at": [
+            "extensions/telegram/src/polling-session.ts:398",
+            "extensions/telegram/src/telegram-ingress-worker.runtime.ts:219"
+          ]
+        },
+        {
+          "says": "If a batch can't be saved, doesn't move on, so Telegram sends it again",
+          "at": [
+            "extensions/telegram/src/polling-session.ts:406",
+            "extensions/telegram/src/polling-session.ts:418",
+            "extensions/telegram/src/telegram-ingress-worker.runtime.ts:187"
+          ]
+        },
+        {
+          "says": "Stops with an error if Telegram refuses, for example because the token is wrong",
+          "at": [
+            "extensions/telegram/src/polling-session.ts:510",
+            "extensions/telegram/src/telegram-ingress-worker.runtime.ts:266"
+          ]
+        },
+        {
+          "says": "If Telegram has gone quiet for too long, restarts the connection",
+          "at": [
+            "extensions/telegram/src/polling-session.ts:533"
+          ]
+        },
+        {
+          "says": "Keeps track of each request: started, answered or failed",
+          "at": [
+            "extensions/telegram/src/polling-session.ts:362",
+            "extensions/telegram/src/polling-session.ts:371",
+            "extensions/telegram/src/polling-session.ts:382"
+          ]
+        },
+        {
+          "says": "Wakes the next step as soon as a batch is saved",
+          "at": [
+            "extensions/telegram/src/polling-session.ts:442"
+          ]
+        },
+        {
+          "says": "Stops when the Gateway shuts down",
+          "at": [
+            "extensions/telegram/src/polling-session.ts:293",
+            "extensions/telegram/src/polling-session.ts:502",
+            "extensions/telegram/src/polling-session.ts:530",
+            "extensions/telegram/src/telegram-ingress-worker.runtime.ts:276"
+          ]
+        },
+        {
+          "says": "Treats an error or an unreadable answer from Telegram as a failed request",
+          "at": [
+            "extensions/telegram/src/telegram-ingress-worker.runtime.ts:143",
+            "extensions/telegram/src/telegram-ingress-worker.runtime.ts:144",
+            "extensions/telegram/src/telegram-ingress-worker.runtime.ts:152",
+            "extensions/telegram/src/telegram-ingress-worker.runtime.ts:216"
+          ]
+        },
+        {
+          "says": "If another program reads the same bot, waits a little and starts over",
+          "at": [
+            "extensions/telegram/src/polling-session.ts:507"
+          ]
+        },
+        {
+          "says": "If the bot can't be started because of the network, waits a little and starts over",
+          "at": [
+            "extensions/telegram/src/polling-session.ts:289"
+          ]
+        },
+        {
+          "says": "Doesn't ask for a second restart while one is under way",
+          "at": [
+            "extensions/telegram/src/polling-session.ts:460"
+          ]
+        },
+        {
+          "says": "Doesn't force a restart while the Gateway is shutting down",
+          "at": [
+            "extensions/telegram/src/polling-session.ts:468"
+          ]
+        },
+        {
+          "says": "Leaves the connection alone if Telegram hasn't been quiet for too long",
+          "at": [
+            "extensions/telegram/src/polling-session.ts:487"
+          ]
+        },
+        {
+          "says": "If the worker that asks Telegram breaks down, normally restarts it after a pause",
+          "at": [
+            "extensions/telegram/src/polling-session.ts:501"
+          ]
+        },
+        {
+          "says": "Keeps asking Telegram until it is told to stop",
+          "at": [
+            "extensions/telegram/src/telegram-ingress-worker.runtime.ts:202",
+            "extensions/telegram/src/telegram-ingress-worker.runtime.ts:203",
+            "extensions/telegram/src/telegram-ingress-worker.runtime.ts:259"
+          ]
+        },
+        {
+          "says": "After a batch with messages in it, asks for more right away",
+          "at": [
+            "extensions/telegram/src/telegram-ingress-worker.runtime.ts:241"
+          ]
+        },
+        {
+          "says": "Doesn't check for silence during a restart or while the Gateway shuts down",
+          "at": [
+            "extensions/telegram/src/polling-session.ts:481"
+          ]
+        },
+        {
+          "says": "If a request to Telegram fails or takes too long, waits a little and asks again",
+          "at": [
+            "extensions/telegram/src/telegram-ingress-worker.runtime.ts:258"
+          ]
+        },
+        {
+          "says": "Once told to stop, cuts off the open request and gives up waiting for a save",
+          "at": [
+            "extensions/telegram/src/telegram-ingress-worker.runtime.ts:171"
+          ]
+        }
+      ]
     },
     {
-     "says": "Stops with an error if Telegram refuses, for example because the token is wrong",
-     "at": [
-      "extensions/telegram/src/polling-session.ts:510",
-      "extensions/telegram/src/telegram-ingress-worker.runtime.ts:266"
-     ]
+      "id": "store",
+      "kind": "database",
+      "title": "Saved incoming messages",
+      "text": "A SQLite queue for each Telegram account. Messages survive a restart of the Gateway",
+      "code": [
+        "src/channels/message/ingress-queue.ts:createChannelIngressQueue"
+      ],
+      "covers": [
+        "src/channels/message/ingress-monitor-admission.ts",
+        "src/channels/message/ingress-queue.codec.ts",
+        "src/channels/message/ingress-claim-writes.ts"
+      ],
+      "forks": [
+        {
+          "says": "After a crash, frees messages that were taken but never finished",
+          "at": [
+            "src/channels/message/ingress-queue.ts:217",
+            "src/channels/message/ingress-queue.ts:221",
+            "src/channels/message/ingress-queue.ts:229"
+          ]
+        },
+        {
+          "says": "Leaves a message alone while a running program is still working on it",
+          "at": [
+            "src/channels/message/ingress-queue.ts:222",
+            "src/channels/message/ingress-queue.ts:225",
+            "src/channels/message/ingress-queue.ts:230",
+            "src/channels/message/ingress-queue.ts:233",
+            "src/channels/message/ingress-queue.ts:236"
+          ]
+        },
+        {
+          "says": "Fails if a saved entry turns out to be damaged",
+          "at": [
+            "src/channels/message/ingress-queue.ts:368"
+          ]
+        },
+        {
+          "says": "Saves a message that isn't in the queue yet",
+          "at": [
+            "src/channels/message/ingress-queue.ts:349"
+          ]
+        },
+        {
+          "says": "Doesn't save a message again that it already had, whatever became of it",
+          "at": [
+            "src/channels/message/ingress-queue.ts:356",
+            "src/channels/message/ingress-queue.ts:363",
+            "src/channels/message/ingress-queue.ts:366"
+          ]
+        },
+        {
+          "says": "Does nothing with an empty batch",
+          "at": [
+            "src/channels/message/ingress-queue.ts:387"
+          ]
+        },
+        {
+          "says": "With no extra notes to save, just renews its hold on the message",
+          "at": [
+            "src/channels/message/ingress-queue.ts:514"
+          ]
+        },
+        {
+          "says": "Clears out old entries only if a limit is set for them",
+          "at": [
+            "src/channels/message/ingress-queue.ts:580"
+          ]
+        },
+        {
+          "says": "Puts only a failed message back in the queue. Otherwise returns its current state",
+          "at": [
+            "src/channels/message/ingress-queue.ts:559",
+            "src/channels/message/ingress-queue.ts:561",
+            "src/channels/message/ingress-queue.ts:563"
+          ]
+        }
+      ]
     },
     {
-     "says": "If Telegram has gone quiet for too long, restarts the connection",
-     "at": [
-      "extensions/telegram/src/polling-session.ts:533"
-     ]
+      "id": "drain",
+      "title": "Take the next saved message",
+      "text": "Keeps the order within a chat, but does not wait until the agent has replied. Commands like /stop can go first",
+      "code": [
+        "src/channels/message/ingress-drain.ts:createChannelIngressDrainOwner",
+        "extensions/telegram/src/telegram-ingress-drain-factory.ts:createTelegramTransportIngressMonitor"
+      ],
+      "covers": [
+        "extensions/telegram/src/telegram-ingress-drain.ts",
+        "src/channels/message/ingress-monitor.ts",
+        "extensions/telegram/src/sequential-key.ts",
+        "src/channels/message/ingress-drain-state.ts",
+        "src/channels/message/ingress-monitor-owner.ts",
+        "src/channels/message/ingress-monitor-tasks.ts",
+        "src/channels/message/ingress-retry-policy.ts"
+      ],
+      "forks": [
+        {
+          "says": "Gives up on a message after 8 tries and a day, or at once if it can never work",
+          "at": [
+            "src/channels/message/ingress-drain.ts:250"
+          ]
+        },
+        {
+          "says": "Goes through the waiting messages, starting only a limited number at a time",
+          "at": [
+            "src/channels/message/ingress-drain.ts:644",
+            "src/channels/message/ingress-drain.ts:645"
+          ]
+        },
+        {
+          "says": "Skips a chat that is busy, or a message whose pause after a failure isn't over",
+          "at": [
+            "src/channels/message/ingress-drain.ts:649"
+          ]
+        },
+        {
+          "says": "If the chat got busy in the meantime, puts the message back",
+          "at": [
+            "src/channels/message/ingress-drain.ts:672",
+            "src/channels/message/ingress-drain.ts:676"
+          ]
+        },
+        {
+          "says": "A stop or /new cancels an older message that the agent hasn't taken on yet",
+          "at": [
+            "src/channels/message/ingress-drain.ts:633",
+            "src/channels/message/ingress-drain.ts:673"
+          ]
+        },
+        {
+          "says": "If a message can't start yet or the Gateway closes, puts it back without counting a try",
+          "at": [
+            "src/channels/message/ingress-drain.ts:233",
+            "src/channels/message/ingress-drain.ts:473",
+            "src/channels/message/ingress-drain.ts:666"
+          ]
+        },
+        {
+          "says": "Leaves a message alone once another part has taken charge of it",
+          "at": [
+            "src/channels/message/ingress-drain.ts:467"
+          ]
+        },
+        {
+          "says": "Never puts back a message that the agent has already taken on",
+          "at": [
+            "src/channels/message/ingress-drain.ts:294"
+          ]
+        },
+        {
+          "says": "Reads the unfinished messages in one go, or in two steps where it must",
+          "at": [
+            "src/channels/message/ingress-drain.ts:308"
+          ]
+        },
+        {
+          "says": "Does nothing once it has been shut down",
+          "at": [
+            "src/channels/message/ingress-drain.ts:568",
+            "src/channels/message/ingress-drain.ts:480"
+          ]
+        },
+        {
+          "says": "Does not let the agent take on a message that was given up on or replaced",
+          "at": [
+            "src/channels/message/ingress-drain.ts:353",
+            "src/channels/message/ingress-drain.ts:356"
+          ]
+        },
+        {
+          "says": "When it shuts down, passes on the error if a message could not be crossed off",
+          "at": [
+            "src/channels/message/ingress-drain.ts:707"
+          ]
+        },
+        {
+          "says": "Answers a request from a Telegram widget as soon as it is saved",
+          "at": [
+            "extensions/telegram/src/telegram-ingress-drain-factory.ts:55"
+          ]
+        },
+        {
+          "says": "Does nothing more if the message was dealt with, timed out or replaced meanwhile",
+          "at": [
+            "src/channels/message/ingress-drain.ts:207",
+            "src/channels/message/ingress-drain.ts:268",
+            "src/channels/message/ingress-drain.ts:362",
+            "src/channels/message/ingress-drain.ts:388",
+            "src/channels/message/ingress-drain.ts:490",
+            "src/channels/message/ingress-drain.ts:493"
+          ]
+        },
+        {
+          "says": "Leaves a message alone if it lost its hold on it in the meantime",
+          "at": [
+            "src/channels/message/ingress-drain.ts:254"
+          ]
+        },
+        {
+          "says": "If it gives up on a message, notes why",
+          "at": [
+            "src/channels/message/ingress-drain.ts:258"
+          ]
+        },
+        {
+          "says": "Crosses a message off only once, even if that is asked for twice",
+          "at": [
+            "src/channels/message/ingress-drain.ts:359"
+          ]
+        },
+        {
+          "says": "If it is told to stop and the work has no clear result, leaves the message as it is",
+          "at": [
+            "src/channels/message/ingress-drain.ts:483"
+          ]
+        },
+        {
+          "says": "If the message has to wait further on, leaves it open until the agent takes it on",
+          "at": [
+            "src/channels/message/ingress-drain.ts:496"
+          ]
+        },
+        {
+          "says": "If the work fails, tries the message again later or gives up on it",
+          "at": [
+            "src/channels/message/ingress-drain.ts:500"
+          ]
+        },
+        {
+          "says": "An error changes nothing once the message is settled or its work was stopped",
+          "at": [
+            "src/channels/message/ingress-drain.ts:509",
+            "src/channels/message/ingress-drain.ts:512",
+            "src/channels/message/ingress-drain.ts:515"
+          ]
+        },
+        {
+          "says": "Doesn't free a message for another try while this program still works on it",
+          "at": [
+            "src/channels/message/ingress-drain.ts:538",
+            "src/channels/message/ingress-drain.ts:541",
+            "src/channels/message/ingress-drain.ts:553"
+          ]
+        },
+        {
+          "says": "Leaves a damaged entry alone while its chat is busy",
+          "at": [
+            "src/channels/message/ingress-drain.ts:550"
+          ]
+        },
+        {
+          "says": "Stops going through the queue once it is told to stop",
+          "at": [
+            "src/channels/message/ingress-drain.ts:629"
+          ]
+        },
+        {
+          "says": "When it shuts down, can first wait until messages it is just settling are done",
+          "at": [
+            "src/channels/message/ingress-drain.ts:692"
+          ]
+        },
+        {
+          "says": "Skips a message that another process claimed first",
+          "at": [
+            "src/channels/message/ingress-drain.ts:662"
+          ]
+        }
+      ]
     },
     {
-     "says": "Keeps track of each request: started, answered or failed",
-     "at": [
-      "extensions/telegram/src/polling-session.ts:362",
-      "extensions/telegram/src/polling-session.ts:371",
-      "extensions/telegram/src/polling-session.ts:382"
-     ]
+      "id": "check",
+      "title": "Check access, drop duplicates",
+      "text": "Settings and approved pairing codes decide who has access. A message that was already processed is dropped",
+      "code": [
+        "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:createTelegramInboundPipeline.handleMessage",
+        "extensions/telegram/src/bot-handlers.inbound-authorization.ts:createTelegramHandlerAuthorization.authorizeInboundMessage",
+        "extensions/telegram/src/dm-access.ts:enforceTelegramDmAccess"
+      ],
+      "covers": [
+        "extensions/telegram/src/bot-handlers.inbound-authorization.ts",
+        "extensions/telegram/src/ingress.ts",
+        "extensions/telegram/src/group-access.ts",
+        "extensions/telegram/src/access-groups.ts",
+        "extensions/telegram/src/message-dispatch-dedupe.ts"
+      ],
+      "forks": [
+        {
+          "says": "Ignores updates with no message in them, and the bot's own messages",
+          "at": [
+            "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:136",
+            "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:145"
+          ]
+        },
+        {
+          "says": "A stop message also cancels your texts that were still waiting to be merged",
+          "at": [
+            "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:279"
+          ]
+        },
+        {
+          "says": "Pictures sent together as an album are collected into one message",
+          "at": [
+            "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:283"
+          ]
+        },
+        {
+          "says": "Waits for an album that is still being collected, so the order stays right",
+          "at": [
+            "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:293",
+            "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:297"
+          ]
+        },
+        {
+          "says": "In a group that needs a mention, skips a file that isn't meant for the agent",
+          "at": [
+            "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:309"
+          ]
+        },
+        {
+          "says": "Warns you if a file is too big or can't be downloaded, and goes on without it",
+          "at": [
+            "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:342",
+            "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:346",
+            "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:361",
+            "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:376"
+          ]
+        },
+        {
+          "says": "Remembers a downloaded file, in case someone replies to it later",
+          "at": [
+            "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:335"
+          ]
+        },
+        {
+          "says": "If a download is cut off, the message is tried again later",
+          "at": [
+            "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:327",
+            "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:343",
+            "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:434"
+          ]
+        },
+        {
+          "says": "Ignores a Telegram channel that isn't set up or is switched off",
+          "at": [
+            "extensions/telegram/src/bot-handlers.inbound-authorization.ts:309"
+          ]
+        },
+        {
+          "says": "Ignores a group, topic or sender that the settings don't allow",
+          "at": [
+            "extensions/telegram/src/bot-handlers.inbound-authorization.ts:314"
+          ]
+        },
+        {
+          "says": "If a direct chat must use topics, ignores a message outside of one",
+          "at": [
+            "extensions/telegram/src/bot-handlers.inbound-authorization.ts:332"
+          ]
+        },
+        {
+          "says": "Stops if the sender of a direct message has no access",
+          "at": [
+            "extensions/telegram/src/bot-handlers.inbound-authorization.ts:357",
+            "extensions/telegram/src/dm-access.ts:82"
+          ]
+        },
+        {
+          "says": "Leaves groups to the checks made for groups",
+          "at": [
+            "extensions/telegram/src/dm-access.ts:69"
+          ]
+        },
+        {
+          "says": "Stops if direct messages are switched off",
+          "at": [
+            "extensions/telegram/src/dm-access.ts:72"
+          ]
+        },
+        {
+          "says": "Lets a direct message through if its sender has access",
+          "at": [
+            "extensions/telegram/src/dm-access.ts:78"
+          ]
+        },
+        {
+          "says": "If handling fails, the message is normally tried again later",
+          "at": [
+            "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:453",
+            "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:460"
+          ]
+        }
+      ]
     },
     {
-     "says": "Wakes the next step as soon as a batch is saved",
-     "at": [
-      "extensions/telegram/src/polling-session.ts:442"
-     ]
+      "id": "join",
+      "title": "Merge messages sent in a burst",
+      "text": "Waits 300 ms by default for more text from the same person, then merges the texts into one message",
+      "code": [
+        "extensions/telegram/src/bot-handlers.inbound-buffer.ts:createTelegramInboundBuffers",
+        "src/auto-reply/inbound-debounce.ts:createInboundDebouncer"
+      ],
+      "covers": [
+        "extensions/telegram/src/bot-handlers.inbound-media.ts"
+      ],
+      "forks": [
+        {
+          "says": "Several messages become one, with all their files. A single one stays as it is",
+          "at": [
+            "extensions/telegram/src/bot-handlers.inbound-buffer.ts:223",
+            "extensions/telegram/src/bot-handlers.inbound-buffer.ts:231",
+            "extensions/telegram/src/bot-handlers.inbound-buffer.ts:243",
+            "extensions/telegram/src/bot-handlers.inbound-buffer.ts:258"
+          ]
+        },
+        {
+          "says": "Stops if there turns out to be no text and no file",
+          "at": [
+            "extensions/telegram/src/bot-handlers.inbound-buffer.ts:215",
+            "extensions/telegram/src/bot-handlers.inbound-buffer.ts:226"
+          ]
+        },
+        {
+          "says": "If this fails, the messages are normally tried again later",
+          "at": [
+            "extensions/telegram/src/bot-handlers.inbound-buffer.ts:293",
+            "extensions/telegram/src/bot-handlers.inbound-buffer.ts:147",
+            "src/auto-reply/inbound-debounce.ts:188"
+          ]
+        },
+        {
+          "says": "After a forwarded message, waits one second for more of them",
+          "at": [
+            "extensions/telegram/src/bot-handlers.inbound-buffer.ts:111"
+          ]
+        },
+        {
+          "says": "Only for forwarded messages, checks if more of them are already in the saved queue",
+          "at": [
+            "extensions/telegram/src/bot-handlers.inbound-buffer.ts:164"
+          ]
+        },
+        {
+          "says": "Cancels waiting texts only if it knows who sent the stop message",
+          "at": [
+            "extensions/telegram/src/bot-handlers.inbound-buffer.ts:334"
+          ]
+        },
+        {
+          "says": "Reports a failure only once",
+          "at": [
+            "src/auto-reply/inbound-debounce.ts:194"
+          ]
+        },
+        {
+          "says": "Does nothing if no message is waiting any more",
+          "at": [
+            "src/auto-reply/inbound-debounce.ts:256",
+            "src/auto-reply/inbound-debounce.ts:264",
+            "src/auto-reply/inbound-debounce.ts:366"
+          ]
+        },
+        {
+          "says": "Passes the messages on at the latest when the longest waiting time is over",
+          "at": [
+            "src/auto-reply/inbound-debounce.ts:284"
+          ]
+        },
+        {
+          "says": "Does nothing if the burst was already passed on while it looked for more",
+          "at": [
+            "src/auto-reply/inbound-debounce.ts:301"
+          ]
+        },
+        {
+          "says": "Doesn't hold back a message that need not wait, such as a command",
+          "at": [
+            "src/auto-reply/inbound-debounce.ts:335"
+          ]
+        },
+        {
+          "says": "Passes on texts that are still waiting first, so the order stays right",
+          "at": [
+            "src/auto-reply/inbound-debounce.ts:336"
+          ]
+        },
+        {
+          "says": "Adds a text to the burst that is still open, and waits a moment again",
+          "at": [
+            "src/auto-reply/inbound-debounce.ts:345"
+          ]
+        },
+        {
+          "says": "If too many chats are waiting already, doesn't hold the message back for more",
+          "at": [
+            "src/auto-reply/inbound-debounce.ts:354"
+          ]
+        },
+        {
+          "says": "Sends you no error notice if the messages are in the saved queue and are tried again",
+          "at": [
+            "extensions/telegram/src/bot-handlers.inbound-buffer.ts:307"
+          ]
+        }
+      ]
     },
     {
-     "says": "Stops when the Gateway shuts down",
-     "at": [
-      "extensions/telegram/src/polling-session.ts:293",
-      "extensions/telegram/src/polling-session.ts:502",
-      "extensions/telegram/src/polling-session.ts:530",
-      "extensions/telegram/src/telegram-ingress-worker.runtime.ts:276"
-     ]
+      "id": "attach",
+      "title": "Add earlier messages as context",
+      "text": "Adds the messages you replied to, with their files. Can also add recent messages that the session lacks",
+      "code": [
+        "extensions/telegram/src/bot-handlers.message-pipeline.ts:createTelegramMessagePipeline.processMessageWithReplyChain"
+      ],
+      "covers": [
+        "extensions/telegram/src/bot-handlers.message-context.ts",
+        "extensions/telegram/src/message-cache.ts",
+        "extensions/telegram/src/bot/delivery.resolve-media.ts",
+        "extensions/telegram/src/history-policy.ts",
+        "extensions/telegram/src/group-history-window.ts"
+      ],
+      "forks": [
+        {
+          "says": "In a group, fetches an old file only if settings let the agent see its sender",
+          "at": [
+            "extensions/telegram/src/bot-handlers.message-pipeline.ts:487"
+          ]
+        },
+        {
+          "says": "Handles a tapped button only once, and fails if it can't make sure of that",
+          "at": [
+            "extensions/telegram/src/bot-handlers.message-pipeline.ts:437",
+            "extensions/telegram/src/bot-handlers.message-pipeline.ts:439",
+            "extensions/telegram/src/bot-handlers.message-pipeline.ts:449",
+            "extensions/telegram/src/bot-handlers.message-pipeline.ts:452"
+          ]
+        },
+        {
+          "says": "If this fails, the message is normally tried again later",
+          "at": [
+            "extensions/telegram/src/bot-handlers.message-pipeline.ts:772",
+            "extensions/telegram/src/bot-handlers.message-pipeline.ts:773"
+          ]
+        },
+        {
+          "says": "If it can't note a message as dealt with, keeps it so that it can be tried again",
+          "at": [
+            "extensions/telegram/src/bot-handlers.message-pipeline.ts:410"
+          ]
+        },
+        {
+          "says": "If the download of an old file is cut off, the message is tried again later",
+          "at": [
+            "extensions/telegram/src/bot-handlers.message-pipeline.ts:565"
+          ]
+        },
+        {
+          "says": "Settles the outcome only once, even if several parts report it",
+          "at": [
+            "extensions/telegram/src/bot-handlers.message-pipeline.ts:395",
+            "extensions/telegram/src/bot-handlers.message-pipeline.ts:398"
+          ]
+        },
+        {
+          "says": "Uses its own copy of an old file if it still has one",
+          "at": [
+            "extensions/telegram/src/bot-handlers.message-pipeline.ts:533"
+          ]
+        },
+        {
+          "says": "Goes on without an old file if there is nothing it can download",
+          "at": [
+            "extensions/telegram/src/bot-handlers.message-pipeline.ts:545"
+          ]
+        },
+        {
+          "says": "Adds nothing if a message in a merged burst doesn't reply to one with a file",
+          "at": [
+            "extensions/telegram/src/bot-handlers.message-pipeline.ts:617"
+          ]
+        },
+        {
+          "says": "Doesn't download a file again that it already has",
+          "at": [
+            "extensions/telegram/src/bot-handlers.message-pipeline.ts:623"
+          ]
+        },
+        {
+          "says": "Looks for recent photos of yours only if it knows who sent the message",
+          "at": [
+            "extensions/telegram/src/bot-handlers.message-pipeline.ts:682"
+          ]
+        },
+        {
+          "says": "For a message from the saved queue, also settles how the work on it ended",
+          "at": [
+            "extensions/telegram/src/bot-handlers.message-pipeline.ts:763"
+          ]
+        }
+      ]
     },
     {
-     "says": "Treats an error or an unreadable answer from Telegram as a failed request",
-     "at": [
-      "extensions/telegram/src/telegram-ingress-worker.runtime.ts:143",
-      "extensions/telegram/src/telegram-ingress-worker.runtime.ts:144",
-      "extensions/telegram/src/telegram-ingress-worker.runtime.ts:152",
-      "extensions/telegram/src/telegram-ingress-worker.runtime.ts:216"
-     ]
+      "id": "route",
+      "title": "Select the agent and session",
+      "text": "Settings decide which agent answers. By default, direct chats share one session, and each group has its own",
+      "code": [
+        "extensions/telegram/src/bot-message.ts:createTelegramMessageProcessor",
+        "extensions/telegram/src/bot-message-context.ts:buildTelegramMessageContext"
+      ],
+      "covers": [
+        "extensions/telegram/src/conversation-route.ts",
+        "src/routing/resolve-route.ts",
+        "src/routing/session-key.ts:buildAgentPeerSessionKey",
+        "extensions/telegram/src/bot-message-context.body.ts",
+        "extensions/telegram/src/bot-message-context.session.ts",
+        "extensions/telegram/src/bot-message-dispatch.ts",
+        "src/channels/turn/execution.ts",
+        "src/channels/mention-gating.ts",
+        "src/channels/plugins/binding-routing.ts",
+        "extensions/telegram/src/group-policy.ts",
+        "src/auto-reply/reply/mentions.ts"
+      ],
+      "forks": [
+        {
+          "says": "A second bot answers in a group only if settings tie it to an agent",
+          "at": [
+            "extensions/telegram/src/bot-message-context.ts:200"
+          ]
+        },
+        {
+          "says": "Checks access once more, now for this chat and topic",
+          "at": [
+            "extensions/telegram/src/bot-message-context.ts:249",
+            "extensions/telegram/src/bot-message-context.ts:262",
+            "extensions/telegram/src/bot-message-context.ts:291"
+          ]
+        },
+        {
+          "says": "Stops if the outside agent set for this chat isn't available",
+          "at": [
+            "extensions/telegram/src/bot-message-context.ts:408"
+          ]
+        },
+        {
+          "says": "When you mention the agent in a group, recent photos of yours can come along",
+          "at": [
+            "extensions/telegram/src/bot-message-context.ts:423"
+          ]
+        },
+        {
+          "says": "If you only renamed a topic, just updates the name and stops",
+          "at": [
+            "extensions/telegram/src/bot-message.ts:180",
+            "extensions/telegram/src/bot-message.ts:185",
+            "extensions/telegram/src/bot-message.ts:203"
+          ]
+        },
+        {
+          "says": "Takes a saved message out of the queue only once the agent has taken it on",
+          "at": [
+            "extensions/telegram/src/bot-message.ts:258",
+            "extensions/telegram/src/bot-message.ts:293",
+            "extensions/telegram/src/bot-message.ts:337",
+            "extensions/telegram/src/bot-message.ts:349",
+            "extensions/telegram/src/bot-message.ts:379"
+          ]
+        },
+        {
+          "says": "Settles the outcome only once, even if several parts report it",
+          "at": [
+            "extensions/telegram/src/bot-message.ts:284",
+            "extensions/telegram/src/bot-message.ts:287",
+            "extensions/telegram/src/bot-message.ts:382"
+          ]
+        },
+        {
+          "says": "If crossing it off fails, tries that again, so the message is not answered twice",
+          "at": [
+            "extensions/telegram/src/bot-message.ts:394",
+            "extensions/telegram/src/bot-message.ts:404",
+            "extensions/telegram/src/bot-message.ts:420"
+          ]
+        },
+        {
+          "says": "If the outcome can't be saved, counts it as a failure to try again",
+          "at": [
+            "extensions/telegram/src/bot-message.ts:296",
+            "extensions/telegram/src/bot-message.ts:342"
+          ]
+        },
+        {
+          "says": "Notes a message that was dropped because the session's queue was full",
+          "at": [
+            "extensions/telegram/src/bot-message.ts:367",
+            "extensions/telegram/src/bot-message.ts:371"
+          ]
+        },
+        {
+          "says": "Stops if the work was cancelled before the agent took the message on",
+          "at": [
+            "extensions/telegram/src/bot-message.ts:385"
+          ]
+        },
+        {
+          "says": "A message that never went through the saved queue is marked as handled right here",
+          "at": [
+            "extensions/telegram/src/bot-message.ts:212"
+          ]
+        },
+        {
+          "says": "Doesn't show \"typing\" in direct messages to a channel",
+          "at": [
+            "extensions/telegram/src/bot-message-context.ts:268"
+          ]
+        },
+        {
+          "says": "Stops trying once the message has been crossed off",
+          "at": [
+            "extensions/telegram/src/bot-message.ts:410"
+          ]
+        },
+        {
+          "says": "If the agent takes the message on later, waits for that result",
+          "at": [
+            "extensions/telegram/src/bot-message.ts:442"
+          ]
+        },
+        {
+          "says": "If the work fails, it is tried again later, or the chat gets an error message",
+          "at": [
+            "extensions/telegram/src/bot-message.ts:240",
+            "extensions/telegram/src/bot-message.ts:242",
+            "extensions/telegram/src/bot-message-dispatch.ts:392",
+            "extensions/telegram/src/bot-message.ts:233"
+          ]
+        }
+      ]
     },
     {
-     "says": "If another program reads the same bot, waits a little and starts over",
-     "at": [
-      "extensions/telegram/src/polling-session.ts:507"
-     ]
-    },
-    {
-     "says": "If the bot can't be started because of the network, waits a little and starts over",
-     "at": [
-      "extensions/telegram/src/polling-session.ts:289"
-     ]
-    },
-    {
-     "says": "Doesn't ask for a second restart while one is under way",
-     "at": [
-      "extensions/telegram/src/polling-session.ts:460"
-     ]
-    },
-    {
-     "says": "Doesn't force a restart while the Gateway is shutting down",
-     "at": [
-      "extensions/telegram/src/polling-session.ts:468"
-     ]
-    },
-    {
-     "says": "Leaves the connection alone if Telegram hasn't been quiet for too long",
-     "at": [
-      "extensions/telegram/src/polling-session.ts:487"
-     ]
-    },
-    {
-     "says": "If the worker that asks Telegram breaks down, normally restarts it after a pause",
-     "at": [
-      "extensions/telegram/src/polling-session.ts:501"
-     ]
-    },
-    {
-     "says": "Keeps asking Telegram until it is told to stop",
-     "at": [
-      "extensions/telegram/src/telegram-ingress-worker.runtime.ts:202",
-      "extensions/telegram/src/telegram-ingress-worker.runtime.ts:203",
-      "extensions/telegram/src/telegram-ingress-worker.runtime.ts:259"
-     ]
-    },
-    {
-     "says": "After a batch with messages in it, asks for more right away",
-     "at": [
-      "extensions/telegram/src/telegram-ingress-worker.runtime.ts:241"
-     ]
-    },
-    {
-     "says": "Doesn't check for silence during a restart or while the Gateway shuts down",
-     "at": [
-      "extensions/telegram/src/polling-session.ts:481"
-     ]
-    },
-    {
-     "says": "If a request to Telegram fails or takes too long, waits a little and asks again",
-     "at": [
-      "extensions/telegram/src/telegram-ingress-worker.runtime.ts:258"
-     ]
-    },
-    {
-     "says": "Once told to stop, cuts off the open request and gives up waiting for a save",
-     "at": [
-      "extensions/telegram/src/telegram-ingress-worker.runtime.ts:171"
-     ]
+      "id": "stop",
+      "title": "Handle /stop and /approve",
+      "text": "Both skip the queue. /stop aborts the running turn. /approve allows or denies what the agent asked to do",
+      "code": [
+        "src/auto-reply/dispatch.ts:dispatchInboundMessage",
+        "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:prepareDispatchOperation",
+        "src/auto-reply/reply/dispatch-from-config.ts:dispatchReplyFromConfigInner"
+      ],
+      "covers": [
+        "src/auto-reply/reply/dispatch-from-config.gather.ts",
+        "src/auto-reply/reply/dispatch-from-config.prepare-context.ts",
+        "src/auto-reply/reply/abort.ts",
+        "src/auto-reply/reply/abort-operation.ts"
+      ],
+      "forks": [
+        {
+          "says": "In a chat handed over to a plugin, the plugin answers instead of the agent",
+          "at": [
+            "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:363",
+            "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:380",
+            "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:436",
+            "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:438",
+            "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:358"
+          ]
+        },
+        {
+          "says": "If that plugin refuses or breaks, tells you so and stops",
+          "at": [
+            "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:487"
+          ]
+        },
+        {
+          "says": "If that plugin is missing, tells you so and lets the agent answer",
+          "at": [
+            "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:448"
+          ]
+        },
+        {
+          "says": "If that plugin is missing in a group, the message still needs a mention",
+          "at": [
+            "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:458"
+          ]
+        },
+        {
+          "says": "Where sending is switched off, skips the plugin and lets the agent work silently",
+          "at": [
+            "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:373"
+          ]
+        },
+        {
+          "says": "A command in an archived session brings it back first, or says why it can't",
+          "at": [
+            "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:89",
+            "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:108"
+          ]
+        },
+        {
+          "says": "Sends the confirmation to the chat the command came from, unless sending is off",
+          "at": [
+            "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:149",
+            "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:189"
+          ]
+        },
+        {
+          "says": "Steps aside if other work holds the session at this moment",
+          "at": [
+            "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:337"
+          ]
+        },
+        {
+          "says": "Stops if this message was cancelled while it was being prepared",
+          "at": [
+            "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:334",
+            "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:346",
+            "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:364",
+            "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:431",
+            "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:83",
+            "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:296",
+            "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:393"
+          ]
+        },
+        {
+          "says": "Fails if the code that handles stop commands can't be loaded",
+          "at": [
+            "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:130"
+          ]
+        },
+        {
+          "says": "Ends as soon as one of the steps has dealt with the message completely",
+          "at": [
+            "src/auto-reply/reply/dispatch-from-config.ts:113",
+            "src/auto-reply/reply/dispatch-from-config.ts:124",
+            "src/auto-reply/reply/dispatch-from-config.ts:131",
+            "src/auto-reply/reply/dispatch-from-config.ts:136",
+            "src/auto-reply/reply/dispatch-from-config.ts:143"
+          ]
+        },
+        {
+          "says": "Ends quietly if the work was cancelled. Other errors are passed on",
+          "at": [
+            "src/auto-reply/reply/dispatch-from-config.ts:148",
+            "src/auto-reply/reply/dispatch-from-config.ts:157"
+          ]
+        },
+        {
+          "says": "If you aren't allowed to do this, tells you so, unless sending is off",
+          "at": [
+            "src/auto-reply/reply/dispatch-from-config.ts:160",
+            "src/auto-reply/reply/dispatch-from-config.ts:165",
+            "src/auto-reply/reply/dispatch-from-config.ts:167",
+            "src/auto-reply/reply/dispatch-from-config.ts:169"
+          ]
+        },
+        {
+          "says": "If the chat's link to that plugin changed meanwhile, looks at the message once more",
+          "at": [
+            "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:314"
+          ]
+        },
+        {
+          "says": "If the plugin declines the message or fails, the chat gets a notice",
+          "at": [
+            "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:488"
+          ]
+        }
+      ]
     }
-   ]
-  },
-  {
-   "id": "store",
-   "kind": "database",
-   "title": "Saved messages",
-   "text": "A waiting list on disk, so a message that arrived survives a restart",
-   "code": [
-    "src/channels/message/ingress-queue.ts:createChannelIngressQueue"
-   ],
-   "covers": [
-    "src/channels/message/ingress-monitor-admission.ts",
-    "src/channels/message/ingress-queue.codec.ts",
-    "src/channels/message/ingress-claim-writes.ts"
-   ],
-   "forks": [
+  ],
+  "arrows": [
     {
-     "says": "After a crash, frees messages that were taken but never finished",
-     "at": [
-      "src/channels/message/ingress-queue.ts:217",
-      "src/channels/message/ingress-queue.ts:221",
-      "src/channels/message/ingress-queue.ts:229"
-     ]
+      "from": "tg",
+      "to": "fetch",
+      "kind": "outside",
+      "at": "extensions/telegram/src/telegram-ingress-worker.runtime.ts:131",
+      "main": true
     },
     {
-     "says": "Leaves a message alone while a running program is still working on it",
-     "at": [
-      "src/channels/message/ingress-queue.ts:222",
-      "src/channels/message/ingress-queue.ts:225",
-      "src/channels/message/ingress-queue.ts:230",
-      "src/channels/message/ingress-queue.ts:233",
-      "src/channels/message/ingress-queue.ts:236"
-     ]
+      "from": "fetch",
+      "to": "store",
+      "kind": "call",
+      "at": "extensions/telegram/src/polling-session.ts:301",
+      "hops": 5,
+      "label": "batch of new messages",
+      "main": true
     },
     {
-     "says": "Fails if a saved entry turns out to be damaged",
-     "at": [
-      "src/channels/message/ingress-queue.ts:368"
-     ]
+      "from": "store",
+      "to": "drain",
+      "kind": "return",
+      "hops": 5,
+      "label": "next message in the queue",
+      "main": true
     },
     {
-     "says": "Saves a message that isn't on the list yet",
-     "at": [
-      "src/channels/message/ingress-queue.ts:349"
-     ]
+      "from": "drain",
+      "to": "store",
+      "kind": "call",
+      "at": "src/channels/message/ingress-drain.ts:522",
+      "through": [
+        "src/channels/message/ingress-drain.ts:createChannelIngressDrainOwner.applyFailureDisposition"
+      ],
+      "when": "processing failed: retry later",
+      "when_at": [
+        "src/channels/message/ingress-drain.ts:508"
+      ]
     },
     {
-     "says": "Doesn't save a message again that it already had, whatever became of it",
-     "at": [
-      "src/channels/message/ingress-queue.ts:356",
-      "src/channels/message/ingress-queue.ts:363",
-      "src/channels/message/ingress-queue.ts:366"
-     ]
+      "from": "drain",
+      "to": "check",
+      "kind": "inferred",
+      "at": "extensions/telegram/src/telegram-ingress-drain-factory.ts:73",
+      "why": "The message is handed to the grammY Telegram library, which calls the handler registered for it. That call happens inside the library, not in this code.",
+      "main": true
     },
     {
-     "says": "Does nothing with an empty batch",
-     "at": [
-      "src/channels/message/ingress-queue.ts:387"
-     ]
+      "from": "check",
+      "to": "tg",
+      "kind": "outside",
+      "at": "extensions/telegram/src/dm-access.ts:123",
+      "when": "unknown sender: pairing code",
+      "when_at": "extensions/telegram/src/dm-access.ts:87"
     },
     {
-     "says": "With no extra notes to save, just renews its hold on the message",
-     "at": [
-      "src/channels/message/ingress-queue.ts:514"
-     ]
+      "from": "check",
+      "to": "end",
+      "kind": "end",
+      "at": "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:171",
+      "ends": "ignored",
+      "when": "no access, or a duplicate",
+      "when_at": [
+        "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:158",
+        "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:170",
+        "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:208"
+      ]
     },
     {
-     "says": "Clears out old entries only if a limit is set for them",
-     "at": [
-      "src/channels/message/ingress-queue.ts:580"
-     ]
+      "from": "check",
+      "to": "join",
+      "kind": "next",
+      "at": "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:161",
+      "to_at": "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:449",
+      "label": "sender has access",
+      "main": true
+    },
+    {
+      "from": "join",
+      "to": "attach",
+      "kind": "call",
+      "at": "extensions/telegram/src/bot-handlers.inbound-buffer.ts:242",
+      "main": true
+    },
+    {
+      "from": "attach",
+      "to": "route",
+      "kind": "shares",
+      "via": "processMessage",
+      "at": "extensions/telegram/src/bot-handlers.message-pipeline.ts:736",
+      "to_at": "extensions/telegram/src/bot-message.ts:123",
+      "label": "the message",
+      "main": true
+    },
+    {
+      "from": "route",
+      "to": "end",
+      "kind": "end",
+      "at": "extensions/telegram/src/bot-message-context.ts:397",
+      "ends": "no reply",
+      "when": "not addressed to the agent",
+      "when_at": [
+        "extensions/telegram/src/bot-message-context.ts:396",
+        "extensions/telegram/src/bot-message.ts:177"
+      ]
+    },
+    {
+      "from": "route",
+      "to": "stop",
+      "kind": "call",
+      "main": true,
+      "through": [
+        "extensions/telegram/src/bot-message-dispatch-turn.ts:runTelegramDispatchTurn",
+        "src/channels/turn/execution.ts:runPreparedChannelTurnCore",
+        "src/auto-reply/dispatch.ts:dispatchInboundMessageWithRoutedChannelDispatcher"
+      ]
+    },
+    {
+      "from": "stop",
+      "to": "end",
+      "kind": "end",
+      "at": "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:250",
+      "ends": "command handled",
+      "when": "stop, /approve or account link",
+      "when_at": [
+        "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:246",
+        "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:275",
+        "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:285"
+      ]
+    },
+    {
+      "from": "stop",
+      "to": "turn.session",
+      "kind": "call",
+      "label": "any other message",
+      "main": true,
+      "through": [
+        "src/auto-reply/reply/get-reply.ts:getReplyFromConfig"
+      ]
     }
-   ]
-  },
-  {
-   "id": "drain",
-   "title": "Take the next message",
-   "text": "One at a time per chat or topic, while other chats carry on",
-   "code": [
-    "src/channels/message/ingress-drain.ts:createChannelIngressDrainOwner",
-    "extensions/telegram/src/telegram-ingress-drain-factory.ts:createTelegramTransportIngressMonitor"
-   ],
-   "covers": [
-    "extensions/telegram/src/telegram-ingress-drain.ts",
-    "src/channels/message/ingress-monitor.ts",
-    "extensions/telegram/src/sequential-key.ts",
-    "src/channels/message/ingress-drain-state.ts",
-    "src/channels/message/ingress-monitor-owner.ts",
-    "src/channels/message/ingress-monitor-tasks.ts",
-    "src/channels/message/ingress-retry-policy.ts"
-   ],
-   "forks": [
-    {
-     "says": "Gives up on a message after 8 tries and a day, or at once if it can never work",
-     "at": [
-      "src/channels/message/ingress-drain.ts:250"
-     ]
-    },
-    {
-     "says": "Goes through the waiting messages, starting only a limited number at a time",
-     "at": [
-      "src/channels/message/ingress-drain.ts:644",
-      "src/channels/message/ingress-drain.ts:645"
-     ]
-    },
-    {
-     "says": "Skips a chat that is busy, or a message whose pause after a failure isn't over",
-     "at": [
-      "src/channels/message/ingress-drain.ts:649"
-     ]
-    },
-    {
-     "says": "Skips a message that something else took first",
-     "at": [
-      "src/channels/message/ingress-drain.ts:662"
-     ]
-    },
-    {
-     "says": "If the chat got busy in the meantime, puts the message back",
-     "at": [
-      "src/channels/message/ingress-drain.ts:672",
-      "src/channels/message/ingress-drain.ts:676"
-     ]
-    },
-    {
-     "says": "A stop or /new cancels an older message that the agent hasn't taken on yet",
-     "at": [
-      "src/channels/message/ingress-drain.ts:633",
-      "src/channels/message/ingress-drain.ts:673"
-     ]
-    },
-    {
-     "says": "If a message can't start yet or the Gateway closes, puts it back without counting a try",
-     "at": [
-      "src/channels/message/ingress-drain.ts:233",
-      "src/channels/message/ingress-drain.ts:473",
-      "src/channels/message/ingress-drain.ts:666"
-     ]
-    },
-    {
-     "says": "Leaves a message alone once another part has taken charge of it",
-     "at": [
-      "src/channels/message/ingress-drain.ts:467"
-     ]
-    },
-    {
-     "says": "Never puts back a message that the agent has already taken on",
-     "at": [
-      "src/channels/message/ingress-drain.ts:294"
-     ]
-    },
-    {
-     "says": "Reads the unfinished messages in one go, or in two steps where it must",
-     "at": [
-      "src/channels/message/ingress-drain.ts:308"
-     ]
-    },
-    {
-     "says": "Does nothing once it has been shut down",
-     "at": [
-      "src/channels/message/ingress-drain.ts:568",
-      "src/channels/message/ingress-drain.ts:480"
-     ]
-    },
-    {
-     "says": "Does not let the agent take on a message that was given up on or replaced",
-     "at": [
-      "src/channels/message/ingress-drain.ts:353",
-      "src/channels/message/ingress-drain.ts:356"
-     ]
-    },
-    {
-     "says": "When it shuts down, passes on the error if a message could not be crossed off",
-     "at": [
-      "src/channels/message/ingress-drain.ts:707"
-     ]
-    },
-    {
-     "says": "Answers a request from a Telegram widget as soon as it is saved",
-     "at": [
-      "extensions/telegram/src/telegram-ingress-drain-factory.ts:55"
-     ]
-    },
-    {
-     "says": "Does nothing more if the message was dealt with, timed out or replaced meanwhile",
-     "at": [
-      "src/channels/message/ingress-drain.ts:207",
-      "src/channels/message/ingress-drain.ts:268",
-      "src/channels/message/ingress-drain.ts:362",
-      "src/channels/message/ingress-drain.ts:388",
-      "src/channels/message/ingress-drain.ts:490",
-      "src/channels/message/ingress-drain.ts:493"
-     ]
-    },
-    {
-     "says": "Leaves a message alone if it lost its hold on it in the meantime",
-     "at": [
-      "src/channels/message/ingress-drain.ts:254"
-     ]
-    },
-    {
-     "says": "If it gives up on a message, notes why",
-     "at": [
-      "src/channels/message/ingress-drain.ts:258"
-     ]
-    },
-    {
-     "says": "Crosses a message off only once, even if that is asked for twice",
-     "at": [
-      "src/channels/message/ingress-drain.ts:359"
-     ]
-    },
-    {
-     "says": "If it is told to stop and the work has no clear result, leaves the message as it is",
-     "at": [
-      "src/channels/message/ingress-drain.ts:483"
-     ]
-    },
-    {
-     "says": "If the message has to wait further on, leaves it open until the agent takes it on",
-     "at": [
-      "src/channels/message/ingress-drain.ts:496"
-     ]
-    },
-    {
-     "says": "If the work fails, tries the message again later or gives up on it",
-     "at": [
-      "src/channels/message/ingress-drain.ts:500"
-     ]
-    },
-    {
-     "says": "An error changes nothing once the message is settled or its work was stopped",
-     "at": [
-      "src/channels/message/ingress-drain.ts:509",
-      "src/channels/message/ingress-drain.ts:512",
-      "src/channels/message/ingress-drain.ts:515"
-     ]
-    },
-    {
-     "says": "Doesn't free a message for another try while this program still works on it",
-     "at": [
-      "src/channels/message/ingress-drain.ts:538",
-      "src/channels/message/ingress-drain.ts:541",
-      "src/channels/message/ingress-drain.ts:553"
-     ]
-    },
-    {
-     "says": "Leaves a damaged entry alone while its chat is busy",
-     "at": [
-      "src/channels/message/ingress-drain.ts:550"
-     ]
-    },
-    {
-     "says": "Stops going through the list once it is told to stop",
-     "at": [
-      "src/channels/message/ingress-drain.ts:629"
-     ]
-    },
-    {
-     "says": "When it shuts down, can first wait until messages it is just settling are done",
-     "at": [
-      "src/channels/message/ingress-drain.ts:692"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "check",
-   "title": "Check who sent it",
-   "text": "Lets in only people and groups that have access, and each message only once",
-   "code": [
-    "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:createTelegramInboundPipeline.handleMessage",
-    "extensions/telegram/src/bot-handlers.inbound-authorization.ts:createTelegramHandlerAuthorization.authorizeInboundMessage",
-    "extensions/telegram/src/dm-access.ts:enforceTelegramDmAccess"
-   ],
-   "covers": [
-    "extensions/telegram/src/bot-handlers.inbound-authorization.ts",
-    "extensions/telegram/src/ingress.ts",
-    "extensions/telegram/src/group-access.ts",
-    "extensions/telegram/src/access-groups.ts",
-    "extensions/telegram/src/message-dispatch-dedupe.ts"
-   ],
-   "forks": [
-    {
-     "says": "Ignores updates with no message in them, and the bot's own messages",
-     "at": [
-      "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:136",
-      "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:145"
-     ]
-    },
-    {
-     "says": "A stop message also cancels your texts that were still waiting to be joined",
-     "at": [
-      "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:279"
-     ]
-    },
-    {
-     "says": "Pictures sent together as an album are collected into one message",
-     "at": [
-      "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:283"
-     ]
-    },
-    {
-     "says": "Waits for an album that is still being collected, so the order stays right",
-     "at": [
-      "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:293",
-      "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:297"
-     ]
-    },
-    {
-     "says": "In a group that needs a mention, skips a file that isn't meant for the agent",
-     "at": [
-      "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:309"
-     ]
-    },
-    {
-     "says": "Warns you if a file is too big or can't be downloaded, and goes on without it",
-     "at": [
-      "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:342",
-      "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:346",
-      "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:361",
-      "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:376"
-     ]
-    },
-    {
-     "says": "Remembers a downloaded file, in case someone replies to it later",
-     "at": [
-      "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:335"
-     ]
-    },
-    {
-     "says": "If a download is cut off, the message is tried again later",
-     "at": [
-      "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:327",
-      "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:343",
-      "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:434"
-     ]
-    },
-    {
-     "says": "If something breaks here, the message is normally tried again later",
-     "at": [
-      "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:453",
-      "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:460"
-     ]
-    },
-    {
-     "says": "Ignores a Telegram channel that isn't set up or is switched off",
-     "at": [
-      "extensions/telegram/src/bot-handlers.inbound-authorization.ts:309"
-     ]
-    },
-    {
-     "says": "Ignores a group, topic or sender that the settings don't allow",
-     "at": [
-      "extensions/telegram/src/bot-handlers.inbound-authorization.ts:314"
-     ]
-    },
-    {
-     "says": "If a direct chat must use topics, ignores a message outside of one",
-     "at": [
-      "extensions/telegram/src/bot-handlers.inbound-authorization.ts:332"
-     ]
-    },
-    {
-     "says": "Stops if the sender of a direct message has no access",
-     "at": [
-      "extensions/telegram/src/bot-handlers.inbound-authorization.ts:357",
-      "extensions/telegram/src/dm-access.ts:82"
-     ]
-    },
-    {
-     "says": "Leaves groups to the checks made for groups",
-     "at": [
-      "extensions/telegram/src/dm-access.ts:69"
-     ]
-    },
-    {
-     "says": "Stops if direct messages are switched off",
-     "at": [
-      "extensions/telegram/src/dm-access.ts:72"
-     ]
-    },
-    {
-     "says": "Lets a direct message through if its sender has access",
-     "at": [
-      "extensions/telegram/src/dm-access.ts:78"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "join",
-   "title": "Join quick bursts",
-   "text": "Texts that one person sends within a moment of each other become one message",
-   "code": [
-    "extensions/telegram/src/bot-handlers.inbound-buffer.ts:createTelegramInboundBuffers",
-    "src/auto-reply/inbound-debounce.ts:createInboundDebouncer"
-   ],
-   "covers": [
-    "extensions/telegram/src/bot-handlers.inbound-media.ts"
-   ],
-   "forks": [
-    {
-     "says": "Several messages become one, with all their files. A single one stays as it is",
-     "at": [
-      "extensions/telegram/src/bot-handlers.inbound-buffer.ts:223",
-      "extensions/telegram/src/bot-handlers.inbound-buffer.ts:231",
-      "extensions/telegram/src/bot-handlers.inbound-buffer.ts:243",
-      "extensions/telegram/src/bot-handlers.inbound-buffer.ts:258"
-     ]
-    },
-    {
-     "says": "Stops if there turns out to be no text and no file",
-     "at": [
-      "extensions/telegram/src/bot-handlers.inbound-buffer.ts:215",
-      "extensions/telegram/src/bot-handlers.inbound-buffer.ts:226"
-     ]
-    },
-    {
-     "says": "If this fails, the messages are normally tried again later",
-     "at": [
-      "extensions/telegram/src/bot-handlers.inbound-buffer.ts:293",
-      "extensions/telegram/src/bot-handlers.inbound-buffer.ts:147",
-      "src/auto-reply/inbound-debounce.ts:188"
-     ]
-    },
-    {
-     "says": "After a forwarded message, waits one second for more of them",
-     "at": [
-      "extensions/telegram/src/bot-handlers.inbound-buffer.ts:111"
-     ]
-    },
-    {
-     "says": "Only for forwarded messages, checks if more of them are already on the saved list",
-     "at": [
-      "extensions/telegram/src/bot-handlers.inbound-buffer.ts:164"
-     ]
-    },
-    {
-     "says": "Cancels waiting texts only if it knows who sent the stop message",
-     "at": [
-      "extensions/telegram/src/bot-handlers.inbound-buffer.ts:334"
-     ]
-    },
-    {
-     "says": "Reports a failure only once",
-     "at": [
-      "src/auto-reply/inbound-debounce.ts:194"
-     ]
-    },
-    {
-     "says": "Does nothing if no message is waiting any more",
-     "at": [
-      "src/auto-reply/inbound-debounce.ts:256",
-      "src/auto-reply/inbound-debounce.ts:264",
-      "src/auto-reply/inbound-debounce.ts:366"
-     ]
-    },
-    {
-     "says": "Passes the messages on at the latest when the longest waiting time is over",
-     "at": [
-      "src/auto-reply/inbound-debounce.ts:284"
-     ]
-    },
-    {
-     "says": "Does nothing if the burst was already passed on while it looked for more",
-     "at": [
-      "src/auto-reply/inbound-debounce.ts:301"
-     ]
-    },
-    {
-     "says": "Doesn't hold back a message that need not wait, such as a command",
-     "at": [
-      "src/auto-reply/inbound-debounce.ts:335"
-     ]
-    },
-    {
-     "says": "Passes on texts that are still waiting first, so the order stays right",
-     "at": [
-      "src/auto-reply/inbound-debounce.ts:336"
-     ]
-    },
-    {
-     "says": "Adds a text to the burst that is still open, and waits a moment again",
-     "at": [
-      "src/auto-reply/inbound-debounce.ts:345"
-     ]
-    },
-    {
-     "says": "If too many chats are waiting already, doesn't hold the message back for more",
-     "at": [
-      "src/auto-reply/inbound-debounce.ts:354"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "attach",
-   "title": "Add what it replies to",
-   "text": "Collects what you replied to, with files. In a group, up to 50 earlier messages come along",
-   "code": [
-    "extensions/telegram/src/bot-handlers.message-pipeline.ts:createTelegramMessagePipeline.processMessageWithReplyChain"
-   ],
-   "covers": [
-    "extensions/telegram/src/bot-handlers.message-context.ts",
-    "extensions/telegram/src/message-cache.ts",
-    "extensions/telegram/src/bot/delivery.resolve-media.ts",
-    "extensions/telegram/src/history-policy.ts",
-    "extensions/telegram/src/group-history-window.ts"
-   ],
-   "forks": [
-    {
-     "says": "In a group, fetches an old file only if settings let the agent see its sender",
-     "at": [
-      "extensions/telegram/src/bot-handlers.message-pipeline.ts:487"
-     ]
-    },
-    {
-     "says": "Handles a tapped button only once, and fails if it can't make sure of that",
-     "at": [
-      "extensions/telegram/src/bot-handlers.message-pipeline.ts:437",
-      "extensions/telegram/src/bot-handlers.message-pipeline.ts:439",
-      "extensions/telegram/src/bot-handlers.message-pipeline.ts:449",
-      "extensions/telegram/src/bot-handlers.message-pipeline.ts:452"
-     ]
-    },
-    {
-     "says": "If this fails, the message is normally tried again later",
-     "at": [
-      "extensions/telegram/src/bot-handlers.message-pipeline.ts:772",
-      "extensions/telegram/src/bot-handlers.message-pipeline.ts:773"
-     ]
-    },
-    {
-     "says": "If it can't note a message as dealt with, keeps it so that it can be tried again",
-     "at": [
-      "extensions/telegram/src/bot-handlers.message-pipeline.ts:410"
-     ]
-    },
-    {
-     "says": "If the download of an old file is cut off, the message is tried again later",
-     "at": [
-      "extensions/telegram/src/bot-handlers.message-pipeline.ts:565"
-     ]
-    },
-    {
-     "says": "Settles the outcome only once, even if several parts report it",
-     "at": [
-      "extensions/telegram/src/bot-handlers.message-pipeline.ts:395",
-      "extensions/telegram/src/bot-handlers.message-pipeline.ts:398"
-     ]
-    },
-    {
-     "says": "Uses its own copy of an old file if it still has one",
-     "at": [
-      "extensions/telegram/src/bot-handlers.message-pipeline.ts:533"
-     ]
-    },
-    {
-     "says": "Goes on without an old file if there is nothing it can download",
-     "at": [
-      "extensions/telegram/src/bot-handlers.message-pipeline.ts:545"
-     ]
-    },
-    {
-     "says": "Adds nothing if a message in a joined burst doesn't reply to one with a file",
-     "at": [
-      "extensions/telegram/src/bot-handlers.message-pipeline.ts:617"
-     ]
-    },
-    {
-     "says": "Doesn't download a file again that it already has",
-     "at": [
-      "extensions/telegram/src/bot-handlers.message-pipeline.ts:623"
-     ]
-    },
-    {
-     "says": "Looks for recent photos of yours only if it knows who sent the message",
-     "at": [
-      "extensions/telegram/src/bot-handlers.message-pipeline.ts:682"
-     ]
-    },
-    {
-     "says": "For a message from the saved list, also settles how the work on it ended",
-     "at": [
-      "extensions/telegram/src/bot-handlers.message-pipeline.ts:763"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "route",
-   "title": "Pick the agent and the session",
-   "text": "Direct chats share the main session by default, each group has its own. Groups need a mention or a reply",
-   "code": [
-    "extensions/telegram/src/bot-message.ts:createTelegramMessageProcessor",
-    "extensions/telegram/src/bot-message-context.ts:buildTelegramMessageContext"
-   ],
-   "covers": [
-    "extensions/telegram/src/conversation-route.ts",
-    "src/routing/resolve-route.ts",
-    "src/routing/session-key.ts:buildAgentPeerSessionKey",
-    "extensions/telegram/src/bot-message-context.body.ts",
-    "extensions/telegram/src/bot-message-context.session.ts",
-    "extensions/telegram/src/bot-message-dispatch.ts",
-    "src/channels/turn/execution.ts",
-    "src/channels/mention-gating.ts",
-    "src/channels/plugins/binding-routing.ts",
-    "extensions/telegram/src/group-policy.ts",
-    "src/auto-reply/reply/mentions.ts"
-   ],
-   "forks": [
-    {
-     "says": "A second bot answers in a group only if settings tie it to an agent",
-     "at": [
-      "extensions/telegram/src/bot-message-context.ts:200"
-     ]
-    },
-    {
-     "says": "Checks access once more, now for this chat and topic",
-     "at": [
-      "extensions/telegram/src/bot-message-context.ts:249",
-      "extensions/telegram/src/bot-message-context.ts:262",
-      "extensions/telegram/src/bot-message-context.ts:291"
-     ]
-    },
-    {
-     "says": "Stops if the outside agent set for this chat isn't available",
-     "at": [
-      "extensions/telegram/src/bot-message-context.ts:408"
-     ]
-    },
-    {
-     "says": "When you mention the agent in a group, recent photos of yours can come along",
-     "at": [
-      "extensions/telegram/src/bot-message-context.ts:423"
-     ]
-    },
-    {
-     "says": "If you only renamed a topic, just updates the name and stops",
-     "at": [
-      "extensions/telegram/src/bot-message.ts:180",
-      "extensions/telegram/src/bot-message.ts:185",
-      "extensions/telegram/src/bot-message.ts:203"
-     ]
-    },
-    {
-     "says": "Crosses a saved message off the list only once the agent has taken it on",
-     "at": [
-      "extensions/telegram/src/bot-message.ts:258",
-      "extensions/telegram/src/bot-message.ts:293",
-      "extensions/telegram/src/bot-message.ts:337",
-      "extensions/telegram/src/bot-message.ts:349",
-      "extensions/telegram/src/bot-message.ts:379"
-     ]
-    },
-    {
-     "says": "Settles the outcome only once, even if several parts report it",
-     "at": [
-      "extensions/telegram/src/bot-message.ts:284",
-      "extensions/telegram/src/bot-message.ts:287",
-      "extensions/telegram/src/bot-message.ts:382"
-     ]
-    },
-    {
-     "says": "If crossing it off fails, tries that again, so the message is not answered twice",
-     "at": [
-      "extensions/telegram/src/bot-message.ts:394",
-      "extensions/telegram/src/bot-message.ts:404",
-      "extensions/telegram/src/bot-message.ts:420"
-     ]
-    },
-    {
-     "says": "If the outcome can't be saved, counts it as a failure to try again",
-     "at": [
-      "extensions/telegram/src/bot-message.ts:296",
-      "extensions/telegram/src/bot-message.ts:342"
-     ]
-    },
-    {
-     "says": "Notes a message that was dropped because the waiting line was full",
-     "at": [
-      "extensions/telegram/src/bot-message.ts:367",
-      "extensions/telegram/src/bot-message.ts:371"
-     ]
-    },
-    {
-     "says": "Stops if the work was cancelled before the agent took the message on",
-     "at": [
-      "extensions/telegram/src/bot-message.ts:385"
-     ]
-    },
-    {
-     "says": "A message that never went through the saved list is marked as handled right here",
-     "at": [
-      "extensions/telegram/src/bot-message.ts:212"
-     ]
-    },
-    {
-     "says": "If the work fails, it is tried again later, or you are told that something went wrong",
-     "at": [
-      "extensions/telegram/src/bot-message.ts:240",
-      "extensions/telegram/src/bot-message.ts:242",
-      "extensions/telegram/src/bot-message-dispatch.ts:392",
-      "extensions/telegram/src/bot-message.ts:233"
-     ]
-    },
-    {
-     "says": "Doesn't show \"typing\" in direct messages to a channel",
-     "at": [
-      "extensions/telegram/src/bot-message-context.ts:268"
-     ]
-    },
-    {
-     "says": "Stops trying once the message has been crossed off",
-     "at": [
-      "extensions/telegram/src/bot-message.ts:410"
-     ]
-    },
-    {
-     "says": "If the agent takes the message on later, waits for that result",
-     "at": [
-      "extensions/telegram/src/bot-message.ts:442"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "stop",
-   "title": "Handle stop at once",
-   "text": "A stop command ends the running work right here, without waiting in line or asking the model",
-   "code": [
-    "src/auto-reply/dispatch.ts:dispatchInboundMessage",
-    "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:prepareDispatchOperation",
-    "src/auto-reply/reply/dispatch-from-config.ts:dispatchReplyFromConfigInner"
-   ],
-   "covers": [
-    "src/auto-reply/reply/dispatch-from-config.gather.ts",
-    "src/auto-reply/reply/dispatch-from-config.prepare-context.ts",
-    "src/auto-reply/reply/abort.ts",
-    "src/auto-reply/reply/abort-operation.ts"
-   ],
-   "forks": [
-    {
-     "says": "In a chat handed over to a plugin, the plugin answers instead of the agent",
-     "at": [
-      "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:363",
-      "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:380",
-      "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:436",
-      "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:438",
-      "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:358"
-     ]
-    },
-    {
-     "says": "If that plugin refuses or breaks, tells you so and stops",
-     "at": [
-      "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:487"
-     ]
-    },
-    {
-     "says": "If that plugin is missing, tells you so and lets the agent answer",
-     "at": [
-      "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:448"
-     ]
-    },
-    {
-     "says": "If that plugin is missing in a group, the message still needs a mention",
-     "at": [
-      "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:458"
-     ]
-    },
-    {
-     "says": "Where sending is switched off, skips the plugin and lets the agent work silently",
-     "at": [
-      "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:373"
-     ]
-    },
-    {
-     "says": "A command in an archived session brings it back first, or says why it can't",
-     "at": [
-      "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:89",
-      "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:108"
-     ]
-    },
-    {
-     "says": "Sends the confirmation to the chat the command came from, unless sending is off",
-     "at": [
-      "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:149",
-      "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:189"
-     ]
-    },
-    {
-     "says": "Steps aside if other work holds the session at this moment",
-     "at": [
-      "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:337"
-     ]
-    },
-    {
-     "says": "Stops if this message was cancelled while it was being prepared",
-     "at": [
-      "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:334",
-      "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:346",
-      "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:364",
-      "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:431",
-      "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:83",
-      "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:296",
-      "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:393"
-     ]
-    },
-    {
-     "says": "Fails if the code that handles stop commands can't be loaded",
-     "at": [
-      "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:130"
-     ]
-    },
-    {
-     "says": "Ends as soon as one of the steps has dealt with the message completely",
-     "at": [
-      "src/auto-reply/reply/dispatch-from-config.ts:113",
-      "src/auto-reply/reply/dispatch-from-config.ts:124",
-      "src/auto-reply/reply/dispatch-from-config.ts:131",
-      "src/auto-reply/reply/dispatch-from-config.ts:136",
-      "src/auto-reply/reply/dispatch-from-config.ts:143"
-     ]
-    },
-    {
-     "says": "Ends quietly if the work was cancelled. Other errors are passed on",
-     "at": [
-      "src/auto-reply/reply/dispatch-from-config.ts:148",
-      "src/auto-reply/reply/dispatch-from-config.ts:157"
-     ]
-    },
-    {
-     "says": "If you aren't allowed to do this, tells you so, unless sending is off",
-     "at": [
-      "src/auto-reply/reply/dispatch-from-config.ts:160",
-      "src/auto-reply/reply/dispatch-from-config.ts:165",
-      "src/auto-reply/reply/dispatch-from-config.ts:167",
-      "src/auto-reply/reply/dispatch-from-config.ts:169"
-     ]
-    },
-    {
-     "says": "If the chat's link to that plugin changed meanwhile, looks at the message once more",
-     "at": [
-      "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:314"
-     ]
-    }
-   ]
-  }
- ],
- "arrows": [
-  {
-   "from": "tg",
-   "to": "fetch",
-   "kind": "outside",
-   "at": "extensions/telegram/src/telegram-ingress-worker.runtime.ts:131",
-   "main": true
-  },
-  {
-   "from": "fetch",
-   "to": "store",
-   "kind": "call",
-   "at": "extensions/telegram/src/polling-session.ts:301",
-   "hops": 5,
-   "label": "saves each batch",
-   "main": true
-  },
-  {
-   "from": "store",
-   "to": "drain",
-   "kind": "return",
-   "hops": 5,
-   "label": "next one waiting",
-   "main": true
-  },
-  {
-   "from": "drain",
-   "to": "store",
-   "kind": "call",
-   "at": "src/channels/message/ingress-drain.ts:522",
-   "through": [
-    "src/channels/message/ingress-drain.ts:createChannelIngressDrainOwner.applyFailureDisposition"
-   ],
-   "when": "failed: try again later",
-   "when_at": [
-    "src/channels/message/ingress-drain.ts:508"
-   ]
-  },
-  {
-   "from": "drain",
-   "to": "check",
-   "kind": "inferred",
-   "at": "extensions/telegram/src/telegram-ingress-drain-factory.ts:73",
-   "why": "The message is handed to the grammY Telegram library, which calls the handler registered for it. That call happens inside the library, not in this code.",
-   "main": true
-  },
-  {
-   "from": "check",
-   "to": "tg",
-   "kind": "outside",
-   "at": "extensions/telegram/src/dm-access.ts:123",
-   "when": "a stranger: gets a pairing code",
-   "when_at": "extensions/telegram/src/dm-access.ts:87"
-  },
-  {
-   "from": "check",
-   "to": "end",
-   "kind": "end",
-   "at": "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:171",
-   "ends": "ignored",
-   "when": "no access, or a repeat",
-   "when_at": [
-    "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:158",
-    "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:170",
-    "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:208"
-   ]
-  },
-  {
-   "from": "check",
-   "to": "join",
-   "kind": "next",
-   "at": "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:161",
-   "to_at": "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:449",
-   "label": "allowed",
-   "main": true
-  },
-  {
-   "from": "join",
-   "to": "attach",
-   "kind": "call",
-   "at": "extensions/telegram/src/bot-handlers.inbound-buffer.ts:242",
-   "main": true
-  },
-  {
-   "from": "attach",
-   "to": "route",
-   "kind": "shares",
-   "via": "processMessage",
-   "at": "extensions/telegram/src/bot-handlers.message-pipeline.ts:736",
-   "to_at": "extensions/telegram/src/bot-message.ts:123",
-   "label": "passes the message on",
-   "main": true
-  },
-  {
-   "from": "route",
-   "to": "end",
-   "kind": "end",
-   "at": "extensions/telegram/src/bot-message-context.ts:397",
-   "ends": "no answer",
-   "when": "not meant for the agent",
-   "when_at": [
-    "extensions/telegram/src/bot-message-context.ts:396",
-    "extensions/telegram/src/bot-message.ts:177"
-   ]
-  },
-  {
-   "from": "route",
-   "to": "stop",
-   "kind": "call",
-   "main": true,
-   "through": [
-    "extensions/telegram/src/bot-message-dispatch-turn.ts:runTelegramDispatchTurn",
-    "src/channels/turn/execution.ts:runPreparedChannelTurnCore",
-    "src/auto-reply/dispatch.ts:dispatchInboundMessageWithRoutedChannelDispatcher"
-   ]
-  },
-  {
-   "from": "stop",
-   "to": "end",
-   "kind": "end",
-   "at": "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:250",
-   "ends": "answered at once",
-   "when": "stop, /approve or a link code",
-   "when_at": [
-    "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:246",
-    "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:275",
-    "src/auto-reply/reply/dispatch-from-config.prepare-operation.ts:285"
-   ]
-  },
-  {
-   "from": "stop",
-   "to": "turn.session",
-   "kind": "call",
-   "label": "not a stop command",
-   "main": true,
-   "through": [
-    "src/auto-reply/reply/get-reply.ts:getReplyFromConfig"
-   ]
-  }
- ]
+  ]
 }

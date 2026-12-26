@@ -1,14 +1,18 @@
 """python -m unittest from the project folder. Each test tries to get something false or messy past the harness."""
+import re
 import tempfile
 import unittest
 from pathlib import Path
 
+from truearrow import critics, words
 from truearrow.check import Checker
-from truearrow.cli import alone, loose, merge
+from truearrow.cli import alone, cited, loose, merge, unsaid
+from truearrow.coverage import coverage
 from truearrow.forks import Forks
 from truearrow.index import Index, hide, repo_name
 from truearrow.kinds import ICONS, KINDS
 from truearrow.lint import measure
+from truearrow.render import heading
 from truearrow.services import found, scan
 
 F = "app.py"
@@ -76,6 +80,383 @@ class Truth(unittest.TestCase):
         self.assertIn("graph can prove", self.errors([self.r_, self.a_], a)[0][0])
 
 
+def repo(files):
+    """An index over a few files written on the spot."""
+    d = Path(tempfile.mkdtemp())
+    for name, text in files.items():
+        (d / name).parent.mkdir(parents=True, exist_ok=True)
+        (d / name).write_text(text)
+    return Index.build(d, Path(tempfile.mkdtemp()) / "i.json")
+
+
+def tried(ix, blocks, *arrows):
+    """What the harness says about one board: (errors, proofs)."""
+    b = {"id": "x", "title": "t", "says": "s", "blocks": blocks, "arrows": [{"from": blocks[0]["id"], "to": blocks[-1]["id"], **a} for a in arrows]}
+    e, _, p = Checker(ix, {"boards": [b]}).board(b)
+    return e, p
+
+
+class SmallRepos(unittest.TestCase):
+    """Mistakes that real repos brought out (TinyDB, ofetch, hey), each cut down to a few lines."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.py = repo({"db.py": """from typing import overload
+
+class Table:
+    def __init__(self, store):
+        self.store = store
+
+    @overload
+    def get(self, key: int) -> dict: ...
+
+    @overload
+    def get(self, key: str) -> list: ...
+
+    def get(self, key):
+        return self.store.read()
+
+    def add(self, doc):
+        if doc:
+            def change(rows):
+                rows.append(doc)
+        else:
+            def change(rows):
+                rows.clear()
+        self.save(change)
+        return doc
+
+    def drop(self, doc):
+        def change(rows):
+            rows.remove(doc)
+        self.save(change)
+
+    def save(self, change):
+        rows = self.store.read()
+        change(rows)
+        self.store.write(rows)
+
+class Store:
+    def read(self):
+        raise NotImplementedError
+
+    def write(self, rows):
+        raise NotImplementedError
+
+class Disk(Store):
+    def read(self):
+        return []
+
+    def write(self, rows):
+        flush_all(rows)
+
+class Memory(Store):
+    def read(self):
+        return [1]
+
+    def write(self, rows):
+        pass
+
+def flush_all(rows):
+    print(rows)
+
+def make():
+    return Table(Disk())
+
+def use(s: Store, handle):
+    s.write([])
+    handle.truncate_all()
+
+class Other:
+    def truncate_all(self):
+        pass
+"""})
+        cls.go = repo({"go.mod": "module x\n\ngo 1.21\n", "main.go": """package main
+
+import (
+	"net/http"
+	"os"
+
+	"x/work"
+)
+
+type list []string
+
+func (l *list) Set(v string) error { return nil }
+
+func quit(msg string) {
+	println(msg)
+	os.Exit(1)
+}
+
+func main() {
+	header := make(http.Header)
+	header.Set("a", "b")
+	if len(os.Args) < 2 {
+		quit("no URL")
+	}
+	w := &work.Job{N: 1}
+	w.Run()
+}
+""", "work/job.go": """package work
+
+type Job struct {
+	N int
+}
+
+func (j *Job) Run() {
+	if j.N == 0 {
+		return
+	}
+	j.send()
+}
+""", "work/send.go": """package work
+
+func (j *Job) send() {
+	println(j.N)
+}
+"""})
+        cls.ts = repo({"package.json": "{}", "fetch.ts": """export function build(send: (x: string) => string) {
+  const ask = async function ask(x: string, how: string) {
+    if (x === "") {
+      return stop(x);
+    }
+    switch (how) {
+      case "json": {
+        toJson(x);
+        break;
+      }
+      case "text": {
+        toText(x);
+        break;
+      }
+    }
+    return done(send(x));
+  } as (x: string, how: string) => Promise<string>;
+  ask.toString = () => "ask";
+  return ask;
+}
+export function stop(x: string) { return x; }
+export function toJson(x: string) { return JSON.parse(x); }
+export function toText(x: string) { return x; }
+export function done(x: string) { return x; }
+""", "index.ts": """import { build } from "./fetch";
+export const ask = build(String);
+"""})
+
+    def uses(self, ix, a, b):
+        return {how for d, how, _ in ix.out.get(ix.find(a)[0], ()) for t in ix.find(b) if d == t}
+
+    def test_functions_of_one_name(self):
+        add = [i for i in self.py.sym if ".add.change" in i]
+        got = {(d.split(":")[1], how) for d, how, _ in self.py.out["db.py:Table.add"] if "change" in d}
+        self.assertEqual(got, {(i.split(":")[1], "passed-as-value") for i in add})
+        self.assertEqual({d for d, how, _ in self.py.out["db.py:Table.drop"] if "change" in d}, {"db.py:Table.drop.change"})
+        self.assertFalse(any(how != "runs-handed" for d, how, _ in self.py.out["db.py:Table.save"] if "change" in d))
+
+    def test_stubs_are_no_functions(self):
+        self.assertEqual([i for i in self.py.sym if "Table.get" in i], ["db.py:Table.get"])
+
+    def test_making_an_object_runs_its_constructor(self):
+        self.assertIn("call", self.uses(self.py, "make", "Table.__init__"))
+
+    def test_base_class_could_be_any_of_its_children(self):
+        self.assertEqual(self.uses(self.py, "use", "Disk.write"), {"one-of"})
+        e, _ = tried(self.py, [{**block("a"), "code": ["db.py:use"]}, {**block("b"), "code": ["db.py:Disk.write"]}], {"kind": "call"})
+        self.assertIn("settled at run time", e[0])
+        guess = {"kind": "inferred", "at": "db.py:%d" % (1 + self.py.text("db.py").index("    s.write([])")), "why": "the default store is the one on disk"}
+        self.assertEqual(tried(self.py, [{**block("a"), "code": ["db.py:use"]}, {**block("b"), "code": ["db.py:Disk.write"]}], guess)[0], [])
+        self.assertIn("none of them is in", tried(self.py, [{**block("a"), "code": ["db.py:use"]}, {**block("b"), "code": ["db.py:Disk.read"]}], guess)[0][0])
+
+    def test_a_name_alone_proves_nothing(self):
+        e, _ = tried(self.py, [{**block("a"), "code": ["db.py:use"]}, {**block("b"), "code": ["db.py:Other.truncate_all"]}], {"kind": "call"})
+        self.assertIn("only the name fits", e[0])
+
+    def test_function_handed_in_runs_there(self):
+        a, b = {**block("a"), "code": ["db.py:Table.save"]}, {**block("b"), "code": ["db.py:Table.drop.change"]}
+        self.assertEqual(tried(self.py, [a, b], {"kind": "call"})[0], [])
+        self.assertIn("which only runs when it is called", tried(self.py, [{**block("a"), "code": ["db.py:Table.drop"]}, b], {"kind": "next", "at": "db.py:29", "to_at": "db.py:28"})[0][0])
+
+    def test_work_that_is_only_handed_over_says_when_it_runs(self):
+        a, b = {**block("a"), "code": ["db.py:Table.drop"]}, {**block("b"), "code": ["db.py:Table.save"]}
+        self.assertIn("doesn't run there", tried(self.py, [a, b], {"kind": "call"})[0][0])
+        self.assertEqual(tried(self.py, [a, b], {"kind": "call", "label": "runs during the save"})[0], [])
+
+    def test_function_written_inside_the_one_that_hands_it_over(self):
+        a, b = {**block("a"), "code": ["db.py:Table.drop"]}, {**block("b"), "code": ["db.py:Table.drop.change", "db.py:flush_all"]}
+        self.assertEqual(tried(self.py, [a, b], {"kind": "call", "label": "runs during the save"})[0], [])
+        self.assertIn("same code", tried(self.py, [a, {**b, "code": ["db.py:Table.drop"]}], {"kind": "call"})[0][0])
+
+    def test_return_to_a_later_piece_of_the_caller(self):
+        a, b = {**block("a"), "code": ["db.py:Table.save"]}, {**block("b"), "code": ["db.py:Table.add"], "lines": [24, 24]}
+        self.assertEqual(tried(self.py, [a, b], {"kind": "return"})[0], [])
+        self.assertTrue(tried(self.py, [a, {**b, "lines": [17, 18]}], {"kind": "return"})[0])
+
+    def test_go_methods_of_another_package(self):
+        self.assertEqual(self.uses(self.go, "main.go:main", "Job.Run"), {"call-by-receiver"})
+        self.assertTrue(self.uses(self.go, "Job.Run", "Job.send") & {"call", "call-by-receiver"})  # the type stands in another file
+        self.assertEqual(self.uses(self.go, "main.go:main", "list.Set"), set())  # http.Header has a Set of its own
+
+    def test_go_ways_out(self):
+        ends = {rel: {x[0]: x[3] for x in s} for rel, s in self.go.splits.items()}
+        self.assertEqual((ends["main.go"][22], ends["work/job.go"][8]), ("raises", "returns"))  # quit() always ends the program
+
+    def test_typescript_function_with_a_cast(self):
+        self.assertTrue(self.ts.find("build.ask"))
+        self.assertIn("call", {how for d, how, _ in self.ts.out["index.ts:"] if d == "fetch.ts:build"})  # code that runs when the file loads
+        self.assertEqual(self.uses(self.ts, "fetch.ts:build", "build.ask"), {"passed-as-value"})  # `ask.toString = ` runs nothing
+        self.assertIn(16, self.ts.blind["fetch.ts:build.ask"])  # send(x) was handed in
+
+    def test_an_arrow_to_a_picture_not_drawn_yet(self):
+        b = {"id": "x", "title": "t", "says": "s", "blocks": [{**block("a"), "code": ["fetch.ts:build.ask"], "lines": [3, 3], "kind": "decision"}],
+             "arrows": [{"from": "a", "to": "y.b", "kind": "next", "when": "yes", "when_at": "fetch.ts:3"}]}
+        ck = Checker(self.ts, {"boards": [b], "plan": [{"id": "x"}, {"id": "y"}]})
+        e, _, p = ck.board(b)
+        self.assertEqual((e, p[0]["status"], ck.side(b["arrows"][0], p[0])), ([], "pending", None))
+
+    def test_lines_that_never_both_run(self):
+        k = lambda i, n: {**block(i), "code": [f"fetch.ts:{n}"]}
+        go = lambda a, b: tried(self.ts, [k("a", a[0]), k("b", b[0])], {"kind": "next", "at": f"fetch.ts:{a[1]}", "to_at": f"fetch.ts:{b[1]}"})[0]
+        self.assertIn("never both run", go(("stop", 4), ("done", 16))[0])
+        self.assertIn("never both run", go(("toJson", 8), ("toText", 12))[0])
+        self.assertEqual(go(("toJson", 8), ("done", 16)), [])
+
+    def test_yes_and_no_can_be_compared(self):
+        ask = {**block("a"), "code": ["fetch.ts:build.ask"], "lines": [3, 3], "kind": "decision"}
+        a = {"from": "a", "to": "b", "kind": "next", "at": "fetch.ts:3", "when": "yes", "when_at": "fetch.ts:3"}
+        for name, line, want in (("stop", 4, True), ("done", 16, False)):
+            a["to_at"] = f"fetch.ts:{line}"
+            e, p = tried(self.ts, [ask, {**block("b"), "code": [f"fetch.ts:{name}"]}], a)
+            self.assertEqual((e, Checker(self.ts, {"boards": []}).side(a, p[0])), ([], (want, 'if (x === "") {')))
+
+
+class OwnSource(unittest.TestCase):
+    """Mistakes that came up when truearrow drew itself."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.ix = repo({"src/tool/book.py": """class Book:
+    def links(self):
+        def find(x):
+            return x
+        return [find]
+
+    def find(self, name):
+        return name
+
+    def fail(self):
+        raise NotImplementedError
+
+    def pop(self):
+        raise TypeError("read only")
+""", "src/tool/main.py": """import logging
+from .book import Book
+
+log = logging.getLogger()
+
+def die(msg):
+    print(msg)
+    raise SystemExit(1)
+
+def error(msg):
+    raise ValueError(msg)
+
+class Page:
+    def __init__(self):
+        self.book = Book()
+        self.steps = {"a": self.one}
+
+    def one(self):
+        return 1
+
+    def two(self, k):
+        if k:
+            k.pop()
+        return self.steps[k]()
+
+def look(w: Page, name):
+    if not name:
+        die("no name")
+    if name == "x":
+        log.error("odd")
+    return w.book.find(name)
+"""})
+
+    def test_a_method_and_an_inner_function_of_one_name(self):
+        self.assertEqual({d for d, how, _ in self.ix.out["src/tool/main.py:look"] if "find" in d}, {"src/tool/book.py:Book.find"})
+
+    def test_a_function_that_never_comes_back(self):
+        self.assertEqual(self.ix.stops, {"die", "error", "pop"})
+        self.assertEqual([x[3] for x in self.ix.splits["src/tool/main.py"]], [None, "raises", None])  # log.error() and k.pop() are others
+        b = {**block("a"), "code": ["src/tool/main.py:look"]}
+        end = lambda n: tried(self.ix, [b], {"to": "end", "ends": "stops", "kind": "end", "at": f"src/tool/main.py:{n}"})[0]
+        self.assertEqual(end(28), [])
+        self.assertIn("does not stop", end(27)[0])
+
+    def test_a_table_needs_a_name_of_its_own(self):
+        a, b = {**block("a"), "code": ["src/tool/main.py:Page.two"]}, {**block("b"), "code": ["src/tool/main.py:Page.one"]}
+        go = lambda via: tried(self.ix, [a, b], {"kind": "registry", "via": via, "at": "src/tool/main.py:24", "to_at": "src/tool/main.py:16"})[0]
+        self.assertEqual(go("self.steps"), [])
+        self.assertIn("name the table itself", go("self")[0])
+
+    def test_a_file_by_its_name_alone(self):
+        self.assertEqual(self.ix.find("book.py"), self.ix.find("src/tool/book.py"))
+
+
+class Critics(unittest.TestCase):
+    spec = {"title": "t", "plan": [{"id": "p", "title": "p"}], "boards": [{"id": "p", "title": "Save", "says": "s", "arrows": [{"from": "a", "to": "b", "kind": "call"}],
+            "blocks": [{"id": "a", "title": "Read"}, {"id": "b", "title": "Write"}]}]}
+
+    def test_findings_stay_until_settled(self):
+        ix, s = Truth.ix if hasattr(Truth, "ix") else Index.build(Path(__file__).parent / "mini", Path(tempfile.mkdtemp()) / "i.json"), __import__("copy").deepcopy(self.spec)
+        f = {"at": "p.a -> p.b", "says": "x", "code": "y", "proof": f"{F}:9", "bad": "low"}
+        self.assertTrue(critics.take(ix, s, {"by": "arrows", "findings": [{**f, "at": "p.zzz"}]})[0])
+        self.assertTrue(critics.take(ix, s, {"by": "arrows", "findings": [{**f, "bad": "awful"}]})[0])
+        err, out = critics.take(ix, s, {"by": "arrows", "findings": [f, {**f, "bad": "high"}, {**f, "proof": "nowhere.py:3"}]})
+        self.assertEqual((err, len(out)), (None, 1))  # a line that doesn't exist proves nothing
+        self.assertEqual([x["bad"] for x in critics.standing(s)], ["high", "low"])
+        s["findings"][0]["done"] = "drew it"
+        self.assertEqual(len(critics.standing(s)), 1)
+        self.assertEqual((critics.changed(s, "arrows"), critics.changed(s, "missing")), ([], ["p"]))
+        s["boards"][0]["blocks"][0]["title"] = "Read it all"
+        self.assertEqual(critics.changed(s, "arrows"), ["p"])
+
+
+class Signposts(unittest.TestCase):
+    def test_many_ways_in_become_one(self):
+        from truearrow.layout import scene
+        k = lambda i: {"id": i, "title": i, "code": [f"{F}:x"]}
+        boards = [{"id": "save", "title": "Save", "blocks": [k("a")], "arrows": []}] + [
+            {"id": f"b{n}", "title": f"Way {n}", "blocks": [k("c")], "arrows": [{"from": "c", "to": "save.a", "kind": "call"}]} for n in range(4)]
+        s = {"boards": boards, "plan": [{"id": b["id"], "title": b["title"]} for b in boards]}
+        self.assertEqual(sum(n["kind"] == "portal" for n in scene(s, boards[0], [])["nodes"].values()), 1)
+        self.assertEqual(sum(n["kind"] == "portal" for n in scene(s, boards[0], [], fold=False)["nodes"].values()), 4)
+
+    def test_main_path_may_come_back_to_a_block(self):
+        from truearrow.layout import route
+        go = [("in", "wait"), ("wait", "head"), ("head", "wait"), ("wait", "body"), ("body", "out")]
+        b = {"id": "p", "blocks": [], "arrows": [{"from": f, "to": t, "main": True} for f, t in go]}
+        s = {"boards": [b], "plan": [{"id": "sum"}, {"id": "p"}], "path": {"from": "p.in", "to": "p.out"}}
+        self.assertEqual(route(s), (["p.in", "p.wait", "p.head", "p.body", "p.out"], True))
+
+    def test_numbers_of_same_named_functions_stay_inside(self):
+        from truearrow.layout import short_code
+        self.assertEqual(short_code({"code": [f"{F}:add.change#2"]}, 170), ["add.change"])
+
+    def test_board_that_begins_outside_is_not_alone(self):
+        b = {"id": "two", "title": "t", "blocks": [{"id": "you", "title": "Your code", "kind": "external"}, {"id": "k", "title": "k"}], "arrows": [{"from": "you", "to": "k", "kind": "outside"}]}
+        one = {"id": "one", "title": "o", "blocks": [{"id": "k", "title": "k"}], "arrows": []}
+        s = {"plan": [{"id": "one"}, {"id": "two"}], "boards": [one, b], "path": {"from": "one.k", "to": "one.k"}}
+        self.assertEqual(alone(s), [])
+
+    def test_a_longer_term_is_not_also_the_shorter_one(self):
+        b = {"id": "p", "title": "Look in the query cache", "says": "", "arrows": [], "blocks": []}
+        s = {"boards": [b], "terms": {"query": "a test on one document", "query cache": "results kept in memory"}}
+        self.assertEqual([k for k, _ in words.terms_on(s, b)], ["query cache"])
+        b["title"], s["terms"]["h11"] = "Parse it with h11", "a parser for HTTP/1.1"
+        self.assertEqual([k for k, _ in words.terms_on(s, b)], ["h11"])
+
+
 class Tables(unittest.TestCase):
     """Functions that are looked up in a table and not called by name."""
     F = "registry.py"
@@ -107,6 +488,17 @@ class Tables(unittest.TestCase):
         self.assertEqual({k.split(":")[1]: v for k, v in self.ix.blind.items() if k.startswith(self.F)}, {"dispatch": [33], "run_tool": [37]})
 
 
+class Coverage(unittest.TestCase):
+    def test_order_of_the_blocks_changes_nothing(self):
+        ix = Index.build(Path(__file__).parent / "mini", Path(tempfile.mkdtemp()) / "i.json")
+        long = [i for i, s in ix.sym.items() if s["kind"] == "func"]
+        for i in long:  # every function counts, however short
+            ix.sym[i] = {**ix.sym[i], "b": ix.sym[i]["a"] + 20}
+        blocks = [{"id": f"b{n}", "title": "x", "code": [i]} for n, i in enumerate(long)]
+        got = [coverage(ix, {"boards": [{"id": "x", "blocks": bs}]})["functions"] for bs in (blocks, blocks[::-1], blocks[1::2] + blocks[::2])]
+        self.assertEqual(len(set(got)), 1, got)
+
+
 class Names(unittest.TestCase):
     def test_files_carry_the_name_of_the_repo(self):
         for origin, folder, name in (("https://github.com/someone/My.App.git\n", "/x/y", "My.App"), ("git@github.com:someone/tool", "/x/y", "tool"),
@@ -120,10 +512,94 @@ class Words(unittest.TestCase):
         new = [{"says": "three", "at": ["a:2"]}, {"says": "", "at": ["a:3"]}, {"says": "one", "at": ["a:4"]}]
         self.assertEqual(merge(had, new), [{"says": "one", "at": ["a:1", "a:4"]}, {"says": "three", "at": ["a:2"]}])
 
+    def test_lines_under_a_sentence_are_remembered(self):
+        ix = repo({"a.py": "def f(x):\n    if x:\n        return 1\n    return 2\n"})
+        b = {"blocks": [{"id": "f", "code": ["a.py:f"], "forks": [{"says": "Stops early", "at": ["a.py:2"]}]}, {"id": "g"}]}
+        self.assertEqual(cited(Checker(ix, {"boards": []}), b), {"a.py:2": "if x:"})
+
+    def test_a_sentence_said_again_moves_to_its_new_lines(self):
+        had = [{"says": "one", "at": ["a:1"]}, {"says": "two", "at": ["a:3"]}]
+        self.assertEqual(unsaid(had, [{"says": "one", "at": ["a:2"]}]), had[1:])
+        self.assertEqual(unsaid(had, None), had)
+
     def test_picture_without_a_way_in(self):
         b = lambda i, *a: {"id": i, "blocks": [], "arrows": [{"from": f, "to": t} for f, t in a]}
         spec = {"plan": [{"id": "all"}], "path": {"from": "in.x"}, "boards": [b("all"), b("in", ("x", "out.y")), b("out"), b("lost", ("z", "out.y"))]}
         self.assertEqual([x.split("'")[1] for x in alone(spec)], ["lost"])
+
+
+class Wording(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.ix = Index.build(Path(__file__).parent / "mini", Path(tempfile.mkdtemp()) / "i.json")
+
+    @staticmethod
+    def spec(*blocks, arrows=(), **more):
+        first = {"id": "trip", "title": "The trip", "says": "From the message to the reply", "blocks": [], "arrows": []}
+        board = {"id": "x", "title": "One turn", "says": "How a turn runs", "blocks": list(blocks), "arrows": list(arrows)}
+        return {"about": "mini is a small agent for tests", "plan": [{"id": "trip"}, {"id": "x"}], "boards": [first, board], **more}
+
+    def said(self, *blocks, **k):
+        return [f"{ref} {what}" for ref, what, _ in words.findings(self.ix, self.spec(*blocks, **k))]
+
+    def test_plain_words_pass(self):
+        self.assertEqual(self.said(block("a", title="Send the request to the model", text="Retries up to 3 times after a timeout. Then it raises an exception"),
+                                   block("b", title="Save the result", text="Writes the refused requests to the log file, the oldest first")), [])
+
+    def test_word_of_the_repo_must_be_explained(self):
+        a = block("a", title="Run the sprocket", text="Loads each sprocket from the folder")
+        self.ix.sym["app.py:Sprocket"] = {**next(iter(self.ix.sym.values())), "kind": "class", "qual": "Sprocket", "name": "Sprocket"}
+        self.addCleanup(self.ix.sym.pop, "app.py:Sprocket")
+        self.assertIn("sprocket", " ".join(self.said(a)))
+        self.assertEqual(self.said(a, terms={"sprocket": "a file with one plug-in"}), [])
+        self.assertEqual(self.said(a, terms={"sprocket": ""}), [])  # declared an ordinary word
+
+    def test_short_forms_and_it_are_named(self):
+        self.assertTrue(self.said(block("a", title="Load the QZX file")))
+        self.assertTrue(self.said(block("a", title="Check it and save it")))
+        self.assertTrue(self.said(block("a", title="Handle the stuff")))
+
+    def test_decision_needs_two_answers(self):
+        d, b = block("d", title="Is the user allowed?", kind="decision"), block("b", title="Save the message")
+        one = [{"from": "d", "to": "b", "kind": "call", "when": "yes"}]
+        self.assertTrue(self.said(d, b, arrows=one))
+        self.assertEqual(self.said(d, b, arrows=one + [{"from": "d", "to": "end", "kind": "end", "ends": "ignored", "when": "no"}]), [])
+        self.assertTrue(self.said(block("s", title="Is the user allowed?")))  # a question on a step
+
+    def test_one_title_for_two_things(self):
+        self.assertTrue(self.said(block("a", "helper", title="Save the message"), block("b", "Agent.run", title="Save the message")))
+
+    def test_explanation_stands_on_the_pictures_that_use_the_word(self):
+        s = self.spec(block("a", title="Open the session"), terms={"session": "the stored messages of one chat", "goal": "a long task"})
+        self.assertEqual([k for k, _ in words.terms_on(s, s["boards"][1])], ["session"])
+        self.assertEqual(words.terms_on(s, s["boards"][0]), [])
+        svg = heading(s, s["boards"][1], 900)
+        svg = svg if isinstance(svg, str) else " ".join(map(str, svg))
+        for part in ("mini is a small agent", "One turn", "the stored messages of one chat"):
+            self.assertIn(part, re.sub(r"<[^>]+>", " ", svg).replace("  ", " "))
+
+    def test_readers_are_asked_again_only_about_what_changed(self):
+        s = self.spec(block("a", title="Save the message"), block("b", title="Send the reply"),
+                      arrows=[{"from": "a", "to": "b", "kind": "call", "label": "text"}])
+        out, pictures = Path(tempfile.mkdtemp()), {"trip": "1.png", "x": "2.png"}
+        self.assertEqual(words.briefs(self.ix, s, out, pictures), {"reader": 2, "checker": 5})  # 2 blocks, the sentence on the program, 2 subtitles
+        seen = (out / "reader.md").read_text()
+        self.assertIn("2.png", seen)
+        self.assertNotIn(str(self.ix.repo), seen)  # the reader is not led to the code
+        self.assertIsNone(words.take(s, {"by": "reader", "blocks": {"x.a": {"does": "saves", "clear": 2}, "x.b": {"does": "sends", "clear": 5}}}))
+        self.assertIsNone(words.take(s, {"by": "checker", "blocks": {r: {"verdict": "true"} for r in ("x.a", "x.b", "about", "trip:says", "x:says")}}))
+        self.assertEqual([r for r, _ in words.reviewed(s)["reader"][1]], ["x.a"])
+        s["boards"][1]["blocks"][0]["title"] = "Save the message to the log"
+        self.assertEqual(words.briefs(self.ix, s, out, pictures), {"reader": 1, "checker": 1})
+        s["boards"][1]["arrows"][0]["label"] = "reply"  # words on an arrow belong to the block that it leaves
+        s["boards"][1]["says"] = "How one turn runs"
+        self.assertEqual(words.briefs(self.ix, s, out, pictures), {"reader": 1, "checker": 2})
+
+    def test_bad_answers_are_refused(self):
+        s = self.spec(block("a", title="Save the message"))
+        for by, row in (("reader", {"clear": 5}), ("reader", {"does": "x", "clear": 9}), ("checker", {"verdict": "loose"}), ("someone", {})):
+            self.assertTrue(words.take(s, {"by": by, "blocks": {"x.a": row}}))
+        self.assertTrue(words.take(s, {"by": "checker", "blocks": {"x.nope": {"verdict": "true"}}}))
 
 
 class Branches(unittest.TestCase):
@@ -161,9 +637,11 @@ class Branches(unittest.TestCase):
         self.assertEqual(self.errors(spec), [])
         self.assertEqual([self.rows(spec)[1][k]["state"] for k in (5, 9, 12, 14)], ["told", "left out", "drawn", "open"])
 
-    def test_words_need_a_branch(self):
-        e = self.errors(self.spec(handle={"forks": [{"says": "Something happens here", "at": ["flow.py:13"]}]}))
-        self.assertIn("not the first line of a branch", e[0])
+    def test_a_note_can_be_about_any_line(self):
+        said = self.spec(handle={"forks": [{"says": "An empty message is ignored", "at": ["flow.py:13"]}]})
+        self.assertEqual(self.errors(said), [])
+        self.assertEqual(self.rows(said)[1][13]["words"], "An empty message is ignored")
+        self.assertIn("no line of code", self.errors(self.spec(handle={"forks": [{"says": "Something happens here", "at": ["flow.py:999"]}]}))[0])
 
     def test_kind_needs_evidence(self):
         self.assertEqual(self.errors(self.spec()), [])

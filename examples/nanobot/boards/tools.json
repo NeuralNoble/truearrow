@@ -1,251 +1,288 @@
 {
- "id": "tools",
- "title": "How a tool call runs",
- "says": "The model cannot act by itself. It asks for a tool, and this code runs it and returns the result.",
- "blocks": [
-  {
-   "id": "note",
-   "title": "Write down the request",
-   "text": "Saved before anything runs, so a restart knows what was going on",
-   "kind": "step",
-   "code": [
-    "nanobot/agent/runner.py:AgentRunner._emit_phase_checkpoint"
-   ],
-   "covers": [
-    "nanobot/agent/runner.py:AgentRunner._persist_assistant_message",
-    "nanobot/agent/runner.py:AgentRunner._emit_checkpoint",
-    "nanobot/agent/loop.py:AgentLoop._checkpoint_turn",
-    "nanobot/session/turn_persistence.py:build_runtime_checkpoint_payload"
-   ]
-  },
-  {
-   "id": "split",
-   "title": "Sort the calls into groups",
-   "text": "Safe ones, such as reading files, run side by side. The rest go one by one",
-   "kind": "step",
-   "code": [
-    "nanobot/agent/tools/execution.py:_partition_tool_batches"
-   ],
-   "covers": [
-    "nanobot/agent/tools/execution.py:execute_tool_calls"
-   ]
-  },
-  {
-   "id": "check",
-   "title": "Is the call valid?",
-   "text": "The tool must exist and its inputs must fit. The same web look-up over and over is blocked",
-   "kind": "decision",
-   "code": [
-    "nanobot/agent/tools/execution.py:_execute_tool_call_inner"
-   ],
-   "lines": [
-    148,
-    189
-   ],
-   "forks": [
+  "id": "tools",
+  "title": "How a tool call runs",
+  "says": "The model only names a tool and its arguments. nanobot runs the tool and returns the result.",
+  "blocks": [
     {
-     "says": "An unsafe web address or a forbidden folder is marked as a safety block",
-     "at": [
-      "nanobot/agent/tools/execution.py:187"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "run",
-   "title": "Run the tool",
-   "text": "Calls the chosen tool and waits for what it returns",
-   "kind": "tool",
-   "code": [
-    "nanobot/agent/tools/execution.py:_execute_tool_call_inner"
-   ],
-   "lines": [
-    191,
-    243
-   ],
-   "forks": [
-    {
-     "says": "If you send /stop, the tool is cut off and gives no result",
-     "at": [
-      "nanobot/agent/tools/execution.py:203"
-     ]
+      "id": "note",
+      "title": "Save the turn before tools run",
+      "text": "Saves the work so far and the tool calls about to run, so that a restart doesn't lose them",
+      "kind": "step",
+      "code": [
+        "nanobot/agent/runner.py:AgentRunner._emit_phase_checkpoint"
+      ],
+      "covers": [
+        "nanobot/agent/runner.py:AgentRunner._persist_assistant_message",
+        "nanobot/agent/runner.py:AgentRunner._emit_checkpoint",
+        "nanobot/agent/loop.py:AgentLoop._checkpoint_turn",
+        "nanobot/session/turn_persistence.py:build_runtime_checkpoint_payload"
+      ],
+      "forks": [
+        {
+          "says": "After a restart, the turn doesn't go on by itself. The web page lets the user continue it",
+          "at": [
+            "nanobot/agent/runner.py:1874"
+          ]
+        }
+      ]
     },
     {
-     "says": "An unsafe web address or a forbidden folder is marked as a safety block",
-     "at": [
-      "nanobot/agent/tools/execution.py:220",
-      "nanobot/agent/tools/execution.py:241"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "box",
-   "title": "The tool box",
-   "text": "Files, commands, web, messages, reminders and helper agents, plus any MCP server you connect",
-   "kind": "group",
-   "code": [
-    "nanobot/agent/tools/filesystem.py",
-    "nanobot/agent/tools/search.py",
-    "nanobot/agent/tools/apply_patch.py",
-    "nanobot/agent/tools/shell.py",
-    "nanobot/agent/tools/exec_session.py",
-    "nanobot/agent/tools/web.py",
-    "nanobot/agent/tools/message.py",
-    "nanobot/agent/tools/cron.py",
-    "nanobot/agent/tools/subagent.py",
-    "nanobot/agent/tools/mcp.py",
-    "nanobot/agent/tools/sessions.py"
-   ],
-   "covers": [
-    "nanobot/agent/tool_assembly.py:register_default_tools",
-    "nanobot/execution",
-    "nanobot/agent/tools/loader.py",
-    "nanobot/agent/tools/mcp_oauth.py",
-    "nanobot/agent/tools/mcp_metadata.py",
-    "nanobot/agent/tools/_search_content.py",
-    "nanobot/agent/tools/shell_output.py",
-    "nanobot/cron/service.py:CronService.add_job",
-    "nanobot/cron/service.py:CronService.update_job",
-    "nanobot/cron/service.py:CronService.remove_job",
-    "nanobot/cron/service.py:CronService.enable_job"
-   ]
-  },
-  {
-   "id": "error",
-   "title": "Turn the error into advice",
-   "text": "The model reads what went wrong and can try another way. Unsafe web addresses stay blocked",
-   "kind": "step",
-   "code": [
-    "nanobot/agent/tools/execution.py:_classify_violation"
-   ],
-   "covers": [
-    "nanobot/agent/tools/registry.py:with_tool_error_hint",
-    "nanobot/utils/runtime.py:repeated_workspace_violation_error",
-    "nanobot/utils/runtime.py:workspace_violation_signature"
-   ],
-   "forks": [
-    {
-     "says": "If a private web address was blocked, the model is told not to try another way in",
-     "at": [
-      "nanobot/agent/tools/execution.py:278"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "trim",
-   "title": "Keep the result short",
-   "text": "If it is very long, the full text goes to a file and the model gets a preview",
-   "kind": "step",
-   "code": [
-    "nanobot/agent/runner.py:AgentRunner._settle_tool_results"
-   ],
-   "covers": [
-    "nanobot/agent/context_governance.py:ContextGovernor.normalize_tool_result",
-    "nanobot/utils/helpers.py:maybe_persist_tool_result"
-   ],
-   "forks": [
-    {
-     "says": "If you stop it after some tools finished, the others are marked as outcome unknown",
-     "at": [
-      "nanobot/agent/runner.py:1410"
-     ]
+      "id": "split",
+      "title": "Group the calls into batches",
+      "text": "Tools that are safe to run in parallel, such as reading files, share a batch. The others run alone",
+      "kind": "step",
+      "code": [
+        "nanobot/agent/tools/execution.py:_partition_tool_batches"
+      ],
+      "covers": [
+        "nanobot/agent/tools/execution.py:execute_tool_calls"
+      ],
+      "forks": [
+        {
+          "says": "The batches run one after the other. Results are saved once, after the last batch",
+          "at": [
+            "nanobot/agent/tools/execution.py:114"
+          ]
+        }
+      ]
     },
     {
-     "says": "If the model's service can resume a chat by itself, what it needs for that is saved",
-     "at": [
-      "nanobot/agent/runner.py:1426"
-     ]
+      "id": "check",
+      "title": "Is the call valid?",
+      "text": "The tool must exist and accept the arguments. The same web lookup is blocked after 2 calls",
+      "kind": "decision",
+      "code": [
+        "nanobot/agent/tools/execution.py:_execute_tool_call_inner"
+      ],
+      "lines": [
+        148,
+        189
+      ],
+      "forks": [
+        {
+          "says": "Marks a private network address or a path outside the workspace as a violation",
+          "at": [
+            "nanobot/agent/tools/execution.py:187"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "run",
+      "title": "Run the tool",
+      "text": "Calls the execute function of the tool with the arguments and waits for the result",
+      "kind": "tool",
+      "code": [
+        "nanobot/agent/tools/execution.py:_execute_tool_call_inner"
+      ],
+      "lines": [
+        191,
+        243
+      ],
+      "forks": [
+        {
+          "says": "If the turn is cancelled, the tool returns no result",
+          "at": [
+            "nanobot/agent/tools/execution.py:203"
+          ]
+        },
+        {
+          "says": "Marks a private network address or a path outside the workspace as a violation",
+          "at": [
+            "nanobot/agent/tools/execution.py:220",
+            "nanobot/agent/tools/execution.py:241"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "box",
+      "title": "Available tools",
+      "text": "Files, shell, web, messages, cron jobs and subagents, plus the tools of connected MCP servers",
+      "kind": "group",
+      "code": [
+        "nanobot/agent/tools/filesystem.py",
+        "nanobot/agent/tools/search.py",
+        "nanobot/agent/tools/apply_patch.py",
+        "nanobot/agent/tools/shell.py",
+        "nanobot/agent/tools/exec_session.py",
+        "nanobot/agent/tools/web.py",
+        "nanobot/agent/tools/message.py",
+        "nanobot/agent/tools/cron.py",
+        "nanobot/agent/tools/subagent.py",
+        "nanobot/agent/tools/mcp.py",
+        "nanobot/agent/tools/sessions.py"
+      ],
+      "covers": [
+        "nanobot/agent/tool_assembly.py:register_default_tools",
+        "nanobot/execution",
+        "nanobot/agent/tools/loader.py",
+        "nanobot/agent/tools/mcp_oauth.py",
+        "nanobot/agent/tools/mcp_metadata.py",
+        "nanobot/agent/tools/_search_content.py",
+        "nanobot/agent/tools/shell_output.py",
+        "nanobot/cron/service.py:CronService.add_job",
+        "nanobot/cron/service.py:CronService.update_job",
+        "nanobot/cron/service.py:CronService.remove_job",
+        "nanobot/cron/service.py:CronService.enable_job",
+        "nanobot/agent/tools/tool_search.py"
+      ],
+      "forks": [
+        {
+          "says": "The model finds MCP tools with the tool tool_search and runs them with call_tool",
+          "at": [
+            "nanobot/agent/tools/tool_search.py:126"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "error",
+      "title": "Return the error to the model",
+      "text": "The model reads the error and decides how to go on. The turn does not end",
+      "kind": "step",
+      "code": [
+        "nanobot/agent/tools/execution.py:_classify_violation"
+      ],
+      "covers": [
+        "nanobot/agent/tools/registry.py:with_tool_error_hint",
+        "nanobot/utils/runtime.py:repeated_workspace_violation_error",
+        "nanobot/utils/runtime.py:workspace_violation_signature"
+      ],
+      "forks": [
+        {
+          "says": "For a blocked private network address, tells the model not to try another way",
+          "at": [
+            "nanobot/agent/tools/execution.py:278"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trim",
+      "title": "Limit the size of tool results",
+      "text": "Above 16,000 characters by default, saves the full text to a file and gives the model a preview",
+      "kind": "step",
+      "code": [
+        "nanobot/agent/runner.py:AgentRunner._settle_tool_results"
+      ],
+      "covers": [
+        "nanobot/agent/context_governance.py:ContextGovernor.normalize_tool_result",
+        "nanobot/utils/helpers.py:maybe_persist_tool_result"
+      ],
+      "forks": [
+        {
+          "says": "If the turn was cancelled, marks the outcome of unfinished calls as unknown",
+          "at": [
+            "nanobot/agent/runner.py:1410"
+          ]
+        },
+        {
+          "says": "If the provider keeps its own conversation state, saves that too",
+          "at": [
+            "nanobot/agent/runner.py:1426"
+          ]
+        },
+        {
+          "says": "Results of the tool read_file are not shortened here",
+          "at": [
+            "nanobot/agent/context_governance.py:895"
+          ]
+        },
+        {
+          "says": "In a temporary session, only cuts the text and saves no file",
+          "at": [
+            "nanobot/utils/helpers.py:512"
+          ]
+        }
+      ]
     }
-   ]
-  }
- ],
- "arrows": [
-  {
-   "from": "loop.tools",
-   "to": "note",
-   "kind": "call",
-   "at": "nanobot/agent/runner.py:1346",
-   "main": true
-  },
-  {
-   "from": "note",
-   "to": "split",
-   "kind": "next",
-   "at": "nanobot/agent/runner.py:1346",
-   "to_at": "nanobot/agent/runner.py:1356",
-   "main": true
-  },
-  {
-   "from": "split",
-   "to": "check",
-   "kind": "next",
-   "at": "nanobot/agent/tools/execution.py:114",
-   "to_at": "nanobot/agent/tools/execution.py:131",
-   "main": true
-  },
-  {
-   "from": "check",
-   "to": "run",
-   "kind": "next",
-   "at": "nanobot/agent/tools/execution.py:173",
-   "to_at": "nanobot/agent/tools/execution.py:200",
-   "label": "yes",
-   "main": true
-  },
-  {
-   "from": "check",
-   "to": "error",
-   "kind": "call",
-   "at": "nanobot/agent/tools/execution.py:180",
-   "when": "no",
-   "when_at": [
-    "nanobot/agent/tools/execution.py:154",
-    "nanobot/agent/tools/execution.py:173"
-   ]
-  },
-  {
-   "from": "run",
-   "to": "box",
-   "kind": "inferred",
-   "at": "nanobot/agent/tools/execution.py:200",
-   "why": "The tool is looked up by name in the registry (line 168), so the code only says tool.execute(). Every tool class in the tool box has its own execute()."
-  },
-  {
-   "from": "run",
-   "to": "error",
-   "kind": "next",
-   "at": "nanobot/agent/tools/execution.py:200",
-   "to_at": "nanobot/agent/tools/execution.py:234",
-   "when": "it failed",
-   "when_at": [
-    "nanobot/agent/tools/execution.py:205",
-    "nanobot/agent/tools/execution.py:224"
-   ]
-  },
-  {
-   "from": "run",
-   "to": "trim",
-   "kind": "next",
-   "at": "nanobot/agent/runner.py:1356",
-   "to_at": "nanobot/agent/runner.py:1367",
-   "main": true
-  },
-  {
-   "from": "error",
-   "to": "trim",
-   "kind": "next",
-   "at": "nanobot/agent/runner.py:1356",
-   "to_at": "nanobot/agent/runner.py:1367"
-  },
-  {
-   "from": "trim",
-   "to": "loop.left",
-   "kind": "next",
-   "at": "nanobot/agent/runner.py:668",
-   "to_at": "nanobot/agent/runner.py:627",
-   "main": true
-  }
- ]
+  ],
+  "arrows": [
+    {
+      "from": "loop.tools",
+      "to": "note",
+      "kind": "call",
+      "at": "nanobot/agent/runner.py:1346",
+      "main": true
+    },
+    {
+      "from": "note",
+      "to": "split",
+      "kind": "next",
+      "at": "nanobot/agent/runner.py:1346",
+      "to_at": "nanobot/agent/runner.py:1356",
+      "main": true
+    },
+    {
+      "from": "split",
+      "to": "check",
+      "kind": "next",
+      "at": "nanobot/agent/tools/execution.py:114",
+      "to_at": "nanobot/agent/tools/execution.py:131",
+      "main": true
+    },
+    {
+      "from": "check",
+      "to": "run",
+      "kind": "next",
+      "at": "nanobot/agent/tools/execution.py:173",
+      "to_at": "nanobot/agent/tools/execution.py:200",
+      "label": "yes",
+      "main": true
+    },
+    {
+      "from": "check",
+      "to": "error",
+      "kind": "call",
+      "at": "nanobot/agent/tools/execution.py:180",
+      "when": "no",
+      "when_at": [
+        "nanobot/agent/tools/execution.py:154",
+        "nanobot/agent/tools/execution.py:173"
+      ]
+    },
+    {
+      "from": "run",
+      "to": "box",
+      "kind": "inferred",
+      "at": "nanobot/agent/tools/execution.py:200",
+      "why": "The tool is looked up by name in the registry (line 168), so the code only says tool.execute(). Every tool class in this group has its own execute()."
+    },
+    {
+      "from": "run",
+      "to": "error",
+      "kind": "next",
+      "at": "nanobot/agent/tools/execution.py:200",
+      "to_at": "nanobot/agent/tools/execution.py:234",
+      "when": "tool failed",
+      "when_at": [
+        "nanobot/agent/tools/execution.py:205",
+        "nanobot/agent/tools/execution.py:224"
+      ]
+    },
+    {
+      "from": "run",
+      "to": "trim",
+      "kind": "next",
+      "at": "nanobot/agent/runner.py:1356",
+      "to_at": "nanobot/agent/runner.py:1367",
+      "main": true
+    },
+    {
+      "from": "error",
+      "to": "trim",
+      "kind": "next",
+      "at": "nanobot/agent/runner.py:1356",
+      "to_at": "nanobot/agent/runner.py:1367"
+    },
+    {
+      "from": "trim",
+      "to": "loop.left",
+      "kind": "next",
+      "at": "nanobot/agent/runner.py:668",
+      "to_at": "nanobot/agent/runner.py:627",
+      "main": true
+    }
+  ]
 }

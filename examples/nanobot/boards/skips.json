@@ -52,10 +52,6 @@
   "why": "Only moves heavy work to another thread."
  },
  {
-  "code": "nanobot/agent/tools/registry.py",
-  "why": "Keeps the list of tools. What it does is shown as 'Is the call valid?' and 'Run the tool'."
- },
- {
   "code": "nanobot/agent/runner.py:876",
   "why": "A guard against a programmer's mistake. The program always hands these parts in, so no message ends here."
  },
@@ -76,10 +72,6 @@
   "why": "A guard against a programmer's mistake. The program always hands these parts in, so no message ends here."
  },
  {
-  "code": "nanobot/providers",
-  "why": "How each model company's own service is spoken to. Trying again, waiting and spare models are drawn in 'When the model fails'."
- },
- {
   "code": "nanobot/agent/runner.py:879",
   "why": "Always true here. The agent loop, the only caller, always hands over the chat this way (loop.py line 2043)."
  },
@@ -90,5 +82,13 @@
  {
   "code": "nanobot/agent/progress_hook.py:92",
   "why": "Can't come up. Every message is given a way to send live updates before the agent starts (turn_delivery.py line 195)."
+ },
+ {
+  "code": "nanobot/agent/tools/registry.py",
+  "why": "Keeps the table of tools. Its lookup and argument check are part of 'Is the call valid?' and 'Run the tool'."
+ },
+ {
+  "code": "nanobot/providers",
+  "why": "The code for the API of each provider. Retries, waits and fallback models are in the picture 'When a model request fails'."
  }
 ]

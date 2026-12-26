@@ -1,504 +1,516 @@
 {
- "id": "loop",
- "title": "The agent loop",
- "says": "Ask the model, run the tools it wants, show it the results, ask again. It stops when it has nothing left to do",
- "blocks": [
-  {
-   "id": "start",
-   "title": "Start with the context",
-   "text": "Opens the loop with the instructions, the tool list and all the messages so far",
-   "code": [
-    "packages/agent-core/src/agent.ts:Agent.prompt",
-    "packages/agent-core/src/agent.ts:Agent.runPromptMessages",
-    "packages/agent-core/src/agent-loop.ts:runAgentLoop"
-   ],
-   "covers": [
-    "packages/agent-core/src/agent.ts:Agent.createLoopConfig"
-   ],
-   "forks": [
+  "id": "loop",
+  "title": "The agent loop",
+  "says": "Sends a request to the model, runs the tool calls in the response, and repeats until there are no more",
+  "blocks": [
     {
-     "says": "Ends right away if your message was withdrawn before it was read",
-     "at": [
-      "packages/agent-core/src/agent-loop.ts:103"
-     ]
+      "id": "start",
+      "title": "Prepare the message list",
+      "text": "Copies the system prompt, the tools and all earlier messages, and adds your new message at the end",
+      "code": [
+        "packages/agent-core/src/agent.ts:Agent.prompt",
+        "packages/agent-core/src/agent.ts:Agent.runPromptMessages",
+        "packages/agent-core/src/agent-loop.ts:runAgentLoop"
+      ],
+      "covers": [
+        "packages/agent-core/src/agent.ts:Agent.createLoopConfig"
+      ],
+      "forks": [
+        {
+          "says": "Ends right away if your message was withdrawn before it was read",
+          "at": [
+            "packages/agent-core/src/agent-loop.ts:103"
+          ]
+        },
+        {
+          "says": "Refuses to start while another run of the same agent is going on",
+          "at": [
+            "packages/agent-core/src/agent.ts:369",
+            "packages/agent-core/src/agent.ts:310"
+          ]
+        },
+        {
+          "says": "An unexpected error is kept in the chat as a failed answer",
+          "at": [
+            "packages/agent-core/src/agent.ts:404"
+          ]
+        },
+        {
+          "says": "A clash while saving the chat is passed on as an error instead",
+          "at": [
+            "packages/agent-core/src/agent.ts:405"
+          ]
+        },
+        {
+          "says": "If the run was stopped, a note about that goes into the chat",
+          "at": [
+            "packages/agent-core/src/agent.ts:414"
+          ]
+        }
+      ]
     },
     {
-     "says": "Refuses to start while another run of the same agent is going on",
-     "at": [
-      "packages/agent-core/src/agent.ts:369",
-      "packages/agent-core/src/agent.ts:310"
-     ]
+      "id": "listen",
+      "title": "Check for new messages",
+      "text": "Adds messages that you sent during the turn, so that the next model request contains them",
+      "code": [
+        "packages/agent-core/src/agent-loop-steering.ts:getSteeringAtCheckpoint",
+        "packages/agent-core/src/agent.ts:Agent.admitSteeringMessage"
+      ],
+      "covers": [
+        "packages/agent-core/src/agent-loop-steering.ts",
+        "packages/agent-core/src/pending-message-queue.ts",
+        "packages/agent-core/src/stream-steering.ts"
+      ],
+      "forks": [
+        {
+          "says": "Finds nothing if no way to pick up new messages was set up",
+          "at": [
+            "packages/agent-core/src/agent-loop-steering.ts:62"
+          ]
+        }
+      ]
     },
     {
-     "says": "An unexpected error is kept in the chat as a failed answer",
-     "at": [
-      "packages/agent-core/src/agent.ts:404"
-     ]
+      "id": "ask",
+      "title": "Send the request to the model",
+      "text": "Sends the system prompt, the tools and all messages. Reads the response as a stream",
+      "code": [
+        "packages/agent-core/src/agent-stream-response.ts:streamAgentResponse"
+      ],
+      "forks": [
+        {
+          "says": "Tools that may run early can start while the answer is still coming in",
+          "at": [
+            "packages/agent-core/src/agent-stream-response.ts:270",
+            "packages/agent-core/src/agent-stream-response.ts:279"
+          ]
+        },
+        {
+          "says": "Cuts off an answer that repeats itself or sends nothing but blanks",
+          "at": [
+            "packages/agent-core/src/agent-stream-response.ts:420",
+            "packages/agent-core/src/agent-stream-response.ts:452"
+          ]
+        },
+        {
+          "says": "If the connection or an early tool breaks the run, the errors are passed on",
+          "at": [
+            "packages/agent-core/src/agent-stream-response.ts:556",
+            "packages/agent-core/src/agent-stream-response.ts:565",
+            "packages/agent-core/src/agent-stream-response.ts:571",
+            "packages/agent-core/src/agent-stream-response.ts:574",
+            "packages/agent-core/src/agent-stream-response.ts:575",
+            "packages/agent-core/src/agent-stream-response.ts:576",
+            "packages/agent-core/src/agent-stream-response.ts:583",
+            "packages/agent-core/src/agent-stream-response.ts:584",
+            "packages/agent-core/src/agent-stream-response.ts:585",
+            "packages/agent-core/src/agent-stream-response.ts:586",
+            "packages/agent-core/src/agent-stream-response.ts:593"
+          ]
+        },
+        {
+          "says": "Only a tool's result is added to the chat. Other news about tools is just passed on",
+          "at": [
+            "packages/agent-core/src/agent-stream-response.ts:249"
+          ]
+        },
+        {
+          "says": "Skips late news about a part of the answer that is already finished",
+          "at": [
+            "packages/agent-core/src/agent-stream-response.ts:411"
+          ]
+        },
+        {
+          "says": "If the model's stream ends with an error, the error message is saved as the answer",
+          "at": [
+            "packages/agent-core/src/agent-stream-response.ts:501"
+          ]
+        }
+      ]
     },
     {
-     "says": "A clash while saving the chat is passed on as an error instead",
-     "at": [
-      "packages/agent-core/src/agent.ts:405"
-     ]
+      "id": "model",
+      "kind": "model",
+      "title": "AI model",
+      "text": "Returns text, tool calls, or both"
     },
     {
-     "says": "If the run was stopped, a note about that goes into the chat",
-     "at": [
-      "packages/agent-core/src/agent.ts:414"
-     ]
+      "id": "wants",
+      "kind": "decision",
+      "title": "Did the model call a tool?",
+      "text": "The loop ends when the response has no tool calls and you sent no new message",
+      "code": [
+        "packages/agent-core/src/agent-loop.ts:runLoop"
+      ],
+      "lines": [
+        298,
+        453
+      ],
+      "forks": [
+        {
+          "says": "Fails outright if running a tool or saving the chat broke down",
+          "at": [
+            "packages/agent-core/src/agent-loop.ts:347",
+            "packages/agent-core/src/agent-loop.ts:351",
+            "packages/agent-core/src/agent-loop.ts:343"
+          ]
+        },
+        {
+          "says": "If the model keeps making the same call, the loop ends with a message about it",
+          "at": [
+            "packages/agent-core/src/agent-loop.ts:363"
+          ]
+        },
+        {
+          "says": "If the call to the model failed, the loop ends and the error is handed back",
+          "at": [
+            "packages/agent-core/src/agent-loop.ts:382"
+          ]
+        },
+        {
+          "says": "Looks for a new message after each answer, unless one came in while tools ran",
+          "at": [
+            "packages/agent-core/src/agent-loop.ts:415"
+          ]
+        },
+        {
+          "says": "The code around the loop can also ask it to end here",
+          "at": [
+            "packages/agent-core/src/agent-loop.ts:416",
+            "packages/agent-core/src/agent-loop.ts:435"
+          ]
+        },
+        {
+          "says": "Ends if every tool says the work is done. Goes on if the model says it isn't finished",
+          "at": [
+            "packages/agent-core/src/agent-loop.ts:206"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "title": "Validate each tool call",
+      "text": "Rejects invalid arguments and blocked tools. Stops the loop after 20 identical calls in a row",
+      "code": [
+        "packages/agent-core/src/agent-loop.ts:prepareToolCallEntry",
+        "packages/agent-core/src/agent-loop-repeat-batch.ts:guardToolRepeatBatch"
+      ],
+      "covers": [
+        "packages/agent-core/src/agent-loop.ts:prepareToolCall",
+        "packages/agent-core/src/agent-loop.ts:validateToolCall",
+        "packages/agent-core/src/agent-loop.ts:resolveToolCallTool",
+        "src/agents/agent-tools.before-tool-call.wrapper.ts"
+      ],
+      "forks": [
+        {
+          "says": "A refused call is not run. The model gets the reason as its result",
+          "at": [
+            "packages/agent-core/src/agent-loop.ts:720",
+            "packages/agent-core/src/agent-loop.ts:762"
+          ]
+        },
+        {
+          "says": "A tool that waits can see that a new message from you came in",
+          "at": [
+            "packages/agent-core/src/agent-loop.ts:741",
+            "packages/agent-core/src/agent-loop.ts:744"
+          ]
+        },
+        {
+          "says": "Stops looking for repeated calls when the run is cancelled",
+          "at": [
+            "packages/agent-core/src/agent-loop-repeat-batch.ts:33"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "run",
+      "title": "Run the tool calls",
+      "text": "Runs them in parallel, unless a tool requires one at a time. Very long results are cut",
+      "code": [
+        "packages/agent-core/src/agent-loop.ts:executeToolCallGroups",
+        "packages/agent-core/src/agent-loop-tool-execution.ts",
+        "packages/agent-core/src/agent-stream-response.ts:emitToolResultMessage"
+      ],
+      "covers": [
+        "packages/agent-core/src/agent-loop.ts:executeToolCalls",
+        "packages/agent-core/src/tool-batch-completion.ts",
+        "packages/agent-core/src/tool-call-outcome.ts",
+        "packages/agent-core/src/tool-interruption.ts",
+        "src/agents/sessions/session-tool-result-preparation.ts",
+        "src/agents/session-tool-result-guard-wrapper.ts",
+        "src/agents/embedded-agent-runner/tool-result-truncation.ts",
+        "src/agents/tool-result-limits.ts",
+        "src/agents/embedded-agent-runner/tool-result-bound.ts"
+      ],
+      "kind": "tool",
+      "forks": [
+        {
+          "says": "If a new message comes in, tools that have not started yet are left out",
+          "at": [
+            "packages/agent-core/src/agent-loop.ts:556",
+            "packages/agent-core/src/agent-loop.ts:676"
+          ]
+        },
+        {
+          "says": "Looks for a new message between tools, and once more after the last one",
+          "at": [
+            "packages/agent-core/src/agent-loop.ts:552",
+            "packages/agent-core/src/agent-loop.ts:595",
+            "packages/agent-core/src/agent-loop.ts:681"
+          ]
+        },
+        {
+          "says": "Works through the calls in groups, or one by one when they must not overlap",
+          "at": [
+            "packages/agent-core/src/agent-loop.ts:551",
+            "packages/agent-core/src/agent-loop.ts:575",
+            "packages/agent-core/src/agent-loop.ts:577",
+            "packages/agent-core/src/agent-loop.ts:585"
+          ]
+        },
+        {
+          "says": "If running a group breaks down, finished results are saved before it fails",
+          "at": [
+            "packages/agent-core/src/agent-loop.ts:589",
+            "packages/agent-core/src/agent-loop.ts:658",
+            "packages/agent-core/src/agent-loop.ts:673",
+            "packages/agent-core/src/agent-loop.ts:654",
+            "packages/agent-core/src/agent-loop.ts:699"
+          ]
+        },
+        {
+          "says": "A waiting tool hears about new messages until it is done or stopped",
+          "at": [
+            "packages/agent-core/src/agent-loop-tool-execution.ts:106",
+            "packages/agent-core/src/agent-loop-tool-execution.ts:111"
+          ]
+        },
+        {
+          "says": "If news about a tool's progress can't be passed on, the run fails",
+          "at": [
+            "packages/agent-core/src/agent-loop-tool-execution.ts:177"
+          ]
+        },
+        {
+          "says": "A tool that fails gives the model an error. A failure of OpenClaw itself ends the run",
+          "at": [
+            "packages/agent-core/src/agent-loop-tool-execution.ts:221",
+            "packages/agent-core/src/agent-loop-tool-execution.ts:227",
+            "packages/agent-core/src/agent-loop-tool-execution.ts:240",
+            "packages/agent-core/src/agent-loop-tool-execution.ts:243",
+            "packages/agent-core/src/agent-loop-tool-execution.ts:258",
+            "packages/agent-core/src/agent-loop-tool-execution.ts:299",
+            "packages/agent-core/src/agent-loop-tool-execution.ts:321",
+            "packages/agent-core/src/agent-loop-tool-execution.ts:238",
+            "packages/agent-core/src/agent-loop-tool-execution.ts:297"
+          ]
+        },
+        {
+          "says": "Does not start a tool once the run was stopped",
+          "at": [
+            "packages/agent-core/src/agent-loop-tool-execution.ts:271",
+            "packages/agent-core/src/agent-loop-tool-execution.ts:203"
+          ]
+        },
+        {
+          "says": "If the details of a call cannot be made ready, the model gets an error instead",
+          "at": [
+            "packages/agent-core/src/agent-loop-tool-execution.ts:48"
+          ]
+        },
+        {
+          "says": "A tool that needs no preparing first simply runs",
+          "at": [
+            "packages/agent-core/src/agent-loop-tool-execution.ts:269"
+          ]
+        },
+        {
+          "says": "If preparing a tool already gives a result or an error, the tool does not run",
+          "at": [
+            "packages/agent-core/src/agent-loop-tool-execution.ts:314"
+          ]
+        },
+        {
+          "says": "Stops starting tools once all have started, or once one made the run fail",
+          "at": [
+            "packages/agent-core/src/agent-loop-tool-execution.ts:404"
+          ]
+        },
+        {
+          "says": "When it marks tools as not run, it leaves out those that started or have a result",
+          "at": [
+            "packages/agent-core/src/agent-loop.ts:627"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "save",
+      "kind": "database",
+      "title": "Chat history",
+      "text": "Each response is saved when it is complete. Tool results are saved when all parallel calls are done",
+      "code": [
+        "src/agents/sessions/agent-session-base.ts:AgentSessionBase.handleAgentEventUnlocked",
+        "src/agents/sessions/agent-session-base.ts:AgentSessionBase.handleAgentEvent",
+        "src/config/sessions/session-accessor.sqlite-transcript-write.kernel.ts:appendTranscriptMessageSync"
+      ],
+      "covers": [
+        "packages/agent-core/src/agent.ts:Agent.processEvents"
+      ],
+      "forks": [
+        {
+          "says": "Your messages, the answers and the tool results each become an entry",
+          "at": [
+            "src/agents/sessions/agent-session-base.ts:352",
+            "src/agents/sessions/agent-session-base.ts:353",
+            "src/agents/sessions/agent-session-base.ts:367"
+          ]
+        },
+        {
+          "says": "Extra context that came with your message is saved just before it",
+          "at": [
+            "src/agents/sessions/agent-session-base.ts:377"
+          ]
+        },
+        {
+          "says": "If saving fails, the error is passed on and the run fails",
+          "at": [
+            "src/agents/sessions/agent-session-base.ts:393"
+          ]
+        },
+        {
+          "says": "A finished message, or news an extension listens to, is handled as a step that may save",
+          "at": [
+            "src/agents/sessions/agent-session-base.ts:299"
+          ]
+        }
+      ]
     }
-   ]
-  },
-  {
-   "id": "listen",
-   "title": "Pick up new messages",
-   "text": "Adds anything you wrote in the meantime, so the model reads it with the next question",
-   "code": [
-    "packages/agent-core/src/agent-loop-steering.ts:getSteeringAtCheckpoint",
-    "packages/agent-core/src/agent.ts:Agent.admitSteeringMessage"
-   ],
-   "covers": [
-    "packages/agent-core/src/agent-loop-steering.ts",
-    "packages/agent-core/src/pending-message-queue.ts",
-    "packages/agent-core/src/stream-steering.ts"
-   ],
-   "forks": [
+  ],
+  "arrows": [
     {
-     "says": "Finds nothing if no way to pick up new messages was set up",
-     "at": [
-      "packages/agent-core/src/agent-loop-steering.ts:62"
-     ]
+      "from": "start",
+      "to": "listen",
+      "kind": "call",
+      "at": "packages/agent-core/src/agent-loop.ts:107",
+      "main": true
+    },
+    {
+      "from": "listen",
+      "to": "ask",
+      "kind": "next",
+      "at": "packages/agent-core/src/agent-loop.ts:251",
+      "to_at": "packages/agent-core/src/agent-loop.ts:272",
+      "main": true
+    },
+    {
+      "from": "ask",
+      "to": "model",
+      "kind": "outside",
+      "at": "packages/agent-core/src/agent-stream-response.ts:320"
+    },
+    {
+      "from": "ask",
+      "to": "wants",
+      "kind": "next",
+      "at": "packages/agent-core/src/agent-loop.ts:272",
+      "to_at": "packages/agent-core/src/agent-loop.ts:299",
+      "main": true
+    },
+    {
+      "from": "wants",
+      "to": "check",
+      "kind": "call",
+      "at": "packages/agent-core/src/agent-loop.ts:309",
+      "main": true,
+      "when": "yes",
+      "when_at": "packages/agent-core/src/agent-loop.ts:308"
+    },
+    {
+      "from": "check",
+      "to": "run",
+      "kind": "next",
+      "at": "packages/agent-core/src/agent-loop.ts:580",
+      "to_at": "packages/agent-core/src/agent-loop.ts:606",
+      "label": "valid calls",
+      "main": true
+    },
+    {
+      "from": "run",
+      "to": "listen",
+      "kind": "next",
+      "at": "packages/agent-core/src/agent-loop.ts:309",
+      "to_at": "packages/agent-core/src/agent-loop.ts:251",
+      "label": "tool results",
+      "main": true
+    },
+    {
+      "from": "ask",
+      "to": "save",
+      "kind": "shares",
+      "via": "message_end",
+      "at": "packages/agent-core/src/agent-stream-response.ts:353",
+      "to_at": "src/agents/sessions/agent-session-base.ts:352",
+      "label": "model response"
+    },
+    {
+      "from": "run",
+      "to": "save",
+      "kind": "shares",
+      "via": "message_end",
+      "at": "packages/agent-core/src/agent-stream-response.ts:146",
+      "to_at": "src/agents/sessions/agent-session-base.ts:352",
+      "label": "tool results"
+    },
+    {
+      "from": "wants",
+      "to": "trouble.back",
+      "kind": "return",
+      "hops": 5,
+      "at": "src/agents/embedded-agent-runner/run/run-attempt-dispatch.ts:804",
+      "main": true,
+      "through": [
+        "src/agents/embedded-agent-runner/run/attempt.ts:runEmbeddedAttempt",
+        "src/agents/embedded-agent-runner/run/attempt-execution-phase.ts:runEmbeddedAttemptExecutionPhase",
+        "packages/agent-core/src/agent.ts:Agent.prompt"
+      ],
+      "when": "no, and no new message",
+      "when_at": "packages/agent-core/src/agent-loop.ts:447"
+    },
+    {
+      "from": "wants",
+      "to": "listen",
+      "kind": "next",
+      "at": "packages/agent-core/src/agent-loop.ts:445",
+      "to_at": "packages/agent-core/src/agent-loop.ts:218",
+      "when": "no, but you sent a new message",
+      "when_at": "packages/agent-core/src/agent-loop.ts:443"
+    },
+    {
+      "from": "wants",
+      "to": "end",
+      "kind": "end",
+      "at": "packages/agent-core/src/agent-loop.ts:361",
+      "ends": "loop ends early",
+      "when": "turn aborted or timed out",
+      "when_at": [
+        "packages/agent-core/src/agent-loop.ts:350",
+        "packages/agent-core/src/agent-loop.ts:360",
+        "packages/agent-core/src/agent-loop.ts:411",
+        "packages/agent-core/src/agent-loop.ts:432"
+      ]
+    },
+    {
+      "from": "ask",
+      "to": "long.size",
+      "kind": "inferred",
+      "at": "packages/agent-core/src/agent-stream-response.ts:320",
+      "label": "before each request",
+      "why": "The function that sends the request is handed in when the attempt is set up. OpenClaw wraps it so that it measures the context first."
     }
-   ]
-  },
-  {
-   "id": "ask",
-   "title": "Ask the model",
-   "text": "Sends the whole context and reads the answer as it streams in",
-   "code": [
-    "packages/agent-core/src/agent-stream-response.ts:streamAgentResponse"
-   ],
-   "forks": [
-    {
-     "says": "Tools that may run early can start while the answer is still coming in",
-     "at": [
-      "packages/agent-core/src/agent-stream-response.ts:270",
-      "packages/agent-core/src/agent-stream-response.ts:279"
-     ]
-    },
-    {
-     "says": "Cuts off an answer that repeats itself or sends nothing but blanks",
-     "at": [
-      "packages/agent-core/src/agent-stream-response.ts:420",
-      "packages/agent-core/src/agent-stream-response.ts:452"
-     ]
-    },
-    {
-     "says": "If the connection or an early tool breaks the run, the errors are passed on",
-     "at": [
-      "packages/agent-core/src/agent-stream-response.ts:556",
-      "packages/agent-core/src/agent-stream-response.ts:565",
-      "packages/agent-core/src/agent-stream-response.ts:571",
-      "packages/agent-core/src/agent-stream-response.ts:574",
-      "packages/agent-core/src/agent-stream-response.ts:575",
-      "packages/agent-core/src/agent-stream-response.ts:576",
-      "packages/agent-core/src/agent-stream-response.ts:583",
-      "packages/agent-core/src/agent-stream-response.ts:584",
-      "packages/agent-core/src/agent-stream-response.ts:585",
-      "packages/agent-core/src/agent-stream-response.ts:586",
-      "packages/agent-core/src/agent-stream-response.ts:593"
-     ]
-    },
-    {
-     "says": "Only a tool's result is added to the chat. Other news about tools is just passed on",
-     "at": [
-      "packages/agent-core/src/agent-stream-response.ts:249"
-     ]
-    },
-    {
-     "says": "Skips late news about a part of the answer that is already finished",
-     "at": [
-      "packages/agent-core/src/agent-stream-response.ts:411"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "model",
-   "kind": "model",
-   "title": "AI model",
-   "text": "Answers with text, with tools it wants to use, or both"
-  },
-  {
-   "id": "wants",
-   "kind": "decision",
-   "title": "Does it want tools?",
-   "text": "With no tools to run and no new message from you, the loop ends",
-   "code": [
-    "packages/agent-core/src/agent-loop.ts:runLoop"
-   ],
-   "lines": [
-    298,
-    453
-   ],
-   "forks": [
-    {
-     "says": "Fails outright if running a tool or saving the chat broke down",
-     "at": [
-      "packages/agent-core/src/agent-loop.ts:347",
-      "packages/agent-core/src/agent-loop.ts:351",
-      "packages/agent-core/src/agent-loop.ts:343"
-     ]
-    },
-    {
-     "says": "If the model keeps making the same call, the loop ends with a message about it",
-     "at": [
-      "packages/agent-core/src/agent-loop.ts:363"
-     ]
-    },
-    {
-     "says": "If the call to the model failed, the loop ends and the error is handed back",
-     "at": [
-      "packages/agent-core/src/agent-loop.ts:382"
-     ]
-    },
-    {
-     "says": "Looks for a new message after each answer, unless one came in while tools ran",
-     "at": [
-      "packages/agent-core/src/agent-loop.ts:415"
-     ]
-    },
-    {
-     "says": "The code around the loop can also ask it to end here",
-     "at": [
-      "packages/agent-core/src/agent-loop.ts:416",
-      "packages/agent-core/src/agent-loop.ts:435"
-     ]
-    },
-    {
-     "says": "Ends if every tool says the work is done. Goes on if the model says it isn't finished",
-     "at": [
-      "packages/agent-core/src/agent-loop.ts:206"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "check",
-   "title": "Check each tool call",
-   "text": "Refuses calls that are malformed or blocked, and stops a model that keeps repeating itself",
-   "code": [
-    "packages/agent-core/src/agent-loop.ts:prepareToolCallEntry",
-    "packages/agent-core/src/agent-loop-repeat-batch.ts:guardToolRepeatBatch"
-   ],
-   "covers": [
-    "packages/agent-core/src/agent-loop.ts:prepareToolCall",
-    "packages/agent-core/src/agent-loop.ts:validateToolCall",
-    "packages/agent-core/src/agent-loop.ts:resolveToolCallTool",
-    "src/agents/agent-tools.before-tool-call.wrapper.ts"
-   ],
-   "forks": [
-    {
-     "says": "A refused call is not run. The model gets the reason as its result",
-     "at": [
-      "packages/agent-core/src/agent-loop.ts:720",
-      "packages/agent-core/src/agent-loop.ts:762"
-     ]
-    },
-    {
-     "says": "A tool that waits can see that a new message from you came in",
-     "at": [
-      "packages/agent-core/src/agent-loop.ts:741",
-      "packages/agent-core/src/agent-loop.ts:744"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "run",
-   "title": "Run the tools",
-   "text": "Several at once, unless one must run alone or a new message is waiting. Very long results are cut",
-   "code": [
-    "packages/agent-core/src/agent-loop.ts:executeToolCallGroups",
-    "packages/agent-core/src/agent-loop-tool-execution.ts",
-    "packages/agent-core/src/agent-stream-response.ts:emitToolResultMessage"
-   ],
-   "covers": [
-    "packages/agent-core/src/agent-loop.ts:executeToolCalls",
-    "packages/agent-core/src/tool-batch-completion.ts",
-    "packages/agent-core/src/tool-call-outcome.ts",
-    "packages/agent-core/src/tool-interruption.ts",
-    "src/agents/sessions/session-tool-result-preparation.ts",
-    "src/agents/session-tool-result-guard-wrapper.ts",
-    "src/agents/embedded-agent-runner/tool-result-truncation.ts",
-    "src/agents/tool-result-limits.ts",
-    "src/agents/embedded-agent-runner/tool-result-bound.ts"
-   ],
-   "kind": "tool",
-   "forks": [
-    {
-     "says": "If a new message comes in, tools that have not started yet are left out",
-     "at": [
-      "packages/agent-core/src/agent-loop.ts:556",
-      "packages/agent-core/src/agent-loop.ts:676"
-     ]
-    },
-    {
-     "says": "Looks for a new message between tools, and once more after the last one",
-     "at": [
-      "packages/agent-core/src/agent-loop.ts:552",
-      "packages/agent-core/src/agent-loop.ts:595",
-      "packages/agent-core/src/agent-loop.ts:681"
-     ]
-    },
-    {
-     "says": "Works through the calls in groups, or one by one when they must not overlap",
-     "at": [
-      "packages/agent-core/src/agent-loop.ts:551",
-      "packages/agent-core/src/agent-loop.ts:575",
-      "packages/agent-core/src/agent-loop.ts:577",
-      "packages/agent-core/src/agent-loop.ts:585"
-     ]
-    },
-    {
-     "says": "If running a group breaks down, finished results are saved before it fails",
-     "at": [
-      "packages/agent-core/src/agent-loop.ts:589",
-      "packages/agent-core/src/agent-loop.ts:658",
-      "packages/agent-core/src/agent-loop.ts:673",
-      "packages/agent-core/src/agent-loop.ts:654",
-      "packages/agent-core/src/agent-loop.ts:699"
-     ]
-    },
-    {
-     "says": "A waiting tool hears about new messages until it is done or stopped",
-     "at": [
-      "packages/agent-core/src/agent-loop-tool-execution.ts:106",
-      "packages/agent-core/src/agent-loop-tool-execution.ts:111"
-     ]
-    },
-    {
-     "says": "If news about a tool's progress can't be passed on, the run fails",
-     "at": [
-      "packages/agent-core/src/agent-loop-tool-execution.ts:177"
-     ]
-    },
-    {
-     "says": "A tool that fails gives the model an error. A failure of OpenClaw itself ends the run",
-     "at": [
-      "packages/agent-core/src/agent-loop-tool-execution.ts:221",
-      "packages/agent-core/src/agent-loop-tool-execution.ts:227",
-      "packages/agent-core/src/agent-loop-tool-execution.ts:240",
-      "packages/agent-core/src/agent-loop-tool-execution.ts:243",
-      "packages/agent-core/src/agent-loop-tool-execution.ts:258",
-      "packages/agent-core/src/agent-loop-tool-execution.ts:299",
-      "packages/agent-core/src/agent-loop-tool-execution.ts:321",
-      "packages/agent-core/src/agent-loop-tool-execution.ts:238",
-      "packages/agent-core/src/agent-loop-tool-execution.ts:297"
-     ]
-    },
-    {
-     "says": "Does not start a tool once the run was stopped",
-     "at": [
-      "packages/agent-core/src/agent-loop-tool-execution.ts:271",
-      "packages/agent-core/src/agent-loop-tool-execution.ts:203"
-     ]
-    },
-    {
-     "says": "If the details of a call cannot be made ready, the model gets an error instead",
-     "at": [
-      "packages/agent-core/src/agent-loop-tool-execution.ts:48"
-     ]
-    },
-    {
-     "says": "A tool that needs no preparing first simply runs",
-     "at": [
-      "packages/agent-core/src/agent-loop-tool-execution.ts:269"
-     ]
-    },
-    {
-     "says": "If preparing a tool already gives a result or an error, the tool does not run",
-     "at": [
-      "packages/agent-core/src/agent-loop-tool-execution.ts:314"
-     ]
-    },
-    {
-     "says": "Stops starting tools once all have started, or once one made the run fail",
-     "at": [
-      "packages/agent-core/src/agent-loop-tool-execution.ts:404"
-     ]
-    },
-    {
-     "says": "When it marks tools as not run, it leaves out those that started or have a result",
-     "at": [
-      "packages/agent-core/src/agent-loop.ts:627"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "save",
-   "kind": "database",
-   "title": "Chat history",
-   "text": "Saves each answer when it is finished, and the results of tools once all that ran together are done",
-   "code": [
-    "src/agents/sessions/agent-session-base.ts:AgentSessionBase.handleAgentEventUnlocked",
-    "src/agents/sessions/agent-session-base.ts:AgentSessionBase.handleAgentEvent",
-    "src/config/sessions/session-accessor.sqlite-transcript-write.kernel.ts:appendTranscriptMessageSync"
-   ],
-   "covers": [
-    "packages/agent-core/src/agent.ts:Agent.processEvents"
-   ],
-   "forks": [
-    {
-     "says": "Your messages, the answers and the tool results each become an entry",
-     "at": [
-      "src/agents/sessions/agent-session-base.ts:352",
-      "src/agents/sessions/agent-session-base.ts:353",
-      "src/agents/sessions/agent-session-base.ts:367"
-     ]
-    },
-    {
-     "says": "Extra context that came with your message is saved just before it",
-     "at": [
-      "src/agents/sessions/agent-session-base.ts:377"
-     ]
-    },
-    {
-     "says": "If saving fails, the error is passed on and the run fails",
-     "at": [
-      "src/agents/sessions/agent-session-base.ts:393"
-     ]
-    },
-    {
-     "says": "A finished message, or news an extension listens to, is handled as a step that may save",
-     "at": [
-      "src/agents/sessions/agent-session-base.ts:299"
-     ]
-    }
-   ]
-  }
- ],
- "arrows": [
-  {
-   "from": "start",
-   "to": "listen",
-   "kind": "call",
-   "at": "packages/agent-core/src/agent-loop.ts:107",
-   "main": true
-  },
-  {
-   "from": "listen",
-   "to": "ask",
-   "kind": "next",
-   "at": "packages/agent-core/src/agent-loop.ts:251",
-   "to_at": "packages/agent-core/src/agent-loop.ts:272",
-   "main": true
-  },
-  {
-   "from": "ask",
-   "to": "model",
-   "kind": "outside",
-   "at": "packages/agent-core/src/agent-stream-response.ts:320"
-  },
-  {
-   "from": "ask",
-   "to": "wants",
-   "kind": "next",
-   "at": "packages/agent-core/src/agent-loop.ts:272",
-   "to_at": "packages/agent-core/src/agent-loop.ts:299",
-   "main": true
-  },
-  {
-   "from": "wants",
-   "to": "check",
-   "kind": "call",
-   "at": "packages/agent-core/src/agent-loop.ts:309",
-   "main": true,
-   "when": "yes",
-   "when_at": "packages/agent-core/src/agent-loop.ts:308"
-  },
-  {
-   "from": "check",
-   "to": "run",
-   "kind": "next",
-   "at": "packages/agent-core/src/agent-loop.ts:580",
-   "to_at": "packages/agent-core/src/agent-loop.ts:606",
-   "label": "allowed",
-   "main": true
-  },
-  {
-   "from": "run",
-   "to": "listen",
-   "kind": "next",
-   "at": "packages/agent-core/src/agent-loop.ts:309",
-   "to_at": "packages/agent-core/src/agent-loop.ts:251",
-   "label": "with the results",
-   "main": true
-  },
-  {
-   "from": "ask",
-   "to": "save",
-   "kind": "shares",
-   "via": "message_end",
-   "at": "packages/agent-core/src/agent-stream-response.ts:353",
-   "to_at": "src/agents/sessions/agent-session-base.ts:352",
-   "label": "the answer"
-  },
-  {
-   "from": "run",
-   "to": "save",
-   "kind": "shares",
-   "via": "message_end",
-   "at": "packages/agent-core/src/agent-stream-response.ts:146",
-   "to_at": "src/agents/sessions/agent-session-base.ts:352",
-   "label": "the tool results"
-  },
-  {
-   "from": "wants",
-   "to": "trouble.back",
-   "kind": "return",
-   "hops": 5,
-   "at": "src/agents/embedded-agent-runner/run/run-attempt-dispatch.ts:804",
-   "main": true,
-   "through": [
-    "src/agents/embedded-agent-runner/run/attempt.ts:runEmbeddedAttempt",
-    "src/agents/embedded-agent-runner/run/attempt-execution-phase.ts:runEmbeddedAttemptExecutionPhase",
-    "packages/agent-core/src/agent.ts:Agent.prompt"
-   ],
-   "when": "no: the loop is done",
-   "when_at": "packages/agent-core/src/agent-loop.ts:447"
-  },
-  {
-   "from": "wants",
-   "to": "listen",
-   "kind": "next",
-   "at": "packages/agent-core/src/agent-loop.ts:445",
-   "to_at": "packages/agent-core/src/agent-loop.ts:218",
-   "when": "no, but you wrote again",
-   "when_at": "packages/agent-core/src/agent-loop.ts:443"
-  },
-  {
-   "from": "wants",
-   "to": "end",
-   "kind": "end",
-   "at": "packages/agent-core/src/agent-loop.ts:361",
-   "ends": "the loop ends early",
-   "when": "stopped, or out of time",
-   "when_at": [
-    "packages/agent-core/src/agent-loop.ts:350",
-    "packages/agent-core/src/agent-loop.ts:360",
-    "packages/agent-core/src/agent-loop.ts:411",
-    "packages/agent-core/src/agent-loop.ts:432"
-   ]
-  },
-  {
-   "from": "ask",
-   "to": "long.size",
-   "kind": "inferred",
-   "at": "packages/agent-core/src/agent-stream-response.ts:320",
-   "label": "before each question",
-   "why": "The function that sends the question is handed in when the attempt is set up. OpenClaw wraps it so that it measures the chat first."
-  }
- ]
+  ]
 }

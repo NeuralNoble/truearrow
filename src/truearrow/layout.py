@@ -14,12 +14,14 @@ from .kinds import above, look, outside
 
 W, PAD = 196, 12
 T, B, C, L = 14, 12, 10, 11      # title, body, code and label sizes
+FOLD = 3                         # this many plain ways in from other pictures become one signpost
 PHONE = 560                      # board width at which text stays readable on a phone
 
 
 def short_code(block, inner):
     ref = (block.get("code") or [""])[0]
     f, _, q = ref.partition(":")
+    q = re.sub(r"#\d+", "", q)  # the number tells functions of one name apart here; the code doesn't have it
     name = ".".join(q.split(".")[-2:]) if q else f.rstrip("/").split("/")[-1]
     if block.get("kind") == "function" and q:  # often all called the same (handler), so the file says more
         name = "/".join(f.split("/")[-2 if re.match(r"(app|main|index|handler|lambda_function|function|mod)\.", f.split("/")[-1]) else -1:])
@@ -37,9 +39,6 @@ def box(block):
     title = wrap(block["title"], T, 600, inner)
     text = wrap(block.get("text", ""), B, 400, inner) if block.get("text") else []
     code = short_code(block, inner) if block.get("code") else wrap(block["name"], C, 400, inner) if block.get("name") else []
-    if block.get("forks"):
-        n = sum(len(f["at"]) for f in block["forks"])
-        code.append(f"{n} more branch{'es' if n > 1 else ''} inside")
     top, low = above(kind)
     h = 2 * PAD - 3 + len(title) * 18 + (3 + len(text) * 16 if text else 0) + (4 + len(code) * 13 if code else 0) + top + low
     return {"title": title, "text": text, "code": code, "w": W, "h": h, "inner": inner, "top": top}
@@ -61,6 +60,14 @@ def route(spec):
             if a.get("main") and a["to"] != "end":
                 f, t = (x if "." in x else f"{b['id']}.{x}" for x in (a["from"], a["to"]))
                 after.setdefault(f, []).append(t)
+    walk, left, at = [], {k: v[:] for k, v in after.items()}, [path.get("from")]
+    while at:  # a path that comes back to a block and leaves it another way: follow every arrow once
+        if left.get(at[-1]):
+            at.append(left[at[-1]].pop(0))
+        else:
+            walk.insert(0, at.pop())
+    if walk[-1] == path.get("to") and len(walk) > len(set(walk)) and all(b in after.get(a, ()) for a, b in zip(walk, walk[1:])):
+        return list(dict.fromkeys(walk)), True
     trail, queue, last = {path.get("from"): None}, [path.get("from")], path.get("from")
     while queue:
         last = queue.pop(0)
@@ -83,8 +90,8 @@ def portal(name, title):
             "w": 170, "inner": 150, "top": 0}
 
 
-def scene(spec, board, proofs):
-    """Nodes and edges for one board, including small signposts to other boards."""
+def scene(spec, board, proofs, fold=True):
+    """Nodes and edges for one board, including small signposts to other boards. `fold` turns many signposts to one block into one."""
     boards = {b["id"]: b for b in spec["boards"]}
     plan = {b["id"]: b for b in spec.get("plan", [])} | boards
     order = [b["id"] for b in spec.get("plan", [])] or list(boards)
@@ -100,7 +107,7 @@ def scene(spec, board, proofs):
         nid = f"{way}:{ref}"
         if nid not in nodes:
             nodes[nid] = {"id": nid, "kind": "portal", "way": way, "target": ref,
-                          **portal(f"{'from' if way == 'in' else 'go to'} {num}. {plan[bid]['title']}", blk["title"] if blk else kid.replace("_", " "))}
+                          **portal(f"{'from' if way == 'in' else 'see'} picture {num}: {plan[bid]['title']}", blk["title"] if blk else kid.replace("_", " "))}
         return nid
     status = {p["arrow"]: p for p in proofs}
 
@@ -115,7 +122,7 @@ def scene(spec, board, proofs):
         s = f.split(".")[1] if fb == board["id"] else sign(f, "in")
         d = t.split(".")[1] if tb == board["id"] else sign(t, "out")
         label = a.get("when") or a.get("label") or ""
-        edges.append({"id": f"{owner['id']}/{i}", "s": s, "t": d, "label": wrap(label, L, 400, 110) if label else [],
+        edges.append({"id": f"{owner['id']}/{i}", "s": s, "t": d, "label": wrap(label, L, 400, max([110, *(min(190, width(x, L)) for x in label.split())])) if label else [],
                       "arrow": a, "status": st, "main": bool(a.get("main"))})
     for i, a in enumerate(board.get("arrows", [])):
         add(board, i, a, status.get(i, {}).get("status", "pending"))
@@ -129,6 +136,22 @@ def scene(spec, board, proofs):
                 if ref.split(".")[1] in nodes:
                     st = next((p["status"] for p in o.get("_proofs", []) if p["arrow"] == i), "proven")
                     add(o, i, a, st)
+    into = {}
+    for e in edges if fold else ():
+        if e["s"].startswith("in:") and not e["main"] and sum(x["s"] == e["s"] for x in edges) == 1:
+            into.setdefault((e["t"], e["status"], " ".join(e["label"])), []).append(e)
+    for (t, st, word), es in into.items():
+        if len(es) < FOLD:
+            continue
+        ids = sorted({nodes[e["s"]]["target"].split(".")[0] for e in es}, key=order.index)
+        first = nodes[es[0]["s"]]["target"]
+        for e in es:
+            del nodes[e["s"]]
+            edges.remove(e)
+        nid = f"in:{t}:{st}:{word}"
+        nodes[nid] = {"id": nid, "kind": "portal", "way": "in", "target": first,
+                      **portal("; ".join(f"{order.index(i) + 1}. {plan[i]['title']}" for i in ids), f"from {len(es)} places in picture{'s' * (len(ids) > 1)}")}
+        edges.append({**es[0], "s": nid})
     for n in nodes.values():
         n["shape"] = look(n["kind"]) if n["kind"] not in ("portal", "end") else n["kind"]
         n["out"] = "block" in n and outside(n["block"])  # dark, whatever its shape

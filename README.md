@@ -25,6 +25,20 @@ All ten pictures on the zoomable board, seen from far away:
 
 <img src="docs/canvas.png" alt="The zoomable board of OpenClaw: ten pictures side by side, joined by lines, with a menu, zoom buttons and buttons to follow the path">
 
+This screenshot is from version 2.1, so some titles read differently now.
+
+## New in version 2.2
+
+- **Clearer words.** The skill now tells the agent how to word a block for a developer who is new to the repo: titles that name the real operation, the exact technical terms, and simple English.
+- **The repo's own words are explained once.** truearrow spots words that only this repo uses, like "goal" or "workspace", and asks for a short explanation. Each picture shows the ones it uses at the top.
+- **Every picture can be read on its own.** It opens with what the program is, a title and one line on what it shows.
+- **Two fresh readers.** `review` writes a brief for a helper that sees only the pictures and one for a helper that compares every block, and every sentence under a picture, with the code. `finish` waits until their findings are settled.
+- **Two fresh critics.** `review` also writes a brief for a helper that looks for arrows which mislead and one for a helper that looks for what is missing. Each finding cites a line of the code. The agent changes the picture or says why not (`review --settle`), and `finish` waits for all but the small ones.
+- **Code that is handed over runs later.** truearrow knows which line runs a function that was passed in, and refuses an arrow that shows its work too early. It also refuses a "next" between two arms of one `if` or `switch`, and prints which answer runs when a test is true, so a swapped yes and no stands out.
+- **Better links.** Go methods of another package, functions of one name, `@overload` stubs, constructors, a base class with several children, TypeScript functions with a cast, functions that always end the program. A name that only one function has proves nothing any more: `header.Set()` may belong to a library.
+- **Old sentences are noticed.** After the code changed, `recheck` also names every sentence whose cited line now reads differently.
+- **Fixed:** the share of the flow that is drawn, grouped, left out or missing could differ by a few percent from run to run. After the code had moved, corrected boards could be refused because of old sentences.
+
 ## New in version 2.1
 
 - **An icon for each kind of service**, with its real name under it, like "S3: uploads": cloud functions, servers, file storage, databases, queues, API gateways, schedulers, logins and secrets. [What the pictures show](#what-the-pictures-show)
@@ -40,23 +54,24 @@ All ten pictures on the zoomable board, seen from far away:
 - **Landscape pictures** with `--landscape`, and **a board you can drag and zoom** with `--canvas`.
 - **Light pages**, with a button for dark that remembers your choice.
 
-A diagram made with version 1 needs some work before it passes `finish`: run `index` again, add a `path` to the plan, then see what `gaps` lists.
+A diagram made with an older version needs some work before it passes `finish`: run `index` again, add `about` and `path` to the plan, then see what `gaps` and `words` list.
 
 ## How it works
 
 truearrow drew this picture of itself. Your repo goes in at the top, the coding agent draws one picture at a time, and each check can send it back with reasons.
 
-<img src="docs/truearrow-1-trip.png" width="560" alt="How truearrow works: it reads the code into a graph, the coding agent draws one picture, truearrow checks it against the code, places it, checks that it is tidy and that an edit is worth keeping, lists what is still missing, then writes the finished pictures">
+<img src="docs/truearrow-1-trip.png" width="560" alt="How truearrow works: it reads the code into a graph, the coding agent draws one picture, truearrow checks it against the code, places the blocks, lists what no picture shows, writes briefs for four fresh helpers, collects their answers, then tests that nothing is left open and writes the finished pictures">
 
-Closer up: [reading the code](docs/truearrow-2-read.png), [checking one arrow](docs/truearrow-3-check.png), [placing a picture](docs/truearrow-4-place.png), [finding the branches](docs/truearrow-5-branch.png).
+Closer up: [reading the code](docs/truearrow-2-read.png), [checking a picture](docs/truearrow-3-check.png), [placing the blocks](docs/truearrow-4-place.png), [places where the code splits](docs/truearrow-5-splits.png), [checking the words](docs/truearrow-6-words.png), [settling what the critics found](docs/truearrow-7-critics.png).
 
 ### What each step does
 
 1. **Read.** A graph tool finds the calls. truearrow adds branches, loops, callbacks and the lines each function covers.
-2. **Prove.** Each arrow needs a real chain of calls, two lines in the right order in one function, a queue or file that both sides name, or a table that one side fills and the other looks up. A chain longer than six calls must name the steps between. What the code can't show is marked as inferred, with a reason, and is drawn dotted.
+2. **Prove.** Each arrow needs a real chain of calls, two lines in the right order in one function, a queue or file that both sides name, or a table that one side fills and the other looks up. A chain longer than seven calls must name the steps between. What the code can't show is marked as inferred, with a reason, and is drawn dotted.
 3. **Place.** Fourteen layouts are tried for each picture and the cleanest is kept. The agent never sets a position.
 4. **Measure.** Overlaps, spilled text, lines through blocks, crossings and width are computed. A picture over the limits is refused.
-5. **Look for gaps.** Functions of 12 lines or more that the flow uses are listed until each one is drawn, folded into a block or left out with a reason. So is every place in the drawn code where the path splits, and every block that leads nowhere.
+5. **Check the words.** Words that only this repo uses, titles with an "it" that points nowhere, vague words, long sentences and questions with one answer are listed until they are settled. A fresh reader, a checker and two critics then judge what a rule can't.
+6. **Look for gaps.** Functions of 12 lines or more that the flow uses are listed until each one is drawn, folded into a block or left out with a reason. So is every place in the drawn code where the path splits, and every block that leads nowhere.
 
 ### Which branches are shown
 
@@ -77,13 +92,13 @@ Path branches in helpers that are folded into a block are listed as code when yo
 | Thick dark line | the main path, the usual case. Numbered from the first input to the final output |
 | Thin grey line | another path: a branch, a side step, something that comes back |
 | Dotted orange line | inferred: the code alone can't show it |
-| Yellow, cut corners | a choice |
+| Yellow, cut corners | a decision, with an arrow for each answer |
 | Blue | something that keeps data: a cylinder is a database, a folded corner is a file, three small boxes are a queue |
 | Black | outside the program: a person, an AI model, a service. A service that truearrow can name shows its real name |
 | White | a step, with a small icon if it is a tool, runs on a clock, or is one of the kinds below |
-| Green | several similar things in one block |
-| Grey pill | the path stops here |
-| Dashed grey box | goes on in another picture |
+| Green | a group of similar parts in one block |
+| Grey pill | the path ends here |
+| Dashed grey box | continues in another picture |
 
 Each kind of service has its own icon. They are plain signs drawn for this project, not company logos:
 
@@ -149,11 +164,14 @@ The agent runs these, but you can too. Everything goes into `truearrow-work/` in
 | `truearrow services` | outside services that the code sets up, such as S3 or Redis, with the lines that do it |
 | `truearrow trace A B` | the chain of calls from A to B |
 | `truearrow plan plan.json` | saves the title and the list of pictures |
+| `truearrow terms terms.json` | explains the repo's own words, once for all pictures |
 | `truearrow put board.json` | adds a picture, if it passes |
+| `truearrow words` | wording that stands out, with a way to fix it |
+| `truearrow review` | briefs for a fresh reader, a checker and two critics; with their answers, what to reword and to settle; `--list` shows it again, `--settle N "how"` closes a finding of the critics |
 | `truearrow gaps` | code and branches that no picture shows, and blocks that lead nowhere; `--board ID` for one picture |
 | `truearrow tell words.json` | adds sentences about smaller branches inside blocks |
 | `truearrow skip CODE "reason"` | leaves code, or one branch (`file.py:12`), out, with a reason that readers see |
-| `truearrow recheck` | tests every arrow again |
+| `truearrow recheck` | after the code changed: tests every arrow again, and names sentences whose lines now read differently |
 | `truearrow render` | writes the pictures; `--landscape` and `--canvas` add the wide ones and the board you can zoom |
 | `truearrow finish` | the last check, then writes the pictures; takes the same two flags |
 
@@ -163,28 +181,46 @@ To try it with no agent, let it read its own code:
     truearrow show put
     truearrow trace put measure
 
-`skill/SKILL.md` has the format of a picture.
+`skill/SKILL.md` has the format of a picture and the rules for its words.
 
 ## Which languages
 
 | Language | Graph tool | Tested |
 |---|---|---|
-| Python | scip-python | drawn end to end on [nanobot](examples/nanobot) and on truearrow itself. The tool found 280 of 284 hand-listed links |
-| TypeScript, JavaScript | the TypeScript compiler | drawn end to end on [OpenClaw](examples/openclaw). 427 of 436 hand-listed links found there, and 286 of 290 on a second repo. Plain JavaScript was not tried |
-| Go, Rust, Java, Ruby, PHP, C#, Kotlin, Swift, Scala, C, C++, Lua, Elixir | CodeGraph | wired in, not tested |
+| Python | scip-python | drawn end to end on [nanobot](examples/nanobot), TinyDB, Uvicorn, RQ and truearrow itself. The tool found 280 of 284 hand-listed links |
+| TypeScript, JavaScript | the TypeScript compiler | drawn end to end on [OpenClaw](examples/openclaw) and ofetch. 427 of 436 hand-listed links found there, and 286 of 290 on a second repo. Plain JavaScript was not tried |
+| Go | CodeGraph | drawn end to end on hey, a small command-line program |
+| Rust, Java, Ruby, PHP, C#, Kotlin, Swift, Scala, C, C++, Lua, Elixir | CodeGraph | wired in, not tested |
 
 How the tools compared is in [docs/graph-tools.md](docs/graph-tools.md). `index --graph` takes another tool or a JSON file of links.
+
+## How well it does
+
+For version 2.2, fresh agents that knew only this README and the skill drew four repos from scratch. Other agents then compared every box and every sentence with the code (the checker) or looked for misleading arrows and missing steps (the critics). Each finding was checked against the code before anything was changed.
+
+| Repo | Pictures | Boxes | Arrows | First check of boxes and sentences | Critics |
+|---|---|---|---|---|---|
+| [TinyDB](https://github.com/msiemens/tinydb), a small Python database | 15 | 104 | 135 proven, 28 inferred | 118 of 124 true, 6 inexact | 47 findings, none high |
+| [ofetch](https://github.com/unjs/ofetch), a TypeScript library | 7 | 60 | 82 proven | 65 of 69 true, 4 inexact | 31 findings, none high |
+| [hey](https://github.com/rakyll/hey), a Go command | 5 | 39 | 52 proven | 47 of 47 true | 29 findings, 1 high |
+| [Uvicorn](https://github.com/Kludex/uvicorn), a Python web server | 8 | 60 | 77 proven, 7 inferred | 70 of 77 true, 7 inexact | 35 findings, none high |
+
+A finding is "high" if a developer would believe something false about the program. Almost every finding was right, and most were about something missing or an order that misled in a detail. They were corrected, told in a sentence or, for 6 of the 142, left out with a reason. So expect a first drawing to be mostly right and worth one round with the critics. "First check" counts boxes together with sentences around them, so it can be more than the number of boxes.
 
 ## What it can't do
 
 - **It reads code, not cloud setup files.** Terraform, CloudFormation or Docker files are not read. What only they say, such as which function a queue starts, isn't known.
-- **It doesn't check the words.** Readers who had not drawn the pictures checked the examples against the source. On nanobot, 1 of 64 block texts and 2 of 86 arrows misled. On OpenClaw, 5 of 66 block texts and 1 of 86 arrows did. Of the arrows added since, 1 of 86 did, and of 192 of the sentences about branches, 1 did. All were fixed.
-- **It doesn't check the reasons for leaving code out.** On OpenClaw 42% of the flow was left out, and truearrow said that nothing was missing. Readers then found 8 real steps hidden there. They were added, and `finish` now warns when much is left out. In a big repo, have someone else read that list.
+- **It can't judge the words by itself.** Its rules find a vague word or an unexplained one, not a sentence that is untrue or hard to follow. That is left to two fresh helpers, which are AI models too and can miss a fault. No person has tested the new words yet.
+- **The helpers don't settle everything.** On [RQ](https://github.com/rq/rq), drawn from scratch, a reader still had to guess at 2 of 41 blocks after three rounds. A checker found none of the 41 wrong. On the examples and the four repos above, the last few rewordings were compared with the code by the agent alone.
+- **An arrow can be proven and still mislead.** In earlier versions readers compared the examples with the source: 2 of 86 arrows on nanobot misled, 1 of 86 on OpenClaw, and 1 of the 86 added later. All were fixed. In version 2.2 two critics went over nanobot again and found 28 more points, none that would make a reader believe something false about the program as a whole, such as `/new` that also starts a new history. OpenClaw was not criticised again. So look at the pictures yourself.
+- **On OpenClaw, the sentences under the pictures were not read by the helpers.** There are 1,137 of them, most written before the checker's brief held such sentences. Some are less plain than the words in the blocks. The four repos above and nanobot had all of theirs checked.
+- **It doesn't check the reasons for leaving code out.** In an early version of the OpenClaw pictures 42% of the flow was left out, and truearrow said that nothing was missing. Readers then found 8 real steps hidden there. They were added, and `finish` now warns when much is left out. In a big repo, have someone else read that list.
+- **It can't tell a swapped yes and no by itself.** It prints which answer runs when the test in the code is true, and leaves the comparison to the agent and the critics.
+- **The sentences are not in the PNG.** They stand on the page, under each picture.
 - **It doesn't find every branch.** A reader listed the path branches of 25 functions from the source alone, and 88 of 117 were on truearrow's list: 55 of 63 on nanobot, 33 of 54 on OpenClaw. It misses a branch that only sets a flag or picks a value which other code acts on later. Those that mattered were added by hand.
-- **On the zoomable board, lines between pictures cross each other** in the gaps, 75 times on OpenClaw. No line runs through a picture it doesn't belong to, and nothing overlaps.
-- **Not every branch is an arrow.** OpenClaw has 1,605 path branches. Drawn as arrows they would be unreadable, so 76 are. 1,114 are told in words under the pictures, 390 are listed as code when you tap a block, and 25 are left out with a reason.
+- **On the zoomable board, lines between pictures cross each other** in the gaps, 85 times on OpenClaw. No line runs through a picture it doesn't belong to, and nothing overlaps.
+- **Not every branch is an arrow.** OpenClaw has 1,622 path branches. Drawn as arrows they would be unreadable, so 69 are. 1,137 are told in words under the pictures, 388 are listed as code when you tap a block, and 28 are left out with a reason.
 - **Some links exist only while the program runs:** handlers inside a library, functions handed over from outside the repo, messages between threads. Those are inferred at best. A table of handlers or tools can be proven if the lines that fill it and read it are in the repo.
-- An arrow can rest on a real call and still give the wrong idea, so look at the pictures yourself.
 - A very large repo takes a while to read: about 4 minutes for 10,000 files of OpenClaw, 16 seconds for 1,000 files of another repo.
 
 ## The examples

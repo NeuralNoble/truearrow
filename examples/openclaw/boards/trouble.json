@@ -1,906 +1,912 @@
 {
- "id": "trouble",
- "title": "Trying a model, and when it fails",
- "says": "Each reply is one attempt or more. If a model fails, OpenClaw waits, changes account or takes another model",
- "blocks": [
-  {
-   "id": "pick",
-   "title": "Pick a model",
-   "text": "Starts with the session's own model. If that fails, it tries the backup models in order",
-   "code": [
-    "src/agents/model-fallback-runner.ts:runWithModelFallback",
-    "src/agents/model-fallback-runner.ts:runWithModelFallbackInternal",
-    "src/auto-reply/reply/agent-runner-fallback-candidate.ts:runAgentFallbackCandidates",
-    "src/agents/embedded-agent-runner/run-orchestrator.ts:runEmbeddedAgentForSession"
-   ],
-   "covers": [
-    "src/agents/model-fallback-runner.ts",
-    "src/agents/embedded-agent-runner/run-entry.ts",
-    "src/agents/model-fallback-candidates.ts",
-    "src/agents/model-fallback-cooldown.ts",
-    "src/agents/model-fallback-plan.ts",
-    "src/agents/embedded-agent-runner/run-entry-runtime.ts",
-    "src/agents/model-fallback-sticky.ts"
-   ],
-   "forks": [
+  "id": "trouble",
+  "title": "Model selection and failures",
+  "says": "Runs the selected model. After a failure, retries, switches to another account, or uses a fallback model",
+  "blocks": [
     {
-     "says": "Skips a model you may not use, or one whose provider had a bad certificate",
-     "at": [
-      "src/agents/model-fallback-runner.ts:219",
-      "src/agents/model-fallback-runner.ts:223",
-      "src/agents/model-fallback-runner.ts:404"
-     ]
+      "id": "pick",
+      "title": "Select a model",
+      "text": "Starts with the session's model. After a failure, tries the configured fallback models in order",
+      "code": [
+        "src/agents/model-fallback-runner.ts:runWithModelFallback",
+        "src/agents/model-fallback-runner.ts:runWithModelFallbackInternal",
+        "src/auto-reply/reply/agent-runner-fallback-candidate.ts:runAgentFallbackCandidates",
+        "src/agents/embedded-agent-runner/run-orchestrator.ts:runEmbeddedAgentForSession"
+      ],
+      "covers": [
+        "src/agents/model-fallback-runner.ts",
+        "src/agents/embedded-agent-runner/run-entry.ts",
+        "src/agents/model-fallback-candidates.ts",
+        "src/agents/model-fallback-cooldown.ts",
+        "src/agents/model-fallback-plan.ts",
+        "src/agents/embedded-agent-runner/run-entry-runtime.ts",
+        "src/agents/model-fallback-sticky.ts"
+      ],
+      "forks": [
+        {
+          "says": "Skips a model you may not use, or one whose provider had a bad certificate",
+          "at": [
+            "src/agents/model-fallback-runner.ts:219",
+            "src/agents/model-fallback-runner.ts:223",
+            "src/agents/model-fallback-runner.ts:404"
+          ]
+        },
+        {
+          "says": "Skips a model whose login just failed, or whose accounts are resting after errors",
+          "at": [
+            "src/agents/model-fallback-runner.ts:320",
+            "src/agents/model-fallback-runner.ts:386"
+          ]
+        },
+        {
+          "says": "Skips a fallback model that cannot pick up a half finished turn",
+          "at": [
+            "src/agents/model-fallback-runner.ts:519"
+          ]
+        },
+        {
+          "says": "Some errors end the search at once, for example after part of an answer went out",
+          "at": [
+            "src/agents/model-fallback-runner.ts:450",
+            "src/agents/model-fallback-runner.ts:475",
+            "src/agents/model-fallback-runner.ts:531",
+            "src/agents/model-fallback-runner.ts:545"
+          ]
+        },
+        {
+          "says": "If the program behind a model will not start, it looks for one that runs differently",
+          "at": [
+            "src/agents/model-fallback-runner.ts:486",
+            "src/agents/model-fallback-runner.ts:501"
+          ]
+        },
+        {
+          "says": "If you chose another model meanwhile, it jumps to that one or starts over",
+          "at": [
+            "src/agents/model-fallback-runner.ts:558",
+            "src/agents/model-fallback-runner.ts:560",
+            "src/agents/model-fallback-runner.ts:577"
+          ]
+        },
+        {
+          "says": "When the last model fails too, the search ends with an error",
+          "at": [
+            "src/agents/model-fallback-runner.ts:597",
+            "src/agents/model-fallback-runner.ts:647",
+            "src/agents/model-fallback-runner.ts:679"
+          ]
+        },
+        {
+          "says": "If all models fail, the most useful result so far can still be handed back",
+          "at": [
+            "src/agents/model-fallback-runner.ts:659"
+          ]
+        },
+        {
+          "says": "When a fallback model takes over, a short notice can say so in the chat",
+          "at": [
+            "src/auto-reply/reply/agent-runner-fallback-candidate.ts:313",
+            "src/auto-reply/reply/agent-runner-fallback-candidate.ts:324",
+            "src/auto-reply/reply/agent-runner-fallback-candidate.ts:343"
+          ]
+        },
+        {
+          "says": "If that notice cannot be sent, the reply goes on without it",
+          "at": [
+            "src/auto-reply/reply/agent-runner-fallback-candidate.ts:353"
+          ]
+        },
+        {
+          "says": "Models that run through their own command line program answer without this loop",
+          "at": [
+            "src/auto-reply/reply/agent-runner-fallback-candidate.ts:472",
+            "src/agents/embedded-agent-runner/run-orchestrator.ts:257"
+          ]
+        },
+        {
+          "says": "A plugin can answer in place of the model. Then no attempt is made",
+          "at": [
+            "src/agents/embedded-agent-runner/run-orchestrator.ts:491"
+          ]
+        },
+        {
+          "says": "Fails if the model setup cannot be prepared, or was replaced meanwhile",
+          "at": [
+            "src/agents/embedded-agent-runner/run-orchestrator.ts:350",
+            "src/agents/embedded-agent-runner/run-orchestrator.ts:381"
+          ]
+        },
+        {
+          "says": "If the run started helper agents, it settles how their results come back",
+          "at": [
+            "src/agents/embedded-agent-runner/run-orchestrator.ts:693",
+            "src/agents/embedded-agent-runner/run-orchestrator.ts:710"
+          ]
+        },
+        {
+          "says": "Scheduled work is checked first, and it reports when it starts",
+          "at": [
+            "src/auto-reply/reply/agent-runner-fallback-candidate.ts:278",
+            "src/auto-reply/reply/agent-runner-fallback-candidate.ts:436",
+            "src/auto-reply/reply/agent-runner-fallback-candidate.ts:445",
+            "src/auto-reply/reply/agent-runner-fallback-candidate.ts:455"
+          ]
+        },
+        {
+          "says": "If the search fails, a pause of the session that was put off starts now",
+          "at": [
+            "src/agents/model-fallback-runner.ts:106"
+          ]
+        },
+        {
+          "says": "Fails if it can't check whether you may use a model",
+          "at": [
+            "src/agents/model-fallback-runner.ts:398"
+          ]
+        },
+        {
+          "says": "A small separate request, such as a model test, starts right away with its own setup",
+          "at": [
+            "src/agents/embedded-agent-runner/run-orchestrator.ts:586"
+          ]
+        },
+        {
+          "says": "Runs again with a fresh setup each time the run asks for one",
+          "at": [
+            "src/agents/embedded-agent-runner/run-orchestrator.ts:648"
+          ]
+        },
+        {
+          "says": "Keeps a failed answer that may still be of use, in case every model fails",
+          "at": [
+            "src/agents/model-fallback-runner.ts:512"
+          ]
+        },
+        {
+          "says": "Reports each choice of model only if a callback is set or such logs are on",
+          "at": [
+            "src/agents/model-fallback-runner.ts:169"
+          ]
+        }
+      ]
     },
     {
-     "says": "Skips a model whose login just failed, or whose accounts are resting after errors",
-     "at": [
-      "src/agents/model-fallback-runner.ts:320",
-      "src/agents/model-fallback-runner.ts:386"
-     ]
+      "id": "go",
+      "title": "Run one attempt",
+      "text": "Builds the context and runs the agent loop. After too many attempts, this model counts as failed",
+      "code": [
+        "src/agents/embedded-agent-runner/run-loop.ts:runPreparedEmbeddedLoop"
+      ],
+      "covers": [
+        "src/agents/embedded-agent-runner/run/lane-controller.ts",
+        "src/agents/embedded-agent-runner/run/retry-budget.ts",
+        "src/agents/embedded-agent-runner/run/retry-limit.ts"
+      ],
+      "forks": [
+        {
+          "says": "Gives up on this model after too many attempts",
+          "at": [
+            "src/agents/embedded-agent-runner/run-loop.ts:271"
+          ]
+        },
+        {
+          "says": "An error ends the attempt, unless a new sign-in can fix it",
+          "at": [
+            "src/agents/embedded-agent-runner/run-loop.ts:406",
+            "src/agents/embedded-agent-runner/run-loop.ts:446"
+          ]
+        },
+        {
+          "says": "If plugins or model settings changed, it goes on with a fresh setup",
+          "at": [
+            "src/agents/embedded-agent-runner/run-loop.ts:409",
+            "src/agents/embedded-agent-runner/run-loop.ts:496",
+            "src/agents/embedded-agent-runner/run-loop.ts:567"
+          ]
+        },
+        {
+          "says": "If the permissions were changed meanwhile, it goes on with the new ones",
+          "at": [
+            "src/agents/embedded-agent-runner/run-loop.ts:506"
+          ]
+        },
+        {
+          "says": "Stops after a model has gone silent too many times in a row",
+          "at": [
+            "src/agents/embedded-agent-runner/run-loop.ts:499"
+          ]
+        },
+        {
+          "says": "A blocked request, or one out of time, ends with a message about that",
+          "at": [
+            "src/agents/embedded-agent-runner/run-loop.ts:564",
+            "src/agents/embedded-agent-runner/run-loop.ts:677"
+          ]
+        },
+        {
+          "says": "Fails if the run is not registered as active",
+          "at": [
+            "src/agents/embedded-agent-runner/run-loop.ts:255"
+          ]
+        }
+      ]
     },
     {
-     "says": "Skips a backup model that cannot pick up a half finished turn",
-     "at": [
-      "src/agents/model-fallback-runner.ts:519"
-     ]
+      "id": "back",
+      "title": "Collect the attempt's result",
+      "text": "The result holds the model's responses, the tool results and any error",
+      "code": [
+        "src/agents/embedded-agent-runner/run/run-attempt-dispatch.ts:prepareAndDispatchEmbeddedRunAttempt"
+      ],
+      "lines": [
+        798,
+        874
+      ],
+      "covers": [
+        "src/agents/embedded-agent-runner/run/attempt-normalization.ts"
+      ],
+      "forks": [
+        {
+          "says": "Fails if the run is not registered as active",
+          "at": [
+            "src/agents/embedded-agent-runner/run/run-attempt-dispatch.ts:192",
+            "src/agents/embedded-agent-runner/run/run-attempt-dispatch.ts:198"
+          ]
+        }
+      ]
     },
     {
-     "says": "Some errors end the search at once, for example after part of an answer went out",
-     "at": [
-      "src/agents/model-fallback-runner.ts:450",
-      "src/agents/model-fallback-runner.ts:475",
-      "src/agents/model-fallback-runner.ts:531",
-      "src/agents/model-fallback-runner.ts:545"
-     ]
+      "id": "recover",
+      "title": "Check the attempt for errors",
+      "text": "The type of error decides what follows: a retry, a shorter history, or no more attempts with this model",
+      "code": [
+        "src/agents/embedded-agent-runner/run/attempt-recovery.ts:recoverEmbeddedRunAttempt"
+      ],
+      "covers": [
+        "src/agents/embedded-agent-runner/run/prompt-failure.ts",
+        "src/agents/embedded-agent-runner/run/incomplete-turn-recovery.ts",
+        "src/agents/embedded-agent-runner/run/attempt-continuation-retry.ts",
+        "src/agents/embedded-agent-runner/run/incomplete-turn-resolution.ts"
+      ],
+      "forks": [
+        {
+          "says": "If the model got stuck repeating itself or sending blanks, it gets one more try",
+          "at": [
+            "src/agents/embedded-agent-runner/run/attempt-recovery.ts:516",
+            "src/agents/embedded-agent-runner/run/attempt-recovery.ts:522",
+            "src/agents/embedded-agent-runner/run/attempt-recovery.ts:524",
+            "src/agents/embedded-agent-runner/run/attempt-recovery.ts:526"
+          ]
+        },
+        {
+          "says": "An answer cut off by the length limit goes on, with a note about the cut",
+          "at": [
+            "src/agents/embedded-agent-runner/run/attempt-recovery.ts:251",
+            "src/agents/embedded-agent-runner/run/attempt-recovery.ts:625"
+          ]
+        },
+        {
+          "says": "After a summary or a smaller request, it goes on with the shorter chat",
+          "at": [
+            "src/agents/embedded-agent-runner/run/attempt-recovery.ts:497",
+            "src/agents/embedded-agent-runner/run/attempt-recovery.ts:703"
+          ]
+        },
+        {
+          "says": "The part that manages the context can ask for a summary too",
+          "at": [
+            "src/agents/embedded-agent-runner/run/attempt-recovery.ts:498"
+          ]
+        },
+        {
+          "says": "If the chat cannot be made to fit, this attempt ends with a message",
+          "at": [
+            "src/agents/embedded-agent-runner/run/attempt-recovery.ts:707"
+          ]
+        },
+        {
+          "says": "A lost connection is set up anew before the next try",
+          "at": [
+            "src/agents/embedded-agent-runner/run/attempt-recovery.ts:618"
+          ]
+        },
+        {
+          "says": "After a refusal or an error, a fallback model can go on from the finished tools",
+          "at": [
+            "src/agents/embedded-agent-runner/run/attempt-recovery.ts:768",
+            "src/agents/embedded-agent-runner/run/attempt-recovery.ts:783"
+          ]
+        },
+        {
+          "says": "If you switched models meanwhile, the reply starts over with the new one",
+          "at": [
+            "src/agents/embedded-agent-runner/run/attempt-recovery.ts:369"
+          ]
+        },
+        {
+          "says": "If model settings changed meanwhile, it goes on with a fresh setup",
+          "at": [
+            "src/agents/embedded-agent-runner/run/attempt-recovery.ts:653"
+          ]
+        },
+        {
+          "says": "A plugin can block the request. The reply then gives the reason",
+          "at": [
+            "src/agents/embedded-agent-runner/run/attempt-recovery.ts:338"
+          ]
+        },
+        {
+          "says": "Fails at once if the access rules set by an administrator reject the request",
+          "at": [
+            "src/agents/embedded-agent-runner/run/attempt-recovery.ts:165"
+          ]
+        },
+        {
+          "says": "If the provider tripped over an item in the chat, it tries once more",
+          "at": [
+            "src/agents/embedded-agent-runner/run/attempt-recovery.ts:390"
+          ]
+        },
+        {
+          "says": "If Codex's own server failed, it tries once more and then gives up",
+          "at": [
+            "src/agents/embedded-agent-runner/run/attempt-recovery.ts:792",
+            "src/agents/embedded-agent-runner/run/attempt-recovery.ts:797",
+            "src/agents/embedded-agent-runner/run/attempt-recovery.ts:807"
+          ]
+        },
+        {
+          "says": "If the retry notice cannot be shown, the repair goes on anyway",
+          "at": [
+            "src/agents/embedded-agent-runner/run/attempt-recovery.ts:493"
+          ]
+        },
+        {
+          "says": "Some errors with the request itself end the attempt, with a message about them",
+          "at": [
+            "src/agents/embedded-agent-runner/run/attempt-recovery.ts:832"
+          ]
+        },
+        {
+          "says": "Does not simply repeat an attempt when a tool may already have changed data",
+          "at": [
+            "src/agents/embedded-agent-runner/run/attempt-recovery.ts:681",
+            "src/agents/embedded-agent-runner/run/attempt-recovery.ts:742"
+          ]
+        }
+      ]
     },
     {
-     "says": "If the program behind a model will not start, it looks for one that runs differently",
-     "at": [
-      "src/agents/model-fallback-runner.ts:486",
-      "src/agents/model-fallback-runner.ts:501"
-     ]
+      "id": "fix",
+      "title": "Retry or use another account",
+      "text": "Waits and retries after an overload, asks again if there was no text, or uses another account at the provider",
+      "code": [
+        "src/agents/embedded-agent-runner/run/failover-retry-controller.ts:createEmbeddedRunFailoverRetryController.maybeRetryTransient",
+        "src/agents/embedded-agent-runner/run/assistant-failure.ts:handleEmbeddedAssistantFailure",
+        "src/agents/embedded-agent-runner/run/terminal-resolution.ts:resolveEmbeddedRunTerminal"
+      ],
+      "covers": [
+        "src/agents/embedded-agent-runner/run/failover-policy.ts",
+        "src/agents/embedded-agent-runner/run/failover-retry-controller.ts",
+        "src/agents/auth-profiles/order.ts",
+        "src/agents/embedded-agent-runner/run/terminal-resolution.ts"
+      ],
+      "forks": [
+        {
+          "says": "Waits only for trouble that passes, such as limits, overload or lost connections",
+          "at": [
+            "src/agents/embedded-agent-runner/run/failover-retry-controller.ts:411",
+            "src/agents/embedded-agent-runner/run/failover-retry-controller.ts:431"
+          ]
+        },
+        {
+          "says": "Does not wait if retries are switched off",
+          "at": [
+            "src/agents/embedded-agent-runner/run/failover-retry-controller.ts:403",
+            "src/agents/embedded-agent-runner/run/failover-retry-controller.ts:407"
+          ]
+        },
+        {
+          "says": "Does not wait when the pause would be too long",
+          "at": [
+            "src/agents/embedded-agent-runner/run/failover-retry-controller.ts:427",
+            "src/agents/embedded-agent-runner/run/failover-retry-controller.ts:443",
+            "src/agents/embedded-agent-runner/run/failover-retry-controller.ts:548"
+          ]
+        },
+        {
+          "says": "Stops after a set number of tries, and sooner when a fallback model is ready",
+          "at": [
+            "src/agents/embedded-agent-runner/run/failover-retry-controller.ts:484"
+          ]
+        },
+        {
+          "says": "If the notice about waiting cannot be shown, it waits anyway",
+          "at": [
+            "src/agents/embedded-agent-runner/run/failover-retry-controller.ts:620"
+          ]
+        },
+        {
+          "says": "Moves to another account for the same provider if there is one",
+          "at": [
+            "src/agents/embedded-agent-runner/run/assistant-failure.ts:471",
+            "src/agents/embedded-agent-runner/run/assistant-failure.ts:521"
+          ]
+        },
+        {
+          "says": "If the login was rejected, it renews the login and tries again",
+          "at": [
+            "src/agents/embedded-agent-runner/run/assistant-failure.ts:322"
+          ]
+        },
+        {
+          "says": "If the model does not support the thinking level, it tries another level",
+          "at": [
+            "src/agents/embedded-agent-runner/run/assistant-failure.ts:214"
+          ]
+        },
+        {
+          "says": "Simply tries again when an error came with no explanation, up to three times",
+          "at": [
+            "src/agents/embedded-agent-runner/run/assistant-failure.ts:271"
+          ]
+        },
+        {
+          "says": "Does not try again when that is unsafe, or when time has run out",
+          "at": [
+            "src/agents/embedded-agent-runner/run/assistant-failure.ts:202"
+          ]
+        },
+        {
+          "says": "Trouble with OpenClaw's own storage is not blamed on the model",
+          "at": [
+            "src/agents/embedded-agent-runner/run/assistant-failure.ts:145"
+          ]
+        },
+        {
+          "says": "Fails at once if the saved chat no longer matches this turn",
+          "at": [
+            "src/agents/embedded-agent-runner/run/assistant-failure.ts:142"
+          ]
+        },
+        {
+          "says": "A rate limit or an unpaid bill can also pause the session",
+          "at": [
+            "src/agents/embedded-agent-runner/run/assistant-failure.ts:439"
+          ]
+        },
+        {
+          "says": "If the reply is stopped while it waits, the waiting ends at once",
+          "at": [
+            "src/agents/embedded-agent-runner/run/failover-retry-controller.ts:639"
+          ]
+        },
+        {
+          "says": "If the model only thought and wrote no answer, asks it to write one",
+          "at": [
+            "src/agents/embedded-agent-runner/run/terminal-resolution.ts:248"
+          ]
+        },
+        {
+          "says": "If no answer came back at all, sends the same request again",
+          "at": [
+            "src/agents/embedded-agent-runner/run/terminal-resolution.ts:263"
+          ]
+        },
+        {
+          "says": "If the answer is empty, asks for one that you can read",
+          "at": [
+            "src/agents/embedded-agent-runner/run/terminal-resolution.ts:280"
+          ]
+        },
+        {
+          "says": "If a summary of the chat got in the way of the answer, asks the model to go on",
+          "at": [
+            "src/agents/embedded-agent-runner/run/terminal-resolution.ts:328"
+          ]
+        },
+        {
+          "says": "If a plugin wants the answer changed, asks the model to do that",
+          "at": [
+            "src/agents/embedded-agent-runner/run/terminal-resolution.ts:401"
+          ]
+        },
+        {
+          "says": "If there is still nothing to show after that, the reply says so",
+          "at": [
+            "src/agents/embedded-agent-runner/run/terminal-resolution.ts:352",
+            "src/agents/embedded-agent-runner/run/terminal-resolution.ts:375"
+          ]
+        },
+        {
+          "says": "Does not ask again if an answer already went out, or if none was needed",
+          "at": [
+            "src/agents/embedded-agent-runner/run/terminal-resolution.ts:228"
+          ]
+        },
+        {
+          "says": "If the account was not to blame, it is not marked as failing",
+          "at": [
+            "src/agents/embedded-agent-runner/run/assistant-failure.ts:457"
+          ]
+        },
+        {
+          "says": "If tools had finished and no fallback takes over from them, raises no error here",
+          "at": [
+            "src/agents/embedded-agent-runner/run/assistant-failure.ts:581"
+          ]
+        },
+        {
+          "says": "Splits a very long wait into shorter ones, one after another",
+          "at": [
+            "src/agents/embedded-agent-runner/run/failover-retry-controller.ts:635"
+          ]
+        },
+        {
+          "says": "After too many account changes because of overload, goes on to the fallback models",
+          "at": [
+            "src/agents/embedded-agent-runner/run/assistant-failure.ts:474"
+          ]
+        }
+      ]
     },
     {
-     "says": "If you chose another model meanwhile, it jumps to that one or starts over",
-     "at": [
-      "src/agents/model-fallback-runner.ts:558",
-      "src/agents/model-fallback-runner.ts:560",
-      "src/agents/model-fallback-runner.ts:577"
-     ]
+      "id": "accept",
+      "title": "Is the result usable?",
+      "text": "Usually no after an error, an empty response or some refusals. Choosing not to reply is a usable result",
+      "kind": "decision",
+      "code": [
+        "src/agents/model-fallback-attempt.ts:runFallbackAttempt"
+      ],
+      "lines": [
+        263,
+        353
+      ],
+      "covers": [
+        "src/agents/model-fallback-attempt.ts",
+        "src/auto-reply/reply/agent-runner-embedded-candidate.ts",
+        "src/auto-reply/reply/agent-runner-fallback-settlement.ts",
+        "src/agents/embedded-agent-runner/run-entry-terminal.ts",
+        "src/agents/embedded-agent-runner/result-fallback-classifier.ts"
+      ],
+      "forks": [
+        {
+          "says": "An error counts against this model, and the next one is tried",
+          "at": [
+            "src/agents/model-fallback-attempt.ts:271"
+          ]
+        },
+        {
+          "says": "Some errors end the search, such as a stop, a timeout or a restart",
+          "at": [
+            "src/agents/model-fallback-attempt.ts:279",
+            "src/agents/model-fallback-attempt.ts:291",
+            "src/agents/model-fallback-attempt.ts:301",
+            "src/agents/model-fallback-attempt.ts:313",
+            "src/agents/model-fallback-attempt.ts:316"
+          ]
+        },
+        {
+          "says": "If the reply was stopped, ends here without an answer",
+          "at": [
+            "src/auto-reply/reply/agent-runner-fallback-settlement.ts:55"
+          ]
+        },
+        {
+          "says": "If the request was too big for the provider, the reply says so",
+          "at": [
+            "src/auto-reply/reply/agent-runner-fallback-settlement.ts:111"
+          ]
+        },
+        {
+          "says": "If the chat is still too long, or the model rejects its order, the reply says so",
+          "at": [
+            "src/auto-reply/reply/agent-runner-fallback-settlement.ts:133"
+          ]
+        },
+        {
+          "says": "Notes the run as failed if no model worked, or it ended with an error or out of time",
+          "at": [
+            "src/auto-reply/reply/agent-runner-fallback-settlement.ts:188"
+          ]
+        },
+        {
+          "says": "If nothing calls for another model, this answer is taken and the search ends",
+          "at": [
+            "src/agents/model-fallback-attempt.ts:323"
+          ]
+        },
+        {
+          "says": "Before the next model is tried, stops if the run was cancelled",
+          "at": [
+            "src/agents/model-fallback-attempt.ts:254"
+          ]
+        }
+      ]
     },
     {
-     "says": "When the last model fails too, the search ends with an error",
-     "at": [
-      "src/agents/model-fallback-runner.ts:597",
-      "src/agents/model-fallback-runner.ts:647",
-      "src/agents/model-fallback-runner.ts:679"
-     ]
-    },
-    {
-     "says": "If all models fail, the most useful result so far can still be handed back",
-     "at": [
-      "src/agents/model-fallback-runner.ts:659"
-     ]
-    },
-    {
-     "says": "When a backup model takes over, a short notice can say so in the chat",
-     "at": [
-      "src/auto-reply/reply/agent-runner-fallback-candidate.ts:313",
-      "src/auto-reply/reply/agent-runner-fallback-candidate.ts:324",
-      "src/auto-reply/reply/agent-runner-fallback-candidate.ts:343"
-     ]
-    },
-    {
-     "says": "If that notice cannot be sent, the reply goes on without it",
-     "at": [
-      "src/auto-reply/reply/agent-runner-fallback-candidate.ts:353"
-     ]
-    },
-    {
-     "says": "Models that run through their own command line program answer without this loop",
-     "at": [
-      "src/auto-reply/reply/agent-runner-fallback-candidate.ts:472",
-      "src/agents/embedded-agent-runner/run-orchestrator.ts:257"
-     ]
-    },
-    {
-     "says": "A plugin can answer in place of the model. Then no attempt is made",
-     "at": [
-      "src/agents/embedded-agent-runner/run-orchestrator.ts:491"
-     ]
-    },
-    {
-     "says": "Fails if the model setup cannot be prepared, or was replaced meanwhile",
-     "at": [
-      "src/agents/embedded-agent-runner/run-orchestrator.ts:350",
-      "src/agents/embedded-agent-runner/run-orchestrator.ts:381"
-     ]
-    },
-    {
-     "says": "If the run started helper agents, it settles how their results come back",
-     "at": [
-      "src/agents/embedded-agent-runner/run-orchestrator.ts:693",
-      "src/agents/embedded-agent-runner/run-orchestrator.ts:710"
-     ]
-    },
-    {
-     "says": "Scheduled work is checked first, and it reports when it starts",
-     "at": [
-      "src/auto-reply/reply/agent-runner-fallback-candidate.ts:278",
-      "src/auto-reply/reply/agent-runner-fallback-candidate.ts:436",
-      "src/auto-reply/reply/agent-runner-fallback-candidate.ts:445",
-      "src/auto-reply/reply/agent-runner-fallback-candidate.ts:455"
-     ]
-    },
-    {
-     "says": "If the search fails, a pause of the session that was put off starts now",
-     "at": [
-      "src/agents/model-fallback-runner.ts:106"
-     ]
-    },
-    {
-     "says": "Fails if it can't check whether you may use a model",
-     "at": [
-      "src/agents/model-fallback-runner.ts:398"
-     ]
-    },
-    {
-     "says": "A small separate request, such as a model test, starts right away with its own setup",
-     "at": [
-      "src/agents/embedded-agent-runner/run-orchestrator.ts:586"
-     ]
-    },
-    {
-     "says": "Runs again with a fresh setup each time the run asks for one",
-     "at": [
-      "src/agents/embedded-agent-runner/run-orchestrator.ts:648"
-     ]
-    },
-    {
-     "says": "Reports each choice of model only if something listens for it or logs it",
-     "at": [
-      "src/agents/model-fallback-runner.ts:169"
-     ]
-    },
-    {
-     "says": "Keeps a failed answer that may still be of use, in case every model fails",
-     "at": [
-      "src/agents/model-fallback-runner.ts:512"
-     ]
+      "id": "tell",
+      "title": "Create the error message",
+      "text": "Names the cause if it is known. Creates no message if you stopped the turn",
+      "code": [
+        "src/auto-reply/reply/agent-runner-error-handler.ts:handleAgentExecutionError",
+        "src/auto-reply/reply/agent-runner-failure-reply.ts:resolveTerminalAgentRunFailurePayload"
+      ],
+      "covers": [
+        "src/auto-reply/reply/agent-runner-failure-reply.ts",
+        "src/auto-reply/reply/agent-runner-failure-audience.ts",
+        "src/agents/failover/user-copy.ts",
+        "src/agents/failover/assistant-request-failure-copy.ts",
+        "src/agents/failover/request-error-facts.ts"
+      ],
+      "forks": [
+        {
+          "says": "Sends no message if the reply was stopped",
+          "at": [
+            "src/auto-reply/reply/agent-runner-error-handler.ts:247"
+          ]
+        },
+        {
+          "says": "If you switched models meanwhile, the reply starts over, twice at most",
+          "at": [
+            "src/auto-reply/reply/agent-runner-error-handler.ts:294",
+            "src/auto-reply/reply/agent-runner-error-handler.ts:295"
+          ]
+        },
+        {
+          "says": "If the agent's thread is busy, it waits and tries again for up to ten minutes",
+          "at": [
+            "src/auto-reply/reply/agent-runner-error-handler.ts:322",
+            "src/auto-reply/reply/agent-runner-error-handler.ts:324"
+          ]
+        },
+        {
+          "says": "If the machine doing the work was lost, the reply may go on from the saved chat",
+          "at": [
+            "src/auto-reply/reply/agent-runner-error-handler.ts:254",
+            "src/auto-reply/reply/agent-runner-error-handler.ts:256"
+          ]
+        },
+        {
+          "says": "Says so if the chat changed, you may not do this, or access was not verified",
+          "at": [
+            "src/auto-reply/reply/agent-runner-error-handler.ts:250",
+            "src/auto-reply/reply/agent-runner-error-handler.ts:274",
+            "src/auto-reply/reply/agent-runner-error-handler.ts:278"
+          ]
+        },
+        {
+          "says": "Says nothing if the sender has lost access to the channel",
+          "at": [
+            "src/auto-reply/reply/agent-runner-error-handler.ts:277"
+          ]
+        },
+        {
+          "says": "Names the problem if the program behind the model cannot start",
+          "at": [
+            "src/auto-reply/reply/agent-runner-error-handler.ts:345",
+            "src/auto-reply/reply/agent-runner-error-handler.ts:346"
+          ]
+        },
+        {
+          "says": "In the web app, your message is saved if the machine that runs it is offline",
+          "at": [
+            "src/auto-reply/reply/agent-runner-error-handler.ts:368"
+          ]
+        },
+        {
+          "says": "Uses the notice that the run itself prepared, if there is one",
+          "at": [
+            "src/auto-reply/reply/agent-runner-failure-reply.ts:594",
+            "src/auto-reply/reply/agent-runner-failure-reply.ts:610",
+            "src/auto-reply/reply/agent-runner-failure-reply.ts:614"
+          ]
+        },
+        {
+          "says": "Sends nothing if the notice was held back, or no reply was required",
+          "at": [
+            "src/auto-reply/reply/agent-runner-failure-reply.ts:578",
+            "src/auto-reply/reply/agent-runner-failure-reply.ts:607"
+          ]
+        },
+        {
+          "says": "If a reply was optional, it first checks whether one already went out",
+          "at": [
+            "src/auto-reply/reply/agent-runner-failure-reply.ts:624"
+          ]
+        },
+        {
+          "says": "If the reply was not stopped, goes on to look for the cause",
+          "at": [
+            "src/auto-reply/reply/agent-runner-error-handler.ts:220"
+          ]
+        },
+        {
+          "says": "If the wait for a busy thread is cut short, the reply ends there",
+          "at": [
+            "src/auto-reply/reply/agent-runner-error-handler.ts:336"
+          ]
+        },
+        {
+          "says": "If the program is restarting, ends here without a message",
+          "at": [
+            "src/auto-reply/reply/agent-runner-error-handler.ts:401"
+          ]
+        },
+        {
+          "says": "Says so if a fallback can't go on halfway, or OpenClaw itself was too slow or too busy",
+          "at": [
+            "src/auto-reply/reply/agent-runner-error-handler.ts:409"
+          ]
+        },
+        {
+          "says": "Says so if the chat could not be compacted enough to go on",
+          "at": [
+            "src/auto-reply/reply/agent-runner-error-handler.ts:412"
+          ]
+        },
+        {
+          "says": "In a group chat, uses a notice that fits who can read it",
+          "at": [
+            "src/auto-reply/reply/agent-runner-error-handler.ts:432"
+          ]
+        },
+        {
+          "says": "Says so if the saved login you chose is not available",
+          "at": [
+            "src/auto-reply/reply/agent-runner-error-handler.ts:440"
+          ]
+        },
+        {
+          "says": "Says so if the chat holds more than the model can take",
+          "at": [
+            "src/auto-reply/reply/agent-runner-error-handler.ts:451"
+          ]
+        },
+        {
+          "says": "In the web app, asks you to sign in to Claude again if that login failed",
+          "at": [
+            "src/auto-reply/reply/agent-runner-error-handler.ts:458"
+          ]
+        },
+        {
+          "says": "Names the cause if access was refused for a clear reason, such as an expired key",
+          "at": [
+            "src/auto-reply/reply/agent-runner-error-handler.ts:487"
+          ]
+        }
+      ]
     }
-   ]
-  },
-  {
-   "id": "go",
-   "title": "Make one attempt",
-   "text": "Builds the context and runs the agent loop. The number of attempts has a limit",
-   "code": [
-    "src/agents/embedded-agent-runner/run-loop.ts:runPreparedEmbeddedLoop"
-   ],
-   "covers": [
-    "src/agents/embedded-agent-runner/run/lane-controller.ts",
-    "src/agents/embedded-agent-runner/run/retry-budget.ts",
-    "src/agents/embedded-agent-runner/run/retry-limit.ts"
-   ],
-   "forks": [
+  ],
+  "arrows": [
     {
-     "says": "Gives up on this model after too many attempts",
-     "at": [
-      "src/agents/embedded-agent-runner/run-loop.ts:271"
-     ]
+      "from": "pick",
+      "to": "go",
+      "kind": "call",
+      "main": true
     },
     {
-     "says": "An error ends the attempt, unless a new sign-in can fix it",
-     "at": [
-      "src/agents/embedded-agent-runner/run-loop.ts:406",
-      "src/agents/embedded-agent-runner/run-loop.ts:446"
-     ]
+      "from": "go",
+      "to": "back",
+      "kind": "call",
+      "at": "src/agents/embedded-agent-runner/run-loop.ts:349",
+      "label": "attempt has ended"
     },
     {
-     "says": "If plugins or model settings changed, it goes on with a fresh setup",
-     "at": [
-      "src/agents/embedded-agent-runner/run-loop.ts:409",
-      "src/agents/embedded-agent-runner/run-loop.ts:496",
-      "src/agents/embedded-agent-runner/run-loop.ts:567"
-     ]
+      "from": "go",
+      "to": "context.skills",
+      "kind": "call",
+      "at": "src/agents/embedded-agent-runner/run-loop.ts:349",
+      "main": true,
+      "through": [
+        "src/agents/embedded-agent-runner/run/backend.ts:runEmbeddedAttemptWithBackend",
+        "src/agents/embedded-agent-runner/run/attempt.ts:runEmbeddedAttempt"
+      ]
     },
     {
-     "says": "If the permissions were changed meanwhile, it goes on with the new ones",
-     "at": [
-      "src/agents/embedded-agent-runner/run-loop.ts:506"
-     ]
+      "from": "back",
+      "to": "recover",
+      "kind": "next",
+      "at": "src/agents/embedded-agent-runner/run-loop.ts:404",
+      "to_at": "src/agents/embedded-agent-runner/run-loop.ts:527",
+      "main": true
     },
     {
-     "says": "Stops after a model has gone silent too many times in a row",
-     "at": [
-      "src/agents/embedded-agent-runner/run-loop.ts:499"
-     ]
+      "from": "recover",
+      "to": "accept",
+      "kind": "return",
+      "label": "attempt succeeded",
+      "main": true,
+      "at": "src/auto-reply/reply/agent-runner-embedded-candidate.ts:381",
+      "through": [
+        "src/agents/embedded-agent-runner/run-orchestrator.ts:runEmbeddedAgentForSession",
+        "src/agents/embedded-agent-runner/run-loop.ts:runPreparedEmbeddedLoop"
+      ]
     },
     {
-     "says": "A blocked request, or one out of time, ends with a message about that",
-     "at": [
-      "src/agents/embedded-agent-runner/run-loop.ts:564",
-      "src/agents/embedded-agent-runner/run-loop.ts:677"
-     ]
+      "from": "accept",
+      "to": "reply.prepare",
+      "kind": "next",
+      "at": "src/auto-reply/reply/agent-runner-execute.ts:283",
+      "to_at": "src/auto-reply/reply/agent-runner-execute.ts:356",
+      "label": "yes",
+      "main": true
     },
     {
-     "says": "Fails if the run is not registered as active",
-     "at": [
-      "src/agents/embedded-agent-runner/run-loop.ts:255"
-     ]
+      "from": "recover",
+      "to": "fix",
+      "kind": "call",
+      "at": "src/agents/embedded-agent-runner/run/attempt-recovery.ts:594",
+      "when": "error, or no text in result",
+      "when_at": [
+        "src/agents/embedded-agent-runner/run/attempt-recovery.ts:578",
+        "src/agents/embedded-agent-runner/run/attempt-recovery.ts:811",
+        "src/agents/embedded-agent-runner/run/terminal-resolution.ts:248",
+        "src/agents/embedded-agent-runner/run/terminal-resolution.ts:263",
+        "src/agents/embedded-agent-runner/run/terminal-resolution.ts:280",
+        "src/agents/embedded-agent-runner/run/terminal-resolution.ts:328"
+      ]
+    },
+    {
+      "from": "fix",
+      "to": "go",
+      "kind": "next",
+      "at": "src/agents/embedded-agent-runner/run-loop.ts:596",
+      "to_at": "src/agents/embedded-agent-runner/run-loop.ts:404",
+      "when": "retry",
+      "when_at": [
+        "src/agents/embedded-agent-runner/run-loop.ts:587",
+        "src/agents/embedded-agent-runner/run-loop.ts:626",
+        "src/agents/embedded-agent-runner/run-loop.ts:719"
+      ]
+    },
+    {
+      "from": "fix",
+      "to": "accept",
+      "kind": "return",
+      "at": "src/auto-reply/reply/agent-runner-embedded-candidate.ts:381",
+      "through": [
+        "src/agents/embedded-agent-runner/run-orchestrator.ts:runEmbeddedAgentForSession",
+        "src/agents/embedded-agent-runner/run-loop.ts:runPreparedEmbeddedLoop"
+      ],
+      "when": "no retry possible",
+      "when_at": "src/agents/embedded-agent-runner/run/assistant-failure.ts:543"
+    },
+    {
+      "from": "accept",
+      "to": "pick",
+      "kind": "next",
+      "at": "src/agents/model-fallback-runner.ts:418",
+      "to_at": "src/agents/model-fallback-runner.ts:215",
+      "when": "no: try the next model",
+      "when_at": "src/agents/model-fallback-runner.ts:463"
+    },
+    {
+      "from": "pick",
+      "to": "tell",
+      "kind": "next",
+      "at": "src/auto-reply/reply/agent-runner-execution.ts:458",
+      "to_at": "src/auto-reply/reply/agent-runner-execution.ts:473",
+      "when": "all models failed",
+      "when_at": [
+        "src/auto-reply/reply/agent-runner-execution.ts:469",
+        "src/auto-reply/reply/agent-runner-execution.ts:641"
+      ]
+    },
+    {
+      "from": "tell",
+      "to": "reply.order",
+      "kind": "return",
+      "label": "error message",
+      "through": [
+        "src/auto-reply/reply/dispatch-from-config.prepare-execution.ts:prepareDispatchExecution",
+        "src/auto-reply/reply/get-reply.ts:getReplyFromConfig",
+        "src/auto-reply/reply/get-reply-run.ts:runPreparedReply",
+        "src/auto-reply/reply/get-reply-run-admission.ts:prepareReplyRunAdmission",
+        "src/auto-reply/reply/agent-runner-run.ts:runReplyAgent",
+        "src/auto-reply/reply/agent-runner-execute.ts:executePreparedReplyAgentRun",
+        "src/auto-reply/reply/agent-runner-execution.ts:executeAgentTurn"
+      ]
     }
-   ]
-  },
-  {
-   "id": "back",
-   "title": "Collect the result",
-   "text": "The attempt hands back what the agent wrote, what its tools did, and any error",
-   "code": [
-    "src/agents/embedded-agent-runner/run/run-attempt-dispatch.ts:prepareAndDispatchEmbeddedRunAttempt"
-   ],
-   "lines": [
-    798,
-    874
-   ],
-   "covers": [
-    "src/agents/embedded-agent-runner/run/attempt-normalization.ts"
-   ],
-   "forks": [
-    {
-     "says": "Fails if the run is not registered as active",
-     "at": [
-      "src/agents/embedded-agent-runner/run/run-attempt-dispatch.ts:192",
-      "src/agents/embedded-agent-runner/run/run-attempt-dispatch.ts:198"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "recover",
-   "title": "See how it went",
-   "text": "If all went well, the answer moves on. If not, it looks for a fix that suits the problem",
-   "code": [
-    "src/agents/embedded-agent-runner/run/attempt-recovery.ts:recoverEmbeddedRunAttempt"
-   ],
-   "covers": [
-    "src/agents/embedded-agent-runner/run/prompt-failure.ts",
-    "src/agents/embedded-agent-runner/run/incomplete-turn-recovery.ts",
-    "src/agents/embedded-agent-runner/run/attempt-continuation-retry.ts",
-    "src/agents/embedded-agent-runner/run/incomplete-turn-resolution.ts"
-   ],
-   "forks": [
-    {
-     "says": "Does not simply repeat a try when a tool may already have changed something",
-     "at": [
-      "src/agents/embedded-agent-runner/run/attempt-recovery.ts:681",
-      "src/agents/embedded-agent-runner/run/attempt-recovery.ts:742"
-     ]
-    },
-    {
-     "says": "If the model got stuck repeating itself or sending blanks, it gets one more try",
-     "at": [
-      "src/agents/embedded-agent-runner/run/attempt-recovery.ts:516",
-      "src/agents/embedded-agent-runner/run/attempt-recovery.ts:522",
-      "src/agents/embedded-agent-runner/run/attempt-recovery.ts:524",
-      "src/agents/embedded-agent-runner/run/attempt-recovery.ts:526"
-     ]
-    },
-    {
-     "says": "An answer cut off by the length limit goes on, with a note about the cut",
-     "at": [
-      "src/agents/embedded-agent-runner/run/attempt-recovery.ts:251",
-      "src/agents/embedded-agent-runner/run/attempt-recovery.ts:625"
-     ]
-    },
-    {
-     "says": "After a summary or a smaller request, it goes on with the shorter chat",
-     "at": [
-      "src/agents/embedded-agent-runner/run/attempt-recovery.ts:497",
-      "src/agents/embedded-agent-runner/run/attempt-recovery.ts:703"
-     ]
-    },
-    {
-     "says": "The part that manages the context can ask for a summary too",
-     "at": [
-      "src/agents/embedded-agent-runner/run/attempt-recovery.ts:498"
-     ]
-    },
-    {
-     "says": "If the chat cannot be made to fit, this attempt ends with a message",
-     "at": [
-      "src/agents/embedded-agent-runner/run/attempt-recovery.ts:707"
-     ]
-    },
-    {
-     "says": "A lost connection is set up anew before the next try",
-     "at": [
-      "src/agents/embedded-agent-runner/run/attempt-recovery.ts:618"
-     ]
-    },
-    {
-     "says": "After a refusal or an error, a backup model can go on from the finished tools",
-     "at": [
-      "src/agents/embedded-agent-runner/run/attempt-recovery.ts:768",
-      "src/agents/embedded-agent-runner/run/attempt-recovery.ts:783"
-     ]
-    },
-    {
-     "says": "If you switched models meanwhile, the reply starts over with the new one",
-     "at": [
-      "src/agents/embedded-agent-runner/run/attempt-recovery.ts:369"
-     ]
-    },
-    {
-     "says": "If model settings changed meanwhile, it goes on with a fresh setup",
-     "at": [
-      "src/agents/embedded-agent-runner/run/attempt-recovery.ts:653"
-     ]
-    },
-    {
-     "says": "A plugin can block the request. The reply then gives the reason",
-     "at": [
-      "src/agents/embedded-agent-runner/run/attempt-recovery.ts:338"
-     ]
-    },
-    {
-     "says": "Fails at once if the access rules set by an administrator reject the request",
-     "at": [
-      "src/agents/embedded-agent-runner/run/attempt-recovery.ts:165"
-     ]
-    },
-    {
-     "says": "If the provider tripped over an item in the chat, it tries once more",
-     "at": [
-      "src/agents/embedded-agent-runner/run/attempt-recovery.ts:390"
-     ]
-    },
-    {
-     "says": "If Codex's own server failed, it tries once more and then gives up",
-     "at": [
-      "src/agents/embedded-agent-runner/run/attempt-recovery.ts:792",
-      "src/agents/embedded-agent-runner/run/attempt-recovery.ts:797",
-      "src/agents/embedded-agent-runner/run/attempt-recovery.ts:807"
-     ]
-    },
-    {
-     "says": "If the retry notice cannot be shown, the repair goes on anyway",
-     "at": [
-      "src/agents/embedded-agent-runner/run/attempt-recovery.ts:493"
-     ]
-    },
-    {
-     "says": "Some errors with the request itself end the attempt, with a message about them",
-     "at": [
-      "src/agents/embedded-agent-runner/run/attempt-recovery.ts:832"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "fix",
-   "title": "Fix it, or ask again",
-   "text": "Waits out overloads, uses another account of the same provider, or asks again if there was no text to show",
-   "code": [
-    "src/agents/embedded-agent-runner/run/failover-retry-controller.ts:createEmbeddedRunFailoverRetryController.maybeRetryTransient",
-    "src/agents/embedded-agent-runner/run/assistant-failure.ts:handleEmbeddedAssistantFailure",
-    "src/agents/embedded-agent-runner/run/terminal-resolution.ts:resolveEmbeddedRunTerminal"
-   ],
-   "covers": [
-    "src/agents/embedded-agent-runner/run/failover-policy.ts",
-    "src/agents/embedded-agent-runner/run/failover-retry-controller.ts",
-    "src/agents/auth-profiles/order.ts",
-    "src/agents/embedded-agent-runner/run/terminal-resolution.ts"
-   ],
-   "forks": [
-    {
-     "says": "Waits only for trouble that passes, such as limits, overload or lost connections",
-     "at": [
-      "src/agents/embedded-agent-runner/run/failover-retry-controller.ts:411",
-      "src/agents/embedded-agent-runner/run/failover-retry-controller.ts:431"
-     ]
-    },
-    {
-     "says": "Does not wait if retries are switched off",
-     "at": [
-      "src/agents/embedded-agent-runner/run/failover-retry-controller.ts:403",
-      "src/agents/embedded-agent-runner/run/failover-retry-controller.ts:407"
-     ]
-    },
-    {
-     "says": "Does not wait when the pause would be too long",
-     "at": [
-      "src/agents/embedded-agent-runner/run/failover-retry-controller.ts:427",
-      "src/agents/embedded-agent-runner/run/failover-retry-controller.ts:443",
-      "src/agents/embedded-agent-runner/run/failover-retry-controller.ts:548"
-     ]
-    },
-    {
-     "says": "Stops after a set number of tries, and sooner when a backup model is ready",
-     "at": [
-      "src/agents/embedded-agent-runner/run/failover-retry-controller.ts:484"
-     ]
-    },
-    {
-     "says": "If the notice about waiting cannot be shown, it waits anyway",
-     "at": [
-      "src/agents/embedded-agent-runner/run/failover-retry-controller.ts:620"
-     ]
-    },
-    {
-     "says": "Moves to another account for the same provider if there is one",
-     "at": [
-      "src/agents/embedded-agent-runner/run/assistant-failure.ts:471",
-      "src/agents/embedded-agent-runner/run/assistant-failure.ts:521"
-     ]
-    },
-    {
-     "says": "If the login was rejected, it renews the login and tries again",
-     "at": [
-      "src/agents/embedded-agent-runner/run/assistant-failure.ts:322"
-     ]
-    },
-    {
-     "says": "If the model does not support the thinking level, it tries another level",
-     "at": [
-      "src/agents/embedded-agent-runner/run/assistant-failure.ts:214"
-     ]
-    },
-    {
-     "says": "Simply tries again when an error came with no explanation, up to three times",
-     "at": [
-      "src/agents/embedded-agent-runner/run/assistant-failure.ts:271"
-     ]
-    },
-    {
-     "says": "Does not try again when that is unsafe, or when time has run out",
-     "at": [
-      "src/agents/embedded-agent-runner/run/assistant-failure.ts:202"
-     ]
-    },
-    {
-     "says": "Trouble with OpenClaw's own storage is not blamed on the model",
-     "at": [
-      "src/agents/embedded-agent-runner/run/assistant-failure.ts:145"
-     ]
-    },
-    {
-     "says": "Fails at once if the saved chat no longer matches this turn",
-     "at": [
-      "src/agents/embedded-agent-runner/run/assistant-failure.ts:142"
-     ]
-    },
-    {
-     "says": "A rate limit or an unpaid bill can also pause the session",
-     "at": [
-      "src/agents/embedded-agent-runner/run/assistant-failure.ts:439"
-     ]
-    },
-    {
-     "says": "If the reply is stopped while it waits, the waiting ends at once",
-     "at": [
-      "src/agents/embedded-agent-runner/run/failover-retry-controller.ts:639"
-     ]
-    },
-    {
-     "says": "If the model only thought and wrote no answer, asks it to write one",
-     "at": [
-      "src/agents/embedded-agent-runner/run/terminal-resolution.ts:248"
-     ]
-    },
-    {
-     "says": "If no answer came back at all, asks the same question again",
-     "at": [
-      "src/agents/embedded-agent-runner/run/terminal-resolution.ts:263"
-     ]
-    },
-    {
-     "says": "If the answer is empty, asks for one that you can read",
-     "at": [
-      "src/agents/embedded-agent-runner/run/terminal-resolution.ts:280"
-     ]
-    },
-    {
-     "says": "If a summary of the chat got in the way of the answer, asks the model to go on",
-     "at": [
-      "src/agents/embedded-agent-runner/run/terminal-resolution.ts:328"
-     ]
-    },
-    {
-     "says": "If a plugin wants the answer changed, asks the model to do that",
-     "at": [
-      "src/agents/embedded-agent-runner/run/terminal-resolution.ts:401"
-     ]
-    },
-    {
-     "says": "If there is still nothing to show after that, the reply says so",
-     "at": [
-      "src/agents/embedded-agent-runner/run/terminal-resolution.ts:352",
-      "src/agents/embedded-agent-runner/run/terminal-resolution.ts:375"
-     ]
-    },
-    {
-     "says": "Does not ask again if an answer already went out, or if none was needed",
-     "at": [
-      "src/agents/embedded-agent-runner/run/terminal-resolution.ts:228"
-     ]
-    },
-    {
-     "says": "If the account was not to blame, it is not marked as failing",
-     "at": [
-      "src/agents/embedded-agent-runner/run/assistant-failure.ts:457"
-     ]
-    },
-    {
-     "says": "If tools had finished and no backup takes over from them, raises no error here",
-     "at": [
-      "src/agents/embedded-agent-runner/run/assistant-failure.ts:581"
-     ]
-    },
-    {
-     "says": "Splits a very long wait into shorter ones, one after another",
-     "at": [
-      "src/agents/embedded-agent-runner/run/failover-retry-controller.ts:635"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "accept",
-   "title": "Is the answer usable?",
-   "text": "Takes the answer. If the model failed, refused or said nothing, a backup model gets a turn",
-   "kind": "decision",
-   "code": [
-    "src/agents/model-fallback-attempt.ts:runFallbackAttempt"
-   ],
-   "lines": [
-    263,
-    353
-   ],
-   "covers": [
-    "src/agents/model-fallback-attempt.ts",
-    "src/auto-reply/reply/agent-runner-embedded-candidate.ts",
-    "src/auto-reply/reply/agent-runner-fallback-settlement.ts",
-    "src/agents/embedded-agent-runner/run-entry-terminal.ts",
-    "src/agents/embedded-agent-runner/result-fallback-classifier.ts"
-   ],
-   "forks": [
-    {
-     "says": "An error counts against this model, and the next one gets a turn",
-     "at": [
-      "src/agents/model-fallback-attempt.ts:271"
-     ]
-    },
-    {
-     "says": "Some errors end the search, such as a stop, a timeout or a restart",
-     "at": [
-      "src/agents/model-fallback-attempt.ts:279",
-      "src/agents/model-fallback-attempt.ts:291",
-      "src/agents/model-fallback-attempt.ts:301",
-      "src/agents/model-fallback-attempt.ts:313",
-      "src/agents/model-fallback-attempt.ts:316"
-     ]
-    },
-    {
-     "says": "If the reply was stopped, ends here without an answer",
-     "at": [
-      "src/auto-reply/reply/agent-runner-fallback-settlement.ts:55"
-     ]
-    },
-    {
-     "says": "If the request was too big for the provider, the reply says so",
-     "at": [
-      "src/auto-reply/reply/agent-runner-fallback-settlement.ts:111"
-     ]
-    },
-    {
-     "says": "If the chat is still too long, or the model rejects its order, the reply says so",
-     "at": [
-      "src/auto-reply/reply/agent-runner-fallback-settlement.ts:133"
-     ]
-    },
-    {
-     "says": "Notes the run as failed if no model worked, or it ended with an error or out of time",
-     "at": [
-      "src/auto-reply/reply/agent-runner-fallback-settlement.ts:188"
-     ]
-    },
-    {
-     "says": "If nothing calls for another model, this answer is taken and the search ends",
-     "at": [
-      "src/agents/model-fallback-attempt.ts:323"
-     ]
-    },
-    {
-     "says": "Before the next model gets a turn, stops if the run was cancelled",
-     "at": [
-      "src/agents/model-fallback-attempt.ts:254"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "tell",
-   "title": "Explain the failure",
-   "text": "When nothing works, you usually get a short message. It names the cause if that is known",
-   "code": [
-    "src/auto-reply/reply/agent-runner-error-handler.ts:handleAgentExecutionError",
-    "src/auto-reply/reply/agent-runner-failure-reply.ts:resolveTerminalAgentRunFailurePayload"
-   ],
-   "covers": [
-    "src/auto-reply/reply/agent-runner-failure-reply.ts",
-    "src/auto-reply/reply/agent-runner-failure-audience.ts",
-    "src/agents/failover/user-copy.ts",
-    "src/agents/failover/assistant-request-failure-copy.ts",
-    "src/agents/failover/request-error-facts.ts"
-   ],
-   "forks": [
-    {
-     "says": "Sends no message if the reply was stopped",
-     "at": [
-      "src/auto-reply/reply/agent-runner-error-handler.ts:247"
-     ]
-    },
-    {
-     "says": "If you switched models meanwhile, the reply starts over, twice at most",
-     "at": [
-      "src/auto-reply/reply/agent-runner-error-handler.ts:294",
-      "src/auto-reply/reply/agent-runner-error-handler.ts:295"
-     ]
-    },
-    {
-     "says": "If the agent's thread is busy, it waits and tries again for up to ten minutes",
-     "at": [
-      "src/auto-reply/reply/agent-runner-error-handler.ts:322",
-      "src/auto-reply/reply/agent-runner-error-handler.ts:324"
-     ]
-    },
-    {
-     "says": "If the machine doing the work was lost, the reply may go on from the saved chat",
-     "at": [
-      "src/auto-reply/reply/agent-runner-error-handler.ts:254",
-      "src/auto-reply/reply/agent-runner-error-handler.ts:256"
-     ]
-    },
-    {
-     "says": "Says so if the chat changed, you may not do this, or access was not verified",
-     "at": [
-      "src/auto-reply/reply/agent-runner-error-handler.ts:250",
-      "src/auto-reply/reply/agent-runner-error-handler.ts:274",
-      "src/auto-reply/reply/agent-runner-error-handler.ts:278"
-     ]
-    },
-    {
-     "says": "Says nothing if the sender has lost access to the channel",
-     "at": [
-      "src/auto-reply/reply/agent-runner-error-handler.ts:277"
-     ]
-    },
-    {
-     "says": "Names the problem if the program behind the model cannot start",
-     "at": [
-      "src/auto-reply/reply/agent-runner-error-handler.ts:345",
-      "src/auto-reply/reply/agent-runner-error-handler.ts:346"
-     ]
-    },
-    {
-     "says": "In the web app, your message is saved if the machine that runs it is offline",
-     "at": [
-      "src/auto-reply/reply/agent-runner-error-handler.ts:368"
-     ]
-    },
-    {
-     "says": "Uses the notice that the run itself prepared, if there is one",
-     "at": [
-      "src/auto-reply/reply/agent-runner-failure-reply.ts:594",
-      "src/auto-reply/reply/agent-runner-failure-reply.ts:610",
-      "src/auto-reply/reply/agent-runner-failure-reply.ts:614"
-     ]
-    },
-    {
-     "says": "Sends nothing if the notice was held back, or no reply was required",
-     "at": [
-      "src/auto-reply/reply/agent-runner-failure-reply.ts:578",
-      "src/auto-reply/reply/agent-runner-failure-reply.ts:607"
-     ]
-    },
-    {
-     "says": "If a reply was optional, it first checks whether one already went out",
-     "at": [
-      "src/auto-reply/reply/agent-runner-failure-reply.ts:624"
-     ]
-    },
-    {
-     "says": "If the reply was not stopped, goes on to look for the cause",
-     "at": [
-      "src/auto-reply/reply/agent-runner-error-handler.ts:220"
-     ]
-    },
-    {
-     "says": "If the wait for a busy thread is cut short, the reply ends there",
-     "at": [
-      "src/auto-reply/reply/agent-runner-error-handler.ts:336"
-     ]
-    },
-    {
-     "says": "If the program is restarting, ends here without a message",
-     "at": [
-      "src/auto-reply/reply/agent-runner-error-handler.ts:401"
-     ]
-    },
-    {
-     "says": "Says so if a backup can't go on halfway, or OpenClaw itself was too slow or too busy",
-     "at": [
-      "src/auto-reply/reply/agent-runner-error-handler.ts:409"
-     ]
-    },
-    {
-     "says": "Says so if the chat could not be shortened enough to go on",
-     "at": [
-      "src/auto-reply/reply/agent-runner-error-handler.ts:412"
-     ]
-    },
-    {
-     "says": "In a group chat, uses a notice that fits who can read it",
-     "at": [
-      "src/auto-reply/reply/agent-runner-error-handler.ts:432"
-     ]
-    },
-    {
-     "says": "Says so if the saved login you chose is not available",
-     "at": [
-      "src/auto-reply/reply/agent-runner-error-handler.ts:440"
-     ]
-    },
-    {
-     "says": "Says so if the chat holds more than the model can take",
-     "at": [
-      "src/auto-reply/reply/agent-runner-error-handler.ts:451"
-     ]
-    },
-    {
-     "says": "In the web app, asks you to sign in to Claude again if that login failed",
-     "at": [
-      "src/auto-reply/reply/agent-runner-error-handler.ts:458"
-     ]
-    },
-    {
-     "says": "Names the cause if access was refused for a clear reason, such as an expired key",
-     "at": [
-      "src/auto-reply/reply/agent-runner-error-handler.ts:487"
-     ]
-    }
-   ]
-  }
- ],
- "arrows": [
-  {
-   "from": "pick",
-   "to": "go",
-   "kind": "call",
-   "main": true
-  },
-  {
-   "from": "go",
-   "to": "back",
-   "kind": "call",
-   "at": "src/agents/embedded-agent-runner/run-loop.ts:349",
-   "label": "when it has run"
-  },
-  {
-   "from": "go",
-   "to": "context.skills",
-   "kind": "call",
-   "at": "src/agents/embedded-agent-runner/run-loop.ts:349",
-   "main": true,
-   "through": [
-    "src/agents/embedded-agent-runner/run/backend.ts:runEmbeddedAttemptWithBackend",
-    "src/agents/embedded-agent-runner/run/attempt.ts:runEmbeddedAttempt"
-   ]
-  },
-  {
-   "from": "back",
-   "to": "recover",
-   "kind": "next",
-   "at": "src/agents/embedded-agent-runner/run-loop.ts:349",
-   "to_at": "src/agents/embedded-agent-runner/run-loop.ts:527",
-   "main": true
-  },
-  {
-   "from": "recover",
-   "to": "accept",
-   "kind": "return",
-   "label": "it went well",
-   "main": true,
-   "at": "src/auto-reply/reply/agent-runner-embedded-candidate.ts:381",
-   "through": [
-    "src/agents/embedded-agent-runner/run-orchestrator.ts:runEmbeddedAgentForSession",
-    "src/agents/embedded-agent-runner/run-loop.ts:runPreparedEmbeddedLoop"
-   ]
-  },
-  {
-   "from": "accept",
-   "to": "reply.prepare",
-   "kind": "next",
-   "at": "src/auto-reply/reply/agent-runner-execute.ts:283",
-   "to_at": "src/auto-reply/reply/agent-runner-execute.ts:356",
-   "label": "yes",
-   "main": true
-  },
-  {
-   "from": "recover",
-   "to": "fix",
-   "kind": "call",
-   "at": "src/agents/embedded-agent-runner/run/attempt-recovery.ts:594",
-   "when": "a problem, or no text to show",
-   "when_at": [
-    "src/agents/embedded-agent-runner/run/attempt-recovery.ts:578",
-    "src/agents/embedded-agent-runner/run/attempt-recovery.ts:811",
-    "src/agents/embedded-agent-runner/run/terminal-resolution.ts:248",
-    "src/agents/embedded-agent-runner/run/terminal-resolution.ts:263",
-    "src/agents/embedded-agent-runner/run/terminal-resolution.ts:280",
-    "src/agents/embedded-agent-runner/run/terminal-resolution.ts:328"
-   ]
-  },
-  {
-   "from": "fix",
-   "to": "go",
-   "kind": "next",
-   "at": "src/agents/embedded-agent-runner/run-loop.ts:596",
-   "to_at": "src/agents/embedded-agent-runner/run-loop.ts:349",
-   "when": "try again",
-   "when_at": [
-    "src/agents/embedded-agent-runner/run-loop.ts:587",
-    "src/agents/embedded-agent-runner/run-loop.ts:626",
-    "src/agents/embedded-agent-runner/run-loop.ts:719"
-   ]
-  },
-  {
-   "from": "fix",
-   "to": "accept",
-   "kind": "return",
-   "at": "src/auto-reply/reply/agent-runner-embedded-candidate.ts:381",
-   "through": [
-    "src/agents/embedded-agent-runner/run-orchestrator.ts:runEmbeddedAgentForSession",
-    "src/agents/embedded-agent-runner/run-loop.ts:runPreparedEmbeddedLoop"
-   ],
-   "when": "no fix left",
-   "when_at": "src/agents/embedded-agent-runner/run/assistant-failure.ts:543"
-  },
-  {
-   "from": "accept",
-   "to": "pick",
-   "kind": "next",
-   "at": "src/agents/model-fallback-runner.ts:418",
-   "to_at": "src/agents/model-fallback-runner.ts:215",
-   "when": "no: try the next model",
-   "when_at": "src/agents/model-fallback-runner.ts:463"
-  },
-  {
-   "from": "pick",
-   "to": "tell",
-   "kind": "next",
-   "at": "src/auto-reply/reply/agent-runner-execution.ts:458",
-   "to_at": "src/auto-reply/reply/agent-runner-execution.ts:473",
-   "when": "no model worked",
-   "when_at": [
-    "src/auto-reply/reply/agent-runner-execution.ts:469",
-    "src/auto-reply/reply/agent-runner-execution.ts:641"
-   ]
-  },
-  {
-   "from": "tell",
-   "to": "reply.order",
-   "kind": "return",
-   "label": "the message",
-   "through": [
-    "src/auto-reply/reply/dispatch-from-config.prepare-execution.ts:prepareDispatchExecution",
-    "src/auto-reply/reply/get-reply.ts:getReplyFromConfig",
-    "src/auto-reply/reply/get-reply-run.ts:runPreparedReply",
-    "src/auto-reply/reply/get-reply-run-admission.ts:prepareReplyRunAdmission",
-    "src/auto-reply/reply/agent-runner-run.ts:runReplyAgent",
-    "src/auto-reply/reply/agent-runner-execute.ts:executePreparedReplyAgentRun",
-    "src/auto-reply/reply/agent-runner-execution.ts:executeAgentTurn"
-   ]
-  }
- ]
+  ]
 }

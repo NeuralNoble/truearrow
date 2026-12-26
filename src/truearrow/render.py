@@ -9,9 +9,10 @@ import tempfile
 from collections import Counter
 from pathlib import Path
 
-from .fonts import NODE, css_faces, ttf_paths, width
+from .fonts import NODE, css_faces, ttf_paths, width, wrap
 from .kinds import ICONS, KINDS, look, outline
 from .layout import B, C, L, T, place, route, scene
+from .words import terms_on
 
 LIGHT = dict(paper="#fbfaf7", card="#ffffff", ink="#1c2430", soft="#566070", faint="#7b8494", line="#aab1bc", edge="#d9dce1",
              dec="#fdf3dc", decline="#d8ae55", store="#e6f0f7", storeline="#7fa9c6", storeink="#2f6388", ext="#1c2430", exttext="#ffffff",
@@ -36,9 +37,11 @@ def css(value):
 .no{{fill:{v('accent')}}} .nt{{font-size:10px;font-weight:600;fill:{v('card')}}} .k{{font-size:10px;fill:{v('soft')}}}
 .e{{fill:none;stroke:{v('faint')};stroke-width:1.3}} .main .e{{stroke:{v('ink')};stroke-width:2.4}}
 .inferred .e{{stroke:{v('guess')};stroke-dasharray:2 4;stroke-linecap:round;stroke-width:1.8}}
+.main.inferred .e{{stroke-width:3;stroke-dasharray:1 5}}
 .pending .e{{stroke:{v('line')};stroke-dasharray:6 4}}
 .h{{fill:{v('faint')}}} .main .h{{fill:{v('ink')}}} .inferred .h{{fill:{v('guess')}}} .pending .h{{fill:{v('line')}}}
 .l{{font-size:{L}px;fill:{v('soft')}}} .inferred .l{{fill:{v('guess')}}} .lb{{fill:{v('paper')}}}
+.hd{{font-size:18px;font-weight:600;fill:{v('ink')}}} .tm{{font-size:{L}px;fill:{v('soft')}}} .tw{{font-weight:600;fill:{v('ink')}}}
 .hit{{fill:none;stroke:transparent;stroke-width:16}}"""
 
 
@@ -120,9 +123,9 @@ def key(p, wide, whole=False):
     if any(e["main"] and e["status"] == "proven" for e in es):
         items.append((line("main"), "main path"))
     if any(not e["main"] and e["status"] == "proven" for e in es):
-        items.append((line(""), "other path"))
+        items.append((line(""), "other path" if any(e["main"] for e in es) else "path"))
     if any(e["status"] == "inferred" for e in es):
-        items.append((line("inferred"), "inferred, the code can't show it"))
+        items.append((line("inferred"), "inferred, not proven from the code"))
     for k, (words, shape, icon, _) in KINDS.items():
         shapes = sorted({n["shape"] for n in ns if n["kind"] == k}, key=len)
         for s in shapes:
@@ -130,11 +133,11 @@ def key(p, wide, whole=False):
             pic += f'<g class="i" transform="translate(5 1) scale(.58)">{ICONS[icon]}</g>' if icon else ""
             items.append((pic + "</g>", "one picture" if whole else words + (", outside the program" if len(shapes) > 1 and "external" in s else "")))
     if any(n["kind"] == "portal" for n in ns):
-        items.append(('<g class="node portal"><rect class="box" x=".5" y=".5" width="23" height="13" rx="3"/></g>', "goes on in another picture"))
+        items.append(('<g class="node portal"><rect class="box" x=".5" y=".5" width="23" height="13" rx="3"/></g>', "continues in another picture"))
     if any(n["kind"] == "end" for n in ns):
-        items.append(('<g class="node end"><rect class="box" x=".5" y="1" width="23" height="12" rx="6"/></g>', "the path stops here"))
+        items.append(('<g class="node end"><rect class="box" x=".5" y="1" width="23" height="12" rx="6"/></g>', "path ends here"))
     if any(n.get("no") for n in ns):
-        items.append(('<circle class="no" cx="12" cy="7" r="7"/><text class="nt" x="12" y="10.5" text-anchor="middle">1</text>', "order along the main path"))
+        items.append(('<circle class="no" cx="12" cy="7" r="7"/><text class="nt" x="12" y="10.5" text-anchor="middle">1</text>', "step order on the main path"))
     o, x, y = [], 18, 12
     for pic, words in items:
         w = 32 + width(words, 10) + 16
@@ -145,15 +148,39 @@ def key(p, wide, whole=False):
     return "".join(o), y + 26
 
 
-def svg(p, board, style=None, faces="", legend=False):
+def heading(spec, board, wide):
+    """What stands above a picture, so that it can be read on its own: what the program is, what this picture shows, and the
+    words that only this repo uses. Returns (SVG, height)."""
+    o, y, room = [], 14, min(wide - 36, 640)
+    terms = [f"{k}: {v}" for k, v in terms_on(spec, board)]
+    for cls, size, weight, step, texts in (("c", C, 400, 14, [spec.get("about", "")]), ("hd", 18, 600, 23, [board["title"]]), ("b", B, 400, 16, [board.get("says", "")]),
+                                           ("tm", L, 400, 15, terms)):
+        if cls == "tm" and terms:
+            y += 5
+        for t in filter(None, texts):
+            for n, l in enumerate(wrap(t, size, weight, room - (10 if cls == "tm" else 0))):
+                y += step
+                x = 18 + (10 if cls == "tm" and n else 0)
+                word = t.split(":")[0] + ":" if cls == "tm" and not n else ""
+                body = f'<tspan class="tw">{esc(word)}</tspan>{esc(l[len(word):])}' if word and l.startswith(word) else esc(l)
+                o.append(f'<text class="{cls}" x="{x}" y="{y - 4}">{body}</text>')
+    return "".join(o), y + 8
+
+
+def svg(p, board, style=None, faces="", legend=False, spec=None):
     wide, tall = max(p["w"], 260) if legend else p["w"], p["h"]
+    if spec:
+        wide = max(wide, 420)
     extra, more = key(p, wide, board["id"] == "overview") if legend else ("", 0)
+    head, top = heading(spec, board, wide) if spec else ("", 0)
     left = (wide - p["w"]) / 2
-    o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{-left:.0f} 0 {wide:.0f} {tall + more:.0f}" width="{wide:.0f}" height="{tall + more:.0f}" '
+    o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{-left:.0f} {-top:.0f} {wide:.0f} {top + tall + more:.0f}" width="{wide:.0f}" height="{top + tall + more:.0f}" '
          f'role="img" aria-label="{esc(board["title"])}">']
     if style:
         o.append(f"<style>{faces}{style}</style>")
-    o.append(f'<rect class="bg" x="{-left:.0f}" width="{wide:.0f}" height="{tall + more:.0f}"/>')
+    o.append(f'<rect class="bg" x="{-left:.0f}" y="{-top:.0f}" width="{wide:.0f}" height="{top + tall + more:.0f}"/>')
+    if head:
+        o.append(f'<g transform="translate({-left:.1f} {-top:.1f})">{head}</g>')
     if legend:
         o.append(f'<g transform="translate({-left:.1f} {tall:.1f})"><path d="M18 2H{wide - 18:.0f}" class="e" style="stroke-width:.6"/>{extra}</g>')
     return "".join(o) + draw(p, lambda n: n.get("target") or board["id"] + "." + n["id"]) + "</svg>"
@@ -162,7 +189,7 @@ def svg(p, board, style=None, faces="", legend=False):
 def draw(p, name):
     o = []
     for e in sorted(p["edges"], key=lambda e: e["main"]):
-        c = f"{e['status']}{' main' if e['main'] and e['status'] == 'proven' else ''}"
+        c = f"{e['status']}{' main' if e['main'] and e['status'] in ('proven', 'inferred') else ''}"
         d = _path(e["pts"])
         o.append(f'<g class="arrow {c}" data-e="{esc(e["id"])}"><path class="e" d="{d}"/><path class="h" d="{_head(e["pts"][-2], e["pts"][-1])}"/>'
                  + (f'<path class="h" d="{_head(e["pts"][1], e["pts"][0])}"/>' if e.get("both") else "") + f'<path class="hit" d="{d}"/></g>')
@@ -197,10 +224,11 @@ def overview(spec):
                 l["n"] += 1
                 l["main"] |= bool(a.get("main"))
                 l["status"] = "proven" if st.get(i) == "proven" else l["status"]
-    board = {"id": "overview", "title": "How the pictures connect", "says": "One block per picture. Tap one to jump to it.", "blocks": [], "arrows": []}
+    board = {"id": "overview", "title": "How the pictures connect", "says": "One block per picture. The number is the one in its file name.", "blocks": [], "arrows": []}
     linked, first = {x for k in links for x in k}, (spec.get("plan") or [{}])[0].get("id")
     for n, b in numbered(spec):
         if b["id"] not in linked and linked and b["id"] == first:
+            board["says"] = f"One block per picture, except {n}, which sums up the whole trip. The number is the one in its file name."
             continue  # the summary of the whole trip stands on its own
         board["blocks"].append({"id": b["id"], "title": f"{n}. {b['title']}", "text": b["says"]})
     fake = {"boards": [board]}
@@ -255,10 +283,10 @@ def pictures(spec, out, name, only=None, across=False):
         if re.fullmatch(rf"({re.escape(name)}-)?\d+-[\w-]+", f.stem) and f.stem not in names:
             f.unlink()
     for n, b, (p, m) in zip(no, boards, placed):
-        s = svg(p, b, plain, css_faces(), True)
+        s = svg(p, b, plain, css_faces(), True, spec)
         (out / f"{name}-{n}-{b['id']}.svg").write_text(s)
         if only is None or b["id"] in only:
-            png(svg(p, b, plain, legend=True), out / f"{name}-{n}-{b['id']}.png")
+            png(svg(p, b, plain, legend=True, spec=spec), out / f"{name}-{n}-{b['id']}.png")
         report.append((b, p, m))
     return report
 
@@ -267,7 +295,7 @@ def _detail(spec, rows=()):
     d = {}
     for b in spec["boards"]:
         for k in b["blocks"]:
-            d[f"{b['id']}.{k['id']}"] = {"title": k["title"], "text": k.get("text", ""), "code": k.get("code", []) + k.get("covers", []),
+            d[f"{b['id']}.{k['id']}"] = {"title": k["title"], "text": k.get("text", ""), "code": [re.sub(r"#\d+", "", x) for x in k.get("code", []) + k.get("covers", [])],
                                          "lines": k.get("lines"), "name": k.get("name", ""), "own": len(k.get("code", [])), "kind": k.get("kind", "step"), "board": b["id"]}
     e = {}
     names = {k: v["title"] for k, v in d.items()}
@@ -300,6 +328,20 @@ def inside(board, rows):
     return f"<details class='more'><summary>{n} more branches in these blocks, in words</summary>{''.join(out)}</details>" if out else ""
 
 
+def read_by(spec):
+    """Who has looked at the wording. truearrow itself can't judge it."""
+    r, n = spec.get("review") or {}, sum(len(b["blocks"]) for b in spec["boards"])
+    both = len(set(r.get("reader", {})) & set(r.get("checker", {})))
+    if not both:
+        return "The wording was written by the model. Nobody else has checked it."
+    return (f"The wording was written by the model. {'All' if both >= n else both} of the {n} blocks were read by a second model that saw only the pictures, "
+            "and compared with the code by a third.")
+
+
+def glossary(spec, board):
+    return "".join(f'<p class="term"><b>{esc(k)}:</b> {esc(v)}</p>' for k, v in terms_on(spec, board))
+
+
 def page(spec, report, cov, repo_url, commit, forks):
     det = _detail(spec, forks[1])
     many, rows = forks
@@ -308,7 +350,7 @@ def page(spec, report, cov, repo_url, commit, forks):
     secs, nav = [], []
     for n, (b, p, m) in zip([0] + [n for n, _ in numbered(spec)], report):
         nav.append(f'<a href="#{b["id"]}">{n or "All"}</a>')
-        secs.append(f'<section id="{b["id"]}"><h2>{f"{n}. " if n else ""}{esc(b["title"])}</h2><p>{esc(b["says"])}</p>'
+        secs.append(f'<section id="{b["id"]}"><h2>{f"{n}. " if n else ""}{esc(b["title"])}</h2><p>{esc(b["says"])}</p>{glossary(spec, b)}'
                     f'<div class="fig" style="max-width:{p["w"]:.0f}px">{svg(p, b)}</div>{inside(b, rows)}</section>')
     guesses = [e for e in det["e"].values() if e["status"] == "inferred"]
     li = lambda xs: "<ul>" + "".join(f"<li>{x}</li>" for x in xs) + "</ul>" if xs else "<p>None.</p>"
@@ -323,7 +365,7 @@ def page(spec, report, cov, repo_url, commit, forks):
             for w, x in sorted(why.items(), key=lambda i: -len(i[1]))]
     chk = (f"<section id='checked'><h2>What was checked</h2>"
            f"<p>{c['proven']} arrows were matched to lines in the code. {c['inferred']} are inferred and drawn dotted. "
-           "The wording inside the blocks was written by the model and was not machine-checked.</p>"
+           f"{read_by(spec)}</p>"
            f"<h3>Inferred links</h3>{li([f'{esc(e['title'])}: {esc(e['why'])}' for e in guesses])}"
            f"<h3>How much of the flow is here</h3><p>Of the code this flow uses, weighed by length: {cov['drawn']}% has its own block, "
            f"{cov['grouped']}% sits inside a wider block, {cov['skipped']}% was left out on purpose and {cov['missing']}% was missed. The reasons for leaving code out are the model's own.</p>"
@@ -354,9 +396,9 @@ nav a{{flex:none;min-width:44px;height:44px;display:grid;place-items:center;colo
 nav a:focus-visible,#look:focus-visible,.node:focus-visible{{outline:2px solid var(--accent)}}
 section{{scroll-margin-top:56px}} .fig{{margin:0 auto}} svg{{display:block;width:100%;height:auto}} .node,.arrow{{cursor:pointer}} .on .box{{stroke:var(--accent);stroke-width:2.6}} .arrow.on .e{{stroke:var(--accent);stroke-width:3}}
 .legend{{max-width:350px;margin:4px 0 8px -18px}} #walk li{{margin:4px 0}} #walk a{{color:var(--accent)}} #walk span{{font-size:.85rem;color:var(--faint)}}
-code{{font-family:ui-monospace,Menlo,monospace;font-size:.82em;overflow-wrap:anywhere;color:var(--ink)}} li{{margin:6px 0;color:var(--soft)}} ul{{padding-left:18px}} summary{{cursor:pointer;padding:6px 0}} h4{{margin:12px 0 2px;font-size:.95rem}} .more{{margin:8px 0 0;color:var(--soft)}} .more ul{{margin:2px 0}} .more li{{margin:2px 0}}
+code{{font-family:ui-monospace,Menlo,monospace;font-size:.82em;overflow-wrap:anywhere;color:var(--ink)}} li{{margin:6px 0;color:var(--soft)}} ul{{padding-left:18px}} summary{{cursor:pointer;padding:6px 0}} h4{{margin:12px 0 2px;font-size:.95rem}} .more{{margin:8px 0 0;color:var(--soft)}} .more ul{{margin:2px 0}} .more li{{margin:2px 0}} .term{{margin:2px 0;font-size:.92rem}} .term b{{color:var(--ink)}} p:has(+.term){{margin-bottom:4px}}
 {SHEET_CSS}
-</style>{LOOK}</head><body><header><h1>{esc(spec['title'])}</h1><p>{esc(spec.get('says', ''))}</p>
+</style>{LOOK}</head><body><header><h1>{esc(spec['title'])}</h1><p>{esc(spec.get('about', ''))}</p><p>{esc(spec.get('says', ''))}</p>
 <svg class="legend" viewBox="0 0 350 {tall}" width="350" height="{tall}" role="img" aria-label="What the lines, colours and shapes mean">{legend}</svg>
 <p>Tap a block or an arrow to see the code behind it.</p></header><nav aria-label="Pictures">{''.join(nav)}<a href="#checked">Checks</a><button id="look">Dark</button></nav>
 {''.join(secs[:1])}{walk}{''.join(secs[1:])}{chk}<aside id="sheet" hidden aria-live="polite"></aside>

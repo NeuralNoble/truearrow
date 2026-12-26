@@ -1,0 +1,17 @@
+{
+  "channel": "nanobot's connector to one chat app, such as Telegram, Slack or the web page",
+  "session": "one conversation, with its own history and its own queue",
+  "turn": "all the work on one message, from reading the history to sending the reply",
+  "skill": "a folder with instructions for one kind of task, which the model can read",
+  "dream": "",
+  "subagent": "a second agent that does one task in a conversation of its own",
+  "workspace": "the folder that the agent works in",
+  "MCP": "Model Context Protocol, a standard way to connect tools from other servers",
+  "trigger": "a saved address that lets a local script send a message to one conversation",
+  "provider": "the company or server that runs the AI model",
+  "runtime context": "current facts that nanobot adds to the user's message",
+  "inbound": "",
+  "outbound": "",
+  "Dream": "a job that moves lasting facts from old conversations into long-term memory",
+  "goal": "a longer task, set with /goal, that the agent works on until it is done or blocked"
+}

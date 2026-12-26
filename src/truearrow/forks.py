@@ -22,7 +22,6 @@ import re
 from collections import Counter, defaultdict
 
 from .check import Checker
-from .index import hide
 from .kinds import KEEPS
 
 SMALL_FUNCTION = 12
@@ -115,6 +114,8 @@ class Forks:
         """('path' | 'inside' | 'small', what happens, blocks it leads to)"""
         line, kind, yes, yes_ends, no, no_ends, fn, loop, tried = split
         near, runs = self.here(rel, line), self.runs(rel)
+        if kind == "case" and yes_ends == "breaks" and not rel.endswith(".py"):
+            yes_ends = None  # it only leaves the switch
 
         def to(r, arm=False):
             out = set()
@@ -153,16 +154,6 @@ class Forks:
             return "inside", "", set()
         return "small", "", set()
 
-    def asks(self, rel, line):
-        """The question as written, joined up when it runs over several lines."""
-        t = self.ix.line(rel, line).strip()
-        for n in range(line + 1, line + 8):
-            if len(t) > 110 or t.count("(") <= t.count(")"):
-                break
-            t += " " + self.ix.line(rel, n).strip()
-        t = hide(t)
-        return t if len(t) <= 120 else t[:117] + "..."
-
     def report(self):
         """How many splits of each group, and one row for every path split: where, whose, what happens, how it is shown."""
         n, rows = Counter(), {}
@@ -180,7 +171,7 @@ class Forks:
                     n["in groups"] += 1
                     continue
                 loop = split[1] == "loop" and any(line <= d and c <= split[2][1] for d, c in self.rounds.get(rel, ()))
-                state = "drawn" if at in self.drawn or loop else "told" if at in self.told else "left out" if at in self.left else "open"
+                state = "told" if at in self.told else "drawn" if at in self.drawn or loop else "left out" if at in self.left else "open"
                 if state != "open":
                     group = "path"           # the author saw a reason to show it
                 n[group] += 1
@@ -194,6 +185,9 @@ class Forks:
                     state = "listed"         # in a helper folded into the block: readers see it listed, without words
                 n[state] += 1
                 rows[at] = {"at": f"{rel}:{line}", "block": self.told[at][0] if state == "told" else mine[0], "state": state, "what": what,
-                            "to": sorted(to - self.overview, key=lambda b: (b.split(".")[0] != mine[0].split(".")[0], b)) or sorted(to), "code": self.asks(*at),
+                            "to": sorted(to - self.overview, key=lambda b: (b.split(".")[0] != mine[0].split(".")[0], b)) or sorted(to), "code": self.ix.asks(*at),
                             "words": self.told.get(at, (0, ""))[1] or self.left.get(at, "") or self.drawn.get(at, "")}
+        for at, (block, says) in self.told.items():  # a sentence about a line that is no branch is shown all the same
+            if at not in rows and at[0] in self.ix.byfile:
+                rows[at] = {"at": f"{at[0]}:{at[1]}", "block": block, "state": "told", "what": "", "to": [], "code": self.ix.asks(*at), "words": says}
         return n, list(rows.values())

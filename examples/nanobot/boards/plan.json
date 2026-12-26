@@ -1,6 +1,7 @@
 {
  "title": "How nanobot answers a chat message",
- "says": "Follow one message from a chat app, through the agent, and back out as a reply.",
+ "about": "nanobot is a self-hosted AI agent. People give it work from a browser, a terminal or a chat app",
+ "says": "One message on its way from a chat app, through the agent loop, to the reply in the same app.",
  "entries": [
   "nanobot/channels/base.py:BaseChannel._handle_message",
   "nanobot/agent/loop.py:AgentLoop.run",
@@ -19,19 +20,19 @@
  "plan": [
   {
    "id": "trip",
-   "title": "The whole trip"
+   "title": "From chat message to reply"
   },
   {
    "id": "entry",
-   "title": "How a chat message gets in"
+   "title": "How a message reaches the agent"
   },
   {
    "id": "command",
-   "title": "When you type a slash command"
+   "title": "How slash commands run"
   },
   {
    "id": "context",
-   "title": "How the context is built"
+   "title": "How the model's context is built"
   },
   {
    "id": "loop",
@@ -39,7 +40,7 @@
   },
   {
    "id": "trouble",
-   "title": "When the model fails"
+   "title": "When a model request fails"
   },
   {
    "id": "tools",
@@ -47,15 +48,15 @@
   },
   {
    "id": "memory",
-   "title": "How memory works"
+   "title": "How history and memory are stored"
   },
   {
    "id": "reply",
-   "title": "How the reply goes out"
+   "title": "How the reply is sent"
   },
   {
    "id": "background",
-   "title": "Work that starts without a chat"
+   "title": "Cron jobs, subagents and triggers"
   }
  ],
  "path": {

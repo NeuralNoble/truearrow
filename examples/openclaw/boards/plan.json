@@ -1,6 +1,7 @@
 {
  "title": "How OpenClaw answers a chat message",
- "says": "What happens between a Telegram message and the agent's reply, and how the agent also starts work by itself",
+ "about": "OpenClaw is an open-source AI assistant that runs on your own computer and answers you in your chat apps",
+ "says": "From a Telegram message to the agent's reply, and how automations start the agent without a message",
  "entries": [
   "extensions/telegram/src/telegram-ingress-worker.runtime.ts:runTelegramIngressWorkerRuntime",
   "extensions/telegram/src/polling-session.ts:TelegramPollingSession.#runPollingCycle",
@@ -18,19 +19,19 @@
  "plan": [
   {
    "id": "trip",
-   "title": "The whole trip"
+   "title": "From message to reply"
   },
   {
    "id": "entry",
-   "title": "How a message gets in"
+   "title": "How a message is received"
   },
   {
    "id": "turn",
-   "title": "A command, or work for the agent?"
+   "title": "Sessions and commands"
   },
   {
    "id": "busy",
-   "title": "When the agent is already busy"
+   "title": "When a turn is already running"
   },
   {
    "id": "context",
@@ -42,19 +43,19 @@
   },
   {
    "id": "trouble",
-   "title": "Trying a model, and when it fails"
+   "title": "Model selection and failures"
   },
   {
    "id": "long",
-   "title": "When the chat gets too long"
+   "title": "When the context window is full"
   },
   {
    "id": "reply",
-   "title": "How the reply goes out"
+   "title": "How the reply is sent"
   },
   {
    "id": "alone",
-   "title": "Work that starts without a message"
+   "title": "How automations run"
   }
  ],
  "path": {

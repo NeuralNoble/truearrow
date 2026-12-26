@@ -78,7 +78,7 @@ def _scip(path, root):
     pool.Add(f)
     index = message_factory.GetMessageClass(pool.FindMessageTypeByName("truearrow.Index"))()
     index.ParseFromString(Path(path).read_bytes())
-    defs = {}
+    defs, col = {}, {}
     for doc in index.docs:
         text = None
         for o in doc.occ:
@@ -86,7 +86,8 @@ def _scip(path, root):
                 if text is None:
                     text = (Path(root) / doc.path).read_text(errors="replace").split("\n")
                 key = (doc.path, o.symbol) if o.symbol.startswith("local ") else o.symbol
-                defs.setdefault(key, (doc.path, o.range[0] + 1, text[o.range[0]][o.range[1]:o.range[-1]]))
+                if o.range[1] < col.get(key, 10 ** 9):  # a function written inside a method shares its symbol with a method of that name: the outer one is meant
+                    col[key], defs[key] = o.range[1], (doc.path, o.range[0] + 1, text[o.range[0]][o.range[1]:o.range[-1]])
     rows = []
     for doc in index.docs:
         text = (Path(root) / doc.path).read_text(errors="replace").split("\n") if doc.occ else []

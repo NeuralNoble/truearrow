@@ -37,7 +37,7 @@ def coverage(index, spec):
             continue
         seen.add(s)
         for d, how, _ in index.out.get(s, ()):
-            if how in WEAK or d in seen:
+            if how in WEAK:
                 continue
             y = index.sym[d]
             n = y["b"] - y["a"] + 1
@@ -47,7 +47,7 @@ def coverage(index, spec):
             if len(callers) >= HUB and d not in drawn and d not in grouped:
                 continue  # a helper used everywhere is not a step of this flow
             need[d] = n
-            if d in drawn or d in grouped:
+            if (d in drawn or d in grouped) and d not in seen:
                 queue.append(d)
     for e in entries:
         y = index.sym[e]

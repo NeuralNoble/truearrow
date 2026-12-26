@@ -1,286 +1,292 @@
 {
- "id": "trip",
- "title": "The whole trip",
- "says": "One Telegram message, from the moment you send it to the moment the answer lands in your chat",
- "blocks": [
-  {
-   "id": "you",
-   "kind": "person",
-   "title": "You, in Telegram",
-   "text": "You write to the agent in a direct chat or a group"
-  },
-  {
-   "id": "in",
-   "title": "Fetch and save the message",
-   "text": "The Gateway asks Telegram for new messages and stores them on disk before working on them",
-   "code": [
-    "extensions/telegram/src/telegram-ingress-worker.runtime.ts:runTelegramIngressWorkerRuntime",
-    "extensions/telegram/src/polling-session.ts:TelegramPollingSession.#runPollingCycle",
-    "extensions/telegram/src/telegram-ingress-drain-factory.ts:createTelegramTransportIngressMonitor"
-   ]
-  },
-  {
-   "id": "check",
-   "title": "Check it and tidy it up",
-   "text": "Drops duplicates and people without access, and joins quick bursts into one message",
-   "code": [
-    "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:createTelegramInboundPipeline.handleMessage",
-    "extensions/telegram/src/bot-handlers.message-pipeline.ts:createTelegramMessagePipeline"
-   ],
-   "forks": [
+  "id": "trip",
+  "title": "From message to reply",
+  "says": "What happens to a Telegram message, from the moment you send it until the reply is in your chat",
+  "blocks": [
     {
-     "says": "Fails if one of the messages was already dealt with or given up on",
-     "at": [
-      "extensions/telegram/src/bot-handlers.message-pipeline.ts:307"
-     ]
+      "id": "you",
+      "kind": "person",
+      "title": "You, the Telegram user",
+      "text": "You send the agent a message in a direct chat or in a group"
     },
     {
-     "says": "Keeps a waiting message as it is if no edit of it can be found",
-     "at": [
-      "extensions/telegram/src/bot-handlers.message-pipeline.ts:189",
-      "extensions/telegram/src/bot-handlers.message-pipeline.ts:223"
-     ]
+      "id": "in",
+      "title": "Fetch and save new messages",
+      "text": "The Gateway polls Telegram and saves each new message to a SQLite database before processing it",
+      "code": [
+        "extensions/telegram/src/telegram-ingress-worker.runtime.ts:runTelegramIngressWorkerRuntime",
+        "extensions/telegram/src/polling-session.ts:TelegramPollingSession.#runPollingCycle",
+        "extensions/telegram/src/telegram-ingress-drain-factory.ts:createTelegramTransportIngressMonitor"
+      ]
     },
     {
-     "says": "Uses edits of forwarded messages without checking them for commands",
-     "at": [
-      "extensions/telegram/src/bot-handlers.message-pipeline.ts:226"
-     ]
+      "id": "check",
+      "title": "Check access, merge messages",
+      "text": "Drops duplicates and messages from people without access. Merges texts sent in quick succession",
+      "code": [
+        "extensions/telegram/src/bot-handlers.inbound-pipeline.ts:createTelegramInboundPipeline.handleMessage",
+        "extensions/telegram/src/bot-handlers.message-pipeline.ts:createTelegramMessagePipeline"
+      ],
+      "forks": [
+        {
+          "says": "Fails if one of the messages was already dealt with or given up on",
+          "at": [
+            "extensions/telegram/src/bot-handlers.message-pipeline.ts:307"
+          ]
+        },
+        {
+          "says": "Keeps a waiting message as it is if no edit of it can be found",
+          "at": [
+            "extensions/telegram/src/bot-handlers.message-pipeline.ts:189",
+            "extensions/telegram/src/bot-handlers.message-pipeline.ts:223"
+          ]
+        },
+        {
+          "says": "Uses edits of forwarded messages without checking them for commands",
+          "at": [
+            "extensions/telegram/src/bot-handlers.message-pipeline.ts:226"
+          ]
+        },
+        {
+          "says": "Ignores an edit if either text is a command, or if it can't check for that",
+          "at": [
+            "extensions/telegram/src/bot-handlers.message-pipeline.ts:230",
+            "extensions/telegram/src/bot-handlers.message-pipeline.ts:239"
+          ]
+        },
+        {
+          "says": "Compares the first and the edited version, to see if one of them is a command",
+          "at": [
+            "extensions/telegram/src/bot-handlers.message-pipeline.ts:235"
+          ]
+        }
+      ]
     },
     {
-     "says": "Ignores an edit if either text is a command, or if it can't check for that",
-     "at": [
-      "extensions/telegram/src/bot-handlers.message-pipeline.ts:230",
-      "extensions/telegram/src/bot-handlers.message-pipeline.ts:239"
-     ]
+      "id": "match",
+      "title": "Select agent and session",
+      "text": "The settings decide which agent answers. The session holds the chat history that the agent continues",
+      "code": [
+        "extensions/telegram/src/bot-message.ts:createTelegramMessageProcessor",
+        "src/auto-reply/dispatch.ts:dispatchInboundMessage",
+        "src/auto-reply/reply/get-reply.ts:getReplyFromConfig"
+      ]
+    },
+    {
+      "id": "busy",
+      "kind": "step",
+      "title": "Start a turn or queue the message",
+      "text": "If a turn is running, the message is added to it or queued. Otherwise a new turn starts",
+      "code": [
+        "src/auto-reply/reply/agent-runner-run.ts:runReplyAgent"
+      ],
+      "lines": [
+        300,
+        615
+      ]
+    },
+    {
+      "id": "pick",
+      "title": "Select a model, handle failures",
+      "text": "Uses the session's model. If a request fails, retries it, and then tries the fallback models",
+      "code": [
+        "src/auto-reply/reply/agent-runner-fallback-candidate.ts:runAgentFallbackCandidates",
+        "src/agents/embedded-agent-runner/run-loop.ts:runPreparedEmbeddedLoop"
+      ]
+    },
+    {
+      "id": "context",
+      "title": "Build the context",
+      "text": "Collects what the model receives: system prompt, tools, chat history and your message",
+      "code": [
+        "src/agents/embedded-agent-runner/run/attempt.ts:runEmbeddedAttemptOwned",
+        "src/agents/embedded-agent-runner/run/attempt-execution-phase.ts:runEmbeddedAttemptExecutionPhase"
+      ],
+      "forks": [
+        {
+          "says": "Fails if a tool is called through the tool search before that is ready",
+          "at": [
+            "src/agents/embedded-agent-runner/run/attempt.ts:281"
+          ]
+        },
+        {
+          "says": "If you change the permissions meanwhile, writes the part about tools again",
+          "at": [
+            "src/agents/embedded-agent-runner/run/attempt.ts:565"
+          ]
+        },
+        {
+          "says": "If this fails, passes the reason on, such as a timeout or a changed model setup",
+          "at": [
+            "src/agents/embedded-agent-runner/run/attempt.ts:636",
+            "src/agents/embedded-agent-runner/run/attempt.ts:650",
+            "src/agents/embedded-agent-runner/run/attempt.ts:656"
+          ]
+        },
+        {
+          "says": "If the agent asked to pause, normally ends the run once that step is over",
+          "at": [
+            "src/agents/embedded-agent-runner/run/attempt.ts:459"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "loop",
+      "title": "Run the agent loop",
+      "text": "Sends a request to the model, runs the tool calls it returns, and repeats until it returns no more tool calls",
+      "code": [
+        "packages/agent-core/src/agent-loop.ts:runLoop",
+        "packages/agent-core/src/agent-stream-response.ts:streamAgentResponse"
+      ],
+      "forks": [
+        {
+          "says": "Stops as soon as the run is cancelled, also between two steps",
+          "at": [
+            "packages/agent-core/src/agent-loop.ts:207",
+            "packages/agent-core/src/agent-loop.ts:219",
+            "packages/agent-core/src/agent-loop.ts:234",
+            "packages/agent-core/src/agent-loop.ts:245",
+            "packages/agent-core/src/agent-loop.ts:254",
+            "packages/agent-core/src/agent-loop.ts:265",
+            "packages/agent-core/src/agent-loop.ts:158"
+          ]
+        },
+        {
+          "says": "Passes on an error from OpenClaw's own storage",
+          "at": [
+            "packages/agent-core/src/agent-loop.ts:161"
+          ]
+        },
+        {
+          "says": "Adds new messages from you first, and skips a round that has nothing new",
+          "at": [
+            "packages/agent-core/src/agent-loop.ts:222",
+            "packages/agent-core/src/agent-loop.ts:250"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "model",
+      "kind": "model",
+      "title": "AI model",
+      "text": "Returns text, tool calls, or both"
+    },
+    {
+      "id": "reply",
+      "title": "Send the reply",
+      "text": "Turns the model's final text into one or more Telegram messages and sends them in order",
+      "code": [
+        "extensions/telegram/src/bot-message-dispatch-reply.ts:deliverReply",
+        "extensions/telegram/src/send-message.ts:sendMessageTelegram",
+        "extensions/telegram/src/send-prepared.ts:createTelegramPreparedSender"
+      ]
+    },
+    {
+      "id": "clock",
+      "title": "Start a scheduled job",
+      "text": "A saved automation reaches its start time. No message from you is needed",
+      "code": [
+        "src/cron/service/scheduler-actor.ts:runCronSchedulerTick",
+        "src/auto-reply/reply/session-event-handoff.ts:enqueueSessionEventForHost"
+      ],
+      "start": true,
+      "kind": "timer"
     }
-   ]
-  },
-  {
-   "id": "match",
-   "title": "Find the agent and the session",
-   "text": "Picks which agent answers, and which session holds the history of this chat",
-   "code": [
-    "extensions/telegram/src/bot-message.ts:createTelegramMessageProcessor",
-    "src/auto-reply/dispatch.ts:dispatchInboundMessage",
-    "src/auto-reply/reply/get-reply.ts:getReplyFromConfig"
-   ]
-  },
-  {
-   "id": "busy",
-   "kind": "decision",
-   "title": "Is the agent busy in this session?",
-   "text": "If a reply is running, the new message joins it or waits. With nothing running or waiting, it starts now",
-   "code": [
-    "src/auto-reply/reply/agent-runner-run.ts:runReplyAgent"
-   ],
-   "lines": [
-    300,
-    615
-   ]
-  },
-  {
-   "id": "pick",
-   "title": "Pick a model and start the run",
-   "text": "Uses the model set for this session, and tries again or switches to a backup if it fails",
-   "code": [
-    "src/auto-reply/reply/agent-runner-fallback-candidate.ts:runAgentFallbackCandidates",
-    "src/agents/embedded-agent-runner/run-loop.ts:runPreparedEmbeddedLoop"
-   ]
-  },
-  {
-   "id": "context",
-   "title": "Build the context",
-   "text": "Gathers instructions, workspace files, skills, tools and the chat history for the model",
-   "code": [
-    "src/agents/embedded-agent-runner/run/attempt.ts:runEmbeddedAttemptOwned",
-    "src/agents/embedded-agent-runner/run/attempt-execution-phase.ts:runEmbeddedAttemptExecutionPhase"
-   ],
-   "forks": [
+  ],
+  "arrows": [
     {
-     "says": "Fails if a tool is called through the tool search before that is ready",
-     "at": [
-      "src/agents/embedded-agent-runner/run/attempt.ts:281"
-     ]
+      "from": "you",
+      "to": "in",
+      "kind": "outside",
+      "at": "extensions/telegram/src/telegram-ingress-worker.runtime.ts:131",
+      "main": true
     },
     {
-     "says": "If you change the permissions meanwhile, writes the part about tools again",
-     "at": [
-      "src/agents/embedded-agent-runner/run/attempt.ts:565"
-     ]
+      "from": "in",
+      "to": "check",
+      "kind": "inferred",
+      "at": "extensions/telegram/src/telegram-ingress-drain-factory.ts:73",
+      "label": "in order within a chat",
+      "why": "The saved message is handed to the grammY Telegram library, which then calls the handler registered for it. That call happens inside the library.",
+      "main": true
     },
     {
-     "says": "If this fails, passes the reason on, such as a timeout or a changed model setup",
-     "at": [
-      "src/agents/embedded-agent-runner/run/attempt.ts:636",
-      "src/agents/embedded-agent-runner/run/attempt.ts:650",
-      "src/agents/embedded-agent-runner/run/attempt.ts:656"
-     ]
+      "from": "check",
+      "to": "match",
+      "kind": "shares",
+      "via": "processMessage",
+      "at": "extensions/telegram/src/bot-handlers.message-pipeline.ts:736",
+      "to_at": "extensions/telegram/src/bot-message.ts:123",
+      "label": "the message",
+      "main": true
     },
     {
-     "says": "If the agent asked to pause, normally ends the run once that step is over",
-     "at": [
-      "src/agents/embedded-agent-runner/run/attempt.ts:459"
-     ]
+      "from": "match",
+      "to": "busy",
+      "kind": "call",
+      "main": true,
+      "through": [
+        "src/auto-reply/reply/get-reply-run.ts:runPreparedReplyWithOwner"
+      ]
+    },
+    {
+      "from": "busy",
+      "to": "pick",
+      "kind": "call",
+      "hops": 6,
+      "label": "no turn is running",
+      "main": true
+    },
+    {
+      "from": "pick",
+      "to": "context",
+      "kind": "call",
+      "at": "src/agents/embedded-agent-runner/run-loop.ts:349",
+      "main": true,
+      "through": [
+        "src/agents/embedded-agent-runner/run/backend.ts:runEmbeddedAttemptWithBackend",
+        "src/agents/embedded-agent-runner/run/attempt.ts:runEmbeddedAttempt"
+      ]
+    },
+    {
+      "from": "context",
+      "to": "loop",
+      "kind": "call",
+      "at": "src/agents/embedded-agent-runner/run/attempt-execution-phase.ts:148",
+      "hops": 6,
+      "main": true
+    },
+    {
+      "from": "loop",
+      "to": "model",
+      "kind": "outside",
+      "at": "packages/agent-core/src/agent-stream-response.ts:320",
+      "label": "request and response"
+    },
+    {
+      "from": "loop",
+      "to": "reply",
+      "kind": "inferred",
+      "at": "packages/agent-core/src/agent-loop.ts:453",
+      "label": "the final text",
+      "why": "The final text goes back up as a return value and is given to the send function that Telegram handed in when the message arrived, so no direct call links the two.",
+      "main": true
+    },
+    {
+      "from": "reply",
+      "to": "you",
+      "kind": "outside",
+      "at": "extensions/telegram/src/send-prepared.ts:228",
+      "main": true
+    },
+    {
+      "from": "clock",
+      "to": "match",
+      "kind": "call",
+      "hops": 5,
+      "label": "job that uses a chat's session"
     }
-   ]
-  },
-  {
-   "id": "loop",
-   "title": "The agent loop",
-   "text": "Asks the model, runs the tools it picks, shows it the results, and repeats until it is done",
-   "code": [
-    "packages/agent-core/src/agent-loop.ts:runLoop",
-    "packages/agent-core/src/agent-stream-response.ts:streamAgentResponse"
-   ],
-   "forks": [
-    {
-     "says": "Stops as soon as the run is cancelled, also between two steps",
-     "at": [
-      "packages/agent-core/src/agent-loop.ts:207",
-      "packages/agent-core/src/agent-loop.ts:219",
-      "packages/agent-core/src/agent-loop.ts:234",
-      "packages/agent-core/src/agent-loop.ts:245",
-      "packages/agent-core/src/agent-loop.ts:254",
-      "packages/agent-core/src/agent-loop.ts:265",
-      "packages/agent-core/src/agent-loop.ts:158"
-     ]
-    },
-    {
-     "says": "Passes on an error from OpenClaw's own storage",
-     "at": [
-      "packages/agent-core/src/agent-loop.ts:161"
-     ]
-    },
-    {
-     "says": "Adds new messages from you first, and skips a round that has nothing new",
-     "at": [
-      "packages/agent-core/src/agent-loop.ts:222",
-      "packages/agent-core/src/agent-loop.ts:250"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "model",
-   "kind": "model",
-   "title": "AI model",
-   "text": "Writes the answer, or asks for tools to be run"
-  },
-  {
-   "id": "reply",
-   "title": "Send the reply",
-   "text": "Turns the answer into Telegram messages and sends them, in order",
-   "code": [
-    "extensions/telegram/src/bot-message-dispatch-reply.ts:deliverReply",
-    "extensions/telegram/src/send-message.ts:sendMessageTelegram",
-    "extensions/telegram/src/send-prepared.ts:createTelegramPreparedSender"
-   ]
-  },
-  {
-   "id": "clock",
-   "title": "An automation comes due",
-   "text": "A saved job reaches its time and starts work, with no message from anyone",
-   "code": [
-    "src/cron/service/scheduler-actor.ts:runCronSchedulerTick",
-    "src/auto-reply/reply/session-event-handoff.ts:enqueueSessionEventForHost"
-   ],
-   "start": true,
-   "kind": "timer"
-  }
- ],
- "arrows": [
-  {
-   "from": "you",
-   "to": "in",
-   "kind": "outside",
-   "at": "extensions/telegram/src/telegram-ingress-worker.runtime.ts:131",
-   "main": true
-  },
-  {
-   "from": "in",
-   "to": "check",
-   "kind": "inferred",
-   "at": "extensions/telegram/src/telegram-ingress-drain-factory.ts:73",
-   "label": "one at a time per chat",
-   "why": "The saved message is handed to the grammY Telegram library, which then calls the handler registered for it. That call happens inside the library.",
-   "main": true
-  },
-  {
-   "from": "check",
-   "to": "match",
-   "kind": "shares",
-   "via": "processMessage",
-   "at": "extensions/telegram/src/bot-handlers.message-pipeline.ts:736",
-   "to_at": "extensions/telegram/src/bot-message.ts:123",
-   "label": "passes the message on",
-   "main": true
-  },
-  {
-   "from": "match",
-   "to": "busy",
-   "kind": "call",
-   "main": true,
-   "through": [
-    "src/auto-reply/reply/get-reply-run.ts:runPreparedReplyWithOwner"
-   ]
-  },
-  {
-   "from": "busy",
-   "to": "pick",
-   "kind": "call",
-   "hops": 6,
-   "label": "starts now",
-   "main": true
-  },
-  {
-   "from": "pick",
-   "to": "context",
-   "kind": "call",
-   "at": "src/agents/embedded-agent-runner/run-loop.ts:349",
-   "main": true,
-   "through": [
-    "src/agents/embedded-agent-runner/run/backend.ts:runEmbeddedAttemptWithBackend",
-    "src/agents/embedded-agent-runner/run/attempt.ts:runEmbeddedAttempt"
-   ]
-  },
-  {
-   "from": "context",
-   "to": "loop",
-   "kind": "call",
-   "at": "src/agents/embedded-agent-runner/run/attempt-execution-phase.ts:148",
-   "hops": 6,
-   "main": true
-  },
-  {
-   "from": "loop",
-   "to": "model",
-   "kind": "outside",
-   "at": "packages/agent-core/src/agent-stream-response.ts:320",
-   "label": "asks, and gets an answer"
-  },
-  {
-   "from": "loop",
-   "to": "reply",
-   "kind": "inferred",
-   "at": "packages/agent-core/src/agent-loop.ts:453",
-   "label": "the answer",
-   "why": "The answer goes back up as a return value and is given to the send function Telegram handed in when the message arrived, so no direct call links the two.",
-   "main": true
-  },
-  {
-   "from": "reply",
-   "to": "you",
-   "kind": "outside",
-   "at": "extensions/telegram/src/send-prepared.ts:228",
-   "main": true
-  },
-  {
-   "from": "clock",
-   "to": "match",
-   "kind": "call",
-   "hops": 5,
-   "label": "if it uses a chat's session"
-  }
- ]
+  ]
 }

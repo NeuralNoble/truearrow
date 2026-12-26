@@ -1,341 +1,341 @@
 {
- "id": "turn",
- "title": "A command, or work for the agent?",
- "says": "Opens the chat's session, answers commands on the spot, and passes everything else on to the agent",
- "blocks": [
-  {
-   "id": "media",
-   "title": "Turn files and links into text",
-   "text": "Where it can, a model describes pictures and writes out voice notes. If set up, links are read too",
-   "code": [
-    "src/auto-reply/reply/get-reply.ts:resolveReplyFromConfig"
-   ],
-   "lines": [
-    419,
-    448
-   ]
-  },
-  {
-   "id": "session",
-   "title": "Open the session",
-   "text": "Carries on the saved session, or starts a new one after /new or when settings say it is too old",
-   "code": [
-    "src/auto-reply/reply/session.ts:initSessionState"
-   ],
-   "covers": [
-    "src/auto-reply/reply/session.ts",
-    "src/auto-reply/reply/session-initialization-admission.ts",
-    "src/auto-reply/reply/session-rollover-state.ts",
-    "src/auto-reply/reply/session-rollover-mutation.ts",
-    "src/config/sessions/session-accessor.reset.ts"
-   ],
-   "forks": [
+  "id": "turn",
+  "title": "Sessions and commands",
+  "says": "Opens the session, handles commands without the agent, and normally passes other messages on to the agent",
+  "blocks": [
     {
-     "says": "After /new, first stops any work still running in the old session",
-     "at": [
-      "src/auto-reply/reply/session.ts:526"
-     ]
+      "id": "media",
+      "title": "Prepare files and links",
+      "text": "Transcribes audio. By default, describes images only if the agent's model can't see them, and ignores links",
+      "code": [
+        "src/auto-reply/reply/get-reply.ts:resolveReplyFromConfig"
+      ],
+      "lines": [
+        419,
+        448
+      ]
     },
     {
-     "says": "A new session starts with its counters, goal and list of skills cleared",
-     "at": [
-      "src/auto-reply/reply/session.ts:681"
-     ]
+      "id": "session",
+      "title": "Open the session",
+      "text": "Continues the saved session. Starts a new one after /new or, if configured, every day or after some idle time",
+      "code": [
+        "src/auto-reply/reply/session.ts:initSessionState"
+      ],
+      "covers": [
+        "src/auto-reply/reply/session.ts",
+        "src/auto-reply/reply/session-initialization-admission.ts",
+        "src/auto-reply/reply/session-rollover-state.ts",
+        "src/auto-reply/reply/session-rollover-mutation.ts",
+        "src/config/sessions/session-accessor.reset.ts"
+      ],
+      "forks": [
+        {
+          "says": "After /new, first stops any work still running in the old session",
+          "at": [
+            "src/auto-reply/reply/session.ts:526"
+          ]
+        },
+        {
+          "says": "A new session starts with its counters, goal and list of skills cleared",
+          "at": [
+            "src/auto-reply/reply/session.ts:681"
+          ]
+        },
+        {
+          "says": "A session tied to one model can't be restarted with /new",
+          "at": [
+            "src/auto-reply/reply/session.ts:423"
+          ]
+        }
+      ]
     },
     {
-     "says": "A session tied to one model can't be restarted with /new",
-     "at": [
-      "src/auto-reply/reply/session.ts:423"
-     ]
+      "id": "commands",
+      "title": "Check for commands",
+      "text": "Answers commands such as /status or /model without running the agent. Other messages continue",
+      "code": [
+        "src/auto-reply/reply/get-reply-inline-actions.ts:handleInlineActions",
+        "src/auto-reply/reply/get-reply-directives.ts:resolveReplyDirectives"
+      ],
+      "covers": [
+        "src/auto-reply/reply/get-reply.ts",
+        "src/auto-reply/reply/commands-core.ts",
+        "src/auto-reply/reply/commands-status.ts"
+      ],
+      "forks": [
+        {
+          "says": "If the session can't be opened, tells you why",
+          "at": [
+            "src/auto-reply/reply/get-reply.ts:476"
+          ]
+        },
+        {
+          "says": "In a group, takes the mention off first and then looks at what is left",
+          "at": [
+            "src/auto-reply/reply/get-reply-directives.ts:150",
+            "src/auto-reply/reply/get-reply-directives.ts:422",
+            "src/auto-reply/reply/get-reply-inline-actions.ts:568"
+          ]
+        },
+        {
+          "says": "Text without a leading slash, or from someone who may not use commands, sets nothing",
+          "at": [
+            "src/auto-reply/reply/get-reply-directives.ts:359"
+          ]
+        },
+        {
+          "says": "Takes the command out of the message, so the agent gets only the rest",
+          "at": [
+            "src/auto-reply/reply/get-reply-directives.ts:367",
+            "src/auto-reply/reply/get-reply-directives.ts:406",
+            "src/auto-reply/reply/get-reply-directives.ts:416"
+          ]
+        },
+        {
+          "says": "Says no if you ask for extended rights that you don't have",
+          "at": [
+            "src/auto-reply/reply/get-reply-directives.ts:480"
+          ]
+        },
+        {
+          "says": "Says so if you name a skill that isn't available",
+          "at": [
+            "src/auto-reply/reply/get-reply-directives.ts:220",
+            "src/auto-reply/reply/get-reply-inline-actions.ts:466"
+          ]
+        },
+        {
+          "says": "A skill without a tool of its own is passed on to the agent as instructions",
+          "at": [
+            "src/auto-reply/reply/get-reply-inline-actions.ts:295"
+          ]
+        },
+        {
+          "says": "Ignores a skill command from someone who may not use it",
+          "at": [
+            "src/auto-reply/reply/get-reply-inline-actions.ts:296"
+          ]
+        },
+        {
+          "says": "A command inside a longer message is answered at once, and the rest goes on",
+          "at": [
+            "src/auto-reply/reply/get-reply-inline-actions.ts:442",
+            "src/auto-reply/reply/get-reply-inline-actions.ts:487"
+          ]
+        },
+        {
+          "says": "If nothing is left besides the command, stops after its answer",
+          "at": [
+            "src/auto-reply/reply/get-reply-inline-actions.ts:542",
+            "src/auto-reply/reply/get-reply-inline-actions.ts:570"
+          ]
+        },
+        {
+          "says": "Plain text skips the command step",
+          "at": [
+            "src/auto-reply/reply/get-reply-inline-actions.ts:565"
+          ]
+        },
+        {
+          "says": "If the agent's database can't be used, tells you why and stops",
+          "at": [
+            "src/auto-reply/reply/get-reply.ts:170"
+          ]
+        },
+        {
+          "says": "If the chosen model can't be used, tells you why and stops",
+          "at": [
+            "src/auto-reply/reply/get-reply-directives.ts:578"
+          ]
+        },
+        {
+          "says": "If no model is set up, tells you so and stops",
+          "at": [
+            "src/auto-reply/reply/get-reply.ts:798"
+          ]
+        },
+        {
+          "says": "Takes nothing more out if the text holds no such further command",
+          "at": [
+            "src/auto-reply/reply/get-reply-directives.ts:381",
+            "src/auto-reply/reply/get-reply-directives.ts:385"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "skill",
+      "kind": "tool",
+      "title": "Run the skill's tool directly",
+      "text": "The tool gets the text after the command, and its output is the reply. The model is not called",
+      "code": [
+        "src/auto-reply/reply/get-reply-inline-actions.ts:handleInlineActions"
+      ],
+      "lines": [
+        303,
+        416
+      ],
+      "forks": [
+        {
+          "says": "Says so if no model is set up, or if the tool isn't available",
+          "at": [
+            "src/auto-reply/reply/get-reply-inline-actions.ts:304",
+            "src/auto-reply/reply/get-reply-inline-actions.ts:357"
+          ]
+        },
+        {
+          "says": "Tells the app that work has started, if it asked to know",
+          "at": [
+            "src/auto-reply/reply/get-reply-inline-actions.ts:369"
+          ]
+        },
+        {
+          "says": "If the tool is blocked or fails, the reason is the answer",
+          "at": [
+            "src/auto-reply/reply/get-reply-inline-actions.ts:403",
+            "src/auto-reply/reply/get-reply-inline-actions.ts:412"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "who",
+      "title": "Add sender and chat details",
+      "text": "Adds the sender's name, the time and the chat to the text that the model receives",
+      "kind": "step",
+      "code": [
+        "src/auto-reply/reply/get-reply-run-context.ts:prepareReplyRunContext.buildInboundContextState",
+        "src/auto-reply/reply/inbound-meta.ts:buildInboundUserContext"
+      ],
+      "covers": [
+        "src/auto-reply/reply/inbound-meta.ts",
+        "src/auto-reply/reply/get-reply-run-context.ts",
+        "src/auto-reply/reply/get-reply-run.ts:runPreparedReplyWithOwner"
+      ],
+      "forks": [
+        {
+          "says": "Stops here if your message is empty, or is a command that you may not use",
+          "at": [
+            "src/auto-reply/reply/get-reply-run.ts:54",
+            "src/auto-reply/reply/get-reply-run-context.ts:403",
+            "src/auto-reply/reply/get-reply-run-context.ts:467"
+          ]
+        },
+        {
+          "says": "Leaves out an earlier message that has no text and no file",
+          "at": [
+            "src/auto-reply/reply/inbound-meta.ts:462"
+          ]
+        },
+        {
+          "says": "When it looks for repeats, skips anything that isn't an earlier chat message",
+          "at": [
+            "src/auto-reply/reply/inbound-meta.ts:489",
+            "src/auto-reply/reply/inbound-meta.ts:494"
+          ]
+        },
+        {
+          "says": "Quotes the message you replied to as it was, unless its text was edited",
+          "at": [
+            "src/auto-reply/reply/inbound-meta.ts:637"
+          ]
+        },
+        {
+          "says": "Writes the chat messages around yours as plain lines, if there are any",
+          "at": [
+            "src/auto-reply/reply/inbound-meta.ts:698"
+          ]
+        }
+      ]
     }
-   ]
-  },
-  {
-   "id": "commands",
-   "title": "Answer simple commands",
-   "text": "Commands such as /status or a model change are answered here, without the agent",
-   "code": [
-    "src/auto-reply/reply/get-reply-inline-actions.ts:handleInlineActions",
-    "src/auto-reply/reply/get-reply-directives.ts:resolveReplyDirectives"
-   ],
-   "covers": [
-    "src/auto-reply/reply/get-reply.ts",
-    "src/auto-reply/reply/commands-core.ts",
-    "src/auto-reply/reply/commands-status.ts"
-   ],
-   "forks": [
+  ],
+  "arrows": [
     {
-     "says": "If the session can't be opened, tells you why",
-     "at": [
-      "src/auto-reply/reply/get-reply.ts:476"
-     ]
+      "from": "entry.stop",
+      "to": "media",
+      "kind": "call",
+      "through": [
+        "src/auto-reply/reply/get-reply.ts:getReplyFromConfig"
+      ],
+      "when": "message has a file or a link",
+      "when_at": [
+        "src/auto-reply/reply/get-reply.ts:419",
+        "src/auto-reply/reply/get-reply.ts:435"
+      ]
     },
     {
-     "says": "In a group, takes the mention off first and then looks at what is left",
-     "at": [
-      "src/auto-reply/reply/get-reply-directives.ts:150",
-      "src/auto-reply/reply/get-reply-directives.ts:422",
-      "src/auto-reply/reply/get-reply-inline-actions.ts:568"
-     ]
+      "from": "media",
+      "to": "session",
+      "kind": "next",
+      "at": "src/auto-reply/reply/get-reply.ts:420",
+      "to_at": "src/auto-reply/reply/get-reply.ts:468"
     },
     {
-     "says": "Text without a leading slash, or from someone who may not use commands, sets nothing",
-     "at": [
-      "src/auto-reply/reply/get-reply-directives.ts:359"
-     ]
+      "from": "session",
+      "to": "commands",
+      "kind": "next",
+      "at": "src/auto-reply/reply/get-reply.ts:468",
+      "to_at": "src/auto-reply/reply/get-reply.ts:763",
+      "main": true
     },
     {
-     "says": "Takes the command out of the message, so the agent gets only the rest",
-     "at": [
-      "src/auto-reply/reply/get-reply-directives.ts:367",
-      "src/auto-reply/reply/get-reply-directives.ts:406",
-      "src/auto-reply/reply/get-reply-directives.ts:416"
-     ]
+      "from": "commands",
+      "to": "end",
+      "kind": "end",
+      "at": "src/auto-reply/reply/get-reply-inline-actions.ts:580",
+      "ends": "answered without the agent",
+      "when": "the message is a command",
+      "when_at": [
+        "src/auto-reply/reply/get-reply-inline-actions.ts:579",
+        "src/auto-reply/reply/get-reply-directives.ts:629"
+      ]
     },
     {
-     "says": "Says no if you ask for extended rights that you don't have",
-     "at": [
-      "src/auto-reply/reply/get-reply-directives.ts:480"
-     ]
+      "from": "commands",
+      "to": "skill",
+      "kind": "next",
+      "at": "src/auto-reply/reply/get-reply-inline-actions.ts:295",
+      "to_at": "src/auto-reply/reply/get-reply-inline-actions.ts:398",
+      "when": "skill command tied to one tool",
+      "when_at": [
+        "src/auto-reply/reply/get-reply-inline-actions.ts:310"
+      ]
     },
     {
-     "says": "Says so if you name a skill that isn't available",
-     "at": [
-      "src/auto-reply/reply/get-reply-directives.ts:220",
-      "src/auto-reply/reply/get-reply-inline-actions.ts:466"
-     ]
+      "from": "skill",
+      "to": "end",
+      "kind": "end",
+      "at": "src/auto-reply/reply/get-reply-inline-actions.ts:411",
+      "ends": "tool output sent as the reply"
     },
     {
-     "says": "A skill without a tool of its own is passed on to the agent as instructions",
-     "at": [
-      "src/auto-reply/reply/get-reply-inline-actions.ts:295"
-     ]
+      "from": "commands",
+      "to": "end",
+      "kind": "end",
+      "at": "src/auto-reply/reply/get-reply-inline-actions.ts:212",
+      "ends": "message ignored",
+      "when": "sent before your last /stop",
+      "when_at": [
+        "src/auto-reply/reply/get-reply-inline-actions.ts:196"
+      ]
     },
     {
-     "says": "Ignores a skill command from someone who may not use it",
-     "at": [
-      "src/auto-reply/reply/get-reply-inline-actions.ts:296"
-     ]
+      "from": "commands",
+      "to": "who",
+      "kind": "next",
+      "at": "src/auto-reply/reply/get-reply.ts:763",
+      "to_at": "src/auto-reply/reply/get-reply.ts:1063",
+      "label": "any other message",
+      "main": true
     },
     {
-     "says": "A command inside a longer message is answered at once, and the rest goes on",
-     "at": [
-      "src/auto-reply/reply/get-reply-inline-actions.ts:442",
-      "src/auto-reply/reply/get-reply-inline-actions.ts:487"
-     ]
-    },
-    {
-     "says": "If nothing is left besides the command, stops after its answer",
-     "at": [
-      "src/auto-reply/reply/get-reply-inline-actions.ts:542",
-      "src/auto-reply/reply/get-reply-inline-actions.ts:570"
-     ]
-    },
-    {
-     "says": "Plain text skips the command step",
-     "at": [
-      "src/auto-reply/reply/get-reply-inline-actions.ts:565"
-     ]
-    },
-    {
-     "says": "If the agent's database can't be used, tells you why and stops",
-     "at": [
-      "src/auto-reply/reply/get-reply.ts:170"
-     ]
-    },
-    {
-     "says": "If the chosen model can't be used, tells you why and stops",
-     "at": [
-      "src/auto-reply/reply/get-reply-directives.ts:578"
-     ]
-    },
-    {
-     "says": "If no model is set up, tells you so and stops",
-     "at": [
-      "src/auto-reply/reply/get-reply.ts:798"
-     ]
-    },
-    {
-     "says": "Takes nothing more out if the text holds no such further command",
-     "at": [
-      "src/auto-reply/reply/get-reply-directives.ts:381",
-      "src/auto-reply/reply/get-reply-directives.ts:385"
-     ]
+      "from": "who",
+      "to": "busy.decide",
+      "kind": "next",
+      "at": "src/auto-reply/reply/get-reply-run.ts:53",
+      "to_at": "src/auto-reply/reply/get-reply-run.ts:60",
+      "main": true
     }
-   ]
-  },
-  {
-   "id": "skill",
-   "kind": "tool",
-   "title": "Run a skill's tool directly",
-   "text": "Some skill commands start one tool right away, without asking the model",
-   "code": [
-    "src/auto-reply/reply/get-reply-inline-actions.ts:handleInlineActions"
-   ],
-   "lines": [
-    303,
-    416
-   ],
-   "forks": [
-    {
-     "says": "Says so if no model is set up, or if the tool isn't available",
-     "at": [
-      "src/auto-reply/reply/get-reply-inline-actions.ts:304",
-      "src/auto-reply/reply/get-reply-inline-actions.ts:357"
-     ]
-    },
-    {
-     "says": "Tells the app that work has started, if it asked to know",
-     "at": [
-      "src/auto-reply/reply/get-reply-inline-actions.ts:369"
-     ]
-    },
-    {
-     "says": "If the tool is blocked or fails, the reason is the answer",
-     "at": [
-      "src/auto-reply/reply/get-reply-inline-actions.ts:403",
-      "src/auto-reply/reply/get-reply-inline-actions.ts:412"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "who",
-   "title": "Say who wrote it",
-   "text": "Puts next to your message who wrote it, when and in which chat",
-   "kind": "step",
-   "code": [
-    "src/auto-reply/reply/get-reply-run-context.ts:prepareReplyRunContext.buildInboundContextState",
-    "src/auto-reply/reply/inbound-meta.ts:buildInboundUserContext"
-   ],
-   "covers": [
-    "src/auto-reply/reply/inbound-meta.ts",
-    "src/auto-reply/reply/get-reply-run-context.ts",
-    "src/auto-reply/reply/get-reply-run.ts:runPreparedReplyWithOwner"
-   ],
-   "forks": [
-    {
-     "says": "Stops here if your message is empty, or is a command that you may not use",
-     "at": [
-      "src/auto-reply/reply/get-reply-run.ts:54",
-      "src/auto-reply/reply/get-reply-run-context.ts:403",
-      "src/auto-reply/reply/get-reply-run-context.ts:467"
-     ]
-    },
-    {
-     "says": "Leaves out an earlier message that has no text and no file",
-     "at": [
-      "src/auto-reply/reply/inbound-meta.ts:462"
-     ]
-    },
-    {
-     "says": "When it looks for repeats, skips anything that isn't an earlier chat message",
-     "at": [
-      "src/auto-reply/reply/inbound-meta.ts:489",
-      "src/auto-reply/reply/inbound-meta.ts:494"
-     ]
-    },
-    {
-     "says": "Quotes the message you replied to as it was, unless its text was edited",
-     "at": [
-      "src/auto-reply/reply/inbound-meta.ts:637"
-     ]
-    },
-    {
-     "says": "Writes the chat messages around yours as plain lines, if there are any",
-     "at": [
-      "src/auto-reply/reply/inbound-meta.ts:698"
-     ]
-    }
-   ]
-  }
- ],
- "arrows": [
-  {
-   "from": "entry.stop",
-   "to": "media",
-   "kind": "call",
-   "through": [
-    "src/auto-reply/reply/get-reply.ts:getReplyFromConfig"
-   ],
-   "when": "a file, voice note or link",
-   "when_at": [
-    "src/auto-reply/reply/get-reply.ts:419",
-    "src/auto-reply/reply/get-reply.ts:435"
-   ]
-  },
-  {
-   "from": "media",
-   "to": "session",
-   "kind": "next",
-   "at": "src/auto-reply/reply/get-reply.ts:420",
-   "to_at": "src/auto-reply/reply/get-reply.ts:468"
-  },
-  {
-   "from": "session",
-   "to": "commands",
-   "kind": "next",
-   "at": "src/auto-reply/reply/get-reply.ts:468",
-   "to_at": "src/auto-reply/reply/get-reply.ts:763",
-   "main": true
-  },
-  {
-   "from": "commands",
-   "to": "end",
-   "kind": "end",
-   "at": "src/auto-reply/reply/get-reply-inline-actions.ts:580",
-   "ends": "answered at once",
-   "when": "a command",
-   "when_at": [
-    "src/auto-reply/reply/get-reply-inline-actions.ts:579",
-    "src/auto-reply/reply/get-reply-directives.ts:629"
-   ]
-  },
-  {
-   "from": "commands",
-   "to": "skill",
-   "kind": "next",
-   "at": "src/auto-reply/reply/get-reply-inline-actions.ts:295",
-   "to_at": "src/auto-reply/reply/get-reply-inline-actions.ts:398",
-   "when": "a skill tied to one tool",
-   "when_at": [
-    "src/auto-reply/reply/get-reply-inline-actions.ts:310"
-   ]
-  },
-  {
-   "from": "skill",
-   "to": "end",
-   "kind": "end",
-   "at": "src/auto-reply/reply/get-reply-inline-actions.ts:411",
-   "ends": "you get its result"
-  },
-  {
-   "from": "commands",
-   "to": "end",
-   "kind": "end",
-   "at": "src/auto-reply/reply/get-reply-inline-actions.ts:212",
-   "ends": "skipped",
-   "when": "sent before your last stop",
-   "when_at": [
-    "src/auto-reply/reply/get-reply-inline-actions.ts:196"
-   ]
-  },
-  {
-   "from": "commands",
-   "to": "who",
-   "kind": "next",
-   "at": "src/auto-reply/reply/get-reply.ts:763",
-   "to_at": "src/auto-reply/reply/get-reply.ts:1063",
-   "label": "everything else",
-   "main": true
-  },
-  {
-   "from": "who",
-   "to": "busy.decide",
-   "kind": "next",
-   "at": "src/auto-reply/reply/get-reply-run.ts:53",
-   "to_at": "src/auto-reply/reply/get-reply-run.ts:60",
-   "main": true
-  }
- ]
+  ]
 }
